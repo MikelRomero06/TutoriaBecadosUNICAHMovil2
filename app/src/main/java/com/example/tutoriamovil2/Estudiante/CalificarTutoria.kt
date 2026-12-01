@@ -73,7 +73,7 @@ class CalificarTutoria : Fragment() {
                 is EstadoCalificacion.Error -> {
                     viewModel.consumir()
                     binding.tilComentario.error = estado.errores["comentario"]?.firstOrNull()
-                    mostrarError(estado.errores["puntaje"]?.firstOrNull() ?: estado.mensaje)
+                    mostrarError(estado.errores["puntuacion"]?.firstOrNull() ?: estado.mensaje)
                 }
             }
         }

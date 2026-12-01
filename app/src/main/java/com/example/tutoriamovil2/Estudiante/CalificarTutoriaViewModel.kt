@@ -17,7 +17,7 @@ sealed class EstadoCalificacion {
     data object Exito : EstadoCalificacion()
     /** 409: la tutoría ya tenía evaluación (p. ej. se calificó desde otro dispositivo). */
     data object YaCalificada : EstadoCalificacion()
-    /** `errores` trae los mensajes del 422 por campo (puntaje, comentario). */
+    /** `errores` trae los mensajes del 422 por campo (puntuacion, comentario). */
     data class Error(val mensaje: String, val errores: Map<String, List<String>> = emptyMap()) : EstadoCalificacion()
 }
 

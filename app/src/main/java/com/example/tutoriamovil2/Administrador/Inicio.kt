@@ -52,11 +52,11 @@ class Inicio : Fragment() {
                 EstadoAdminInicio.Cargando -> Unit
                 is EstadoAdminInicio.Error -> binding.tvError.text = estado.mensaje
                 is EstadoAdminInicio.Exito -> {
-                    val r = estado.resumen
-                    binding.tvAprobaciones.text = r.aprobacionesPendientes.toString()
-                    binding.tvNoRealizadas.text = r.noRealizadasSinRevisar.toString()
-                    binding.tvEventos.text = r.eventosSinRevisar.toString()
-                    binding.tvHoyTotal.text = maxOf(r.tutoriasHoy, estado.tutorias.size).toString()
+                    val c = estado.resumen.contadores
+                    binding.tvAprobaciones.text = c.aprobacionesPendientes.toString()
+                    binding.tvNoRealizadas.text = c.noRealizadasSinRevisar.toString()
+                    binding.tvEventos.text = c.eventosSinRevisar.toString()
+                    binding.tvHoyTotal.text = maxOf(c.tutoriasHoy, estado.tutorias.size).toString()
                     adapter.submitList(estado.tutorias)
                     binding.rvTutoriasHoy.isVisible = estado.tutorias.isNotEmpty()
                     binding.tvHoyVacio.isVisible = estado.tutorias.isEmpty()

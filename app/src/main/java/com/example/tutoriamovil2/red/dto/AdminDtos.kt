@@ -2,23 +2,29 @@ package com.example.tutoriamovil2.red.dto
 
 import com.google.gson.annotations.SerializedName
 
-/** `GET admin/resumen`: contadores del inicio del administrador. */
-data class AdminResumenDto(
-    @SerializedName("aprobaciones_pendientes") val aprobacionesPendientes: Int = 0,
+/** Contadores de `GET admin/resumen`. */
+data class AdminContadoresDto(
+    @SerializedName("tutorias_hoy") val tutoriasHoy: Int = 0,
     @SerializedName("no_realizadas_sin_revisar") val noRealizadasSinRevisar: Int = 0,
     @SerializedName("eventos_sin_revisar") val eventosSinRevisar: Int = 0,
-    @SerializedName("tutorias_hoy") val tutoriasHoy: Int = 0,
+    @SerializedName("postulaciones_pendientes") val postulacionesPendientes: Int = 0,
+    @SerializedName("fotos_pendientes") val fotosPendientes: Int = 0,
+    @SerializedName("aprobaciones_pendientes") val aprobacionesPendientes: Int = 0,
+)
+
+/** `GET admin/resumen`: fecha, contadores y las tutorías de hoy (mismo formato que `TutoriaDto`). */
+data class AdminResumenDto(
+    val fecha: String? = null,
+    val contadores: AdminContadoresDto = AdminContadoresDto(),
+    @SerializedName("tutorias_hoy") val tutoriasHoy: List<TutoriaDto> = emptyList(),
 )
 
 data class AdminResumenRespuesta(val data: AdminResumenDto)
 
-/** `GET admin/tutorias-hoy`: tutorías del día con tutor, estudiante y materia (mismo formato que `TutoriaDto`). */
-data class ListaAdminTutoriasRespuesta(val data: List<TutoriaDto>)
-
-/** Postulación a tutor pendiente de revisión (`GET admin/postulaciones`). */
+/** Postulación a tutor pendiente de revisión (`GET admin/postulaciones`). El postulante viene en `postulante`. */
 data class PostulacionDto(
     val id: Long,
-    val usuario: EstudianteResumenDto?,
+    val postulante: EstudianteResumenDto?,
     val materias: List<MateriaDto>?,
     val bio: String? = null,
 )
@@ -37,3 +43,70 @@ data class ListaCambiosFotoRespuesta(val data: List<CambioFotoDto>)
 
 /** Rechazo de una postulación (motivo obligatorio) o de una foto (motivo opcional). */
 data class RechazoPeticion(val motivo: String?)
+
+/** Persona mínima que devuelven los reportes y la bitácora (`id` y `name`). */
+data class PersonaResumenDto(
+    val id: Long,
+    val name: String?,
+    val rol: String? = null,
+)
+
+/** `GET admin/no-realizadas` (paginado). `tipo`: CANCELADA_TUTOR, CANCELADA_ESTUDIANTE, NO_ASISTIO_ESTUDIANTE, NO_ASISTIO_TUTOR o SIN_CONFIRMAR. */
+data class NoRealizadaDto(
+    val id: Long,
+    val tipo: String?,
+    @SerializedName("categoria_motivo") val categoriaMotivo: String?,
+    @SerializedName("motivo_para_admin") val motivoParaAdmin: String?,
+    @SerializedName("motivo_para_contraparte") val motivoParaContraparte: String?,
+    @SerializedName("reportado_por") val reportadoPor: PersonaResumenDto?,
+    val revisado: Boolean = false,
+    @SerializedName("revisado_at") val revisadoAt: String? = null,
+    val tutoria: TutoriaDto?,
+    @SerializedName("created_at") val creadaEn: String?,
+)
+
+data class ListaNoRealizadasRespuesta(
+    val data: List<NoRealizadaDto>,
+    val meta: MetaPaginacion?,
+)
+
+/** `GET admin/bitacora` (paginado). `actor` es null si lo generó el sistema. */
+data class BitacoraDto(
+    val id: Long,
+    @SerializedName("tipo_evento") val tipoEvento: String?,
+    val entidad: String?,
+    @SerializedName("entidad_id") val entidadId: Long?,
+    val detalle: String?,
+    val actor: PersonaResumenDto?,
+    @SerializedName("requiere_atencion") val requiereAtencion: Boolean = false,
+    val revisado: Boolean = false,
+    @SerializedName("revisado_at") val revisadoAt: String? = null,
+    @SerializedName("created_at") val creadaEn: String?,
+)
+
+data class ListaBitacoraRespuesta(
+    val data: List<BitacoraDto>,
+    val meta: MetaPaginacion?,
+)
+
+/** `POST admin/citaciones`. `fecha_cita` es opcional y debe ser futura (`Y-m-d H:i:s`). */
+data class CitacionPeticion(
+    @SerializedName("user_id") val userId: Long,
+    val mensaje: String,
+    @SerializedName("fecha_cita") val fechaCita: String? = null,
+    @SerializedName("tutoria_id") val tutoriaId: Long? = null,
+    @SerializedName("bitacora_id") val bitacoraId: Long? = null,
+)
+
+/** Respuesta 201 de `POST admin/citaciones`. */
+data class CitacionCreadaDto(
+    val id: Long,
+    val mensaje: String?,
+    @SerializedName("fecha_cita") val fechaCita: String?,
+    @SerializedName("tutoria_id") val tutoriaId: Long?,
+    @SerializedName("bitacora_id") val bitacoraId: Long?,
+    val citado: PersonaResumenDto?,
+    val enterado: Boolean = false,
+)
+
+data class CitacionCreadaRespuesta(val data: CitacionCreadaDto)

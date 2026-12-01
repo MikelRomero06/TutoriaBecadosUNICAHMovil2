@@ -125,9 +125,9 @@ data class EstudianteResumenDto(
 
 data class CancelacionPeticion(val motivo: String)
 
-/** `POST tutorias/{id}/calificar`: `puntaje` de 1 a 5 (público); el comentario solo lo ve Bienestar. */
+/** `POST tutorias/{id}/calificar`: `puntuacion` de 1 a 5 (público); el comentario solo lo ve Bienestar. */
 data class CalificacionPeticion(
-    val puntaje: Int,
+    @SerializedName("puntuacion") val puntaje: Int,
     val comentario: String? = null,
 )
 
@@ -159,10 +159,9 @@ data class NotificacionDto(
     @SerializedName("created_at") val creadaEn: String?,
 )
 
-/** `POST/DELETE dispositivos`. PENDIENTE API: el cuerpo (`token`, `plataforma`) es supuesto. */
+/** `POST/DELETE dispositivos`: la API solo pide el token de FCM. */
 data class DispositivoPeticion(
-    val token: String,
-    val plataforma: String = "android",
+    @SerializedName("fcm_token") val fcmToken: String,
 )
 
 data class ListaCitacionesRespuesta(

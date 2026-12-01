@@ -47,7 +47,7 @@ class PostulacionAprobacionAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val postulacion = getItem(position)
         val ctx = holder.itemView.context
-        val usuario = postulacion.usuario
+        val usuario = postulacion.postulante
 
         if (holder.idMostrado != postulacion.id) {
             holder.b.etMotivo.setText("")
