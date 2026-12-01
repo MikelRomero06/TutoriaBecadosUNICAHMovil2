@@ -1,60 +1,109 @@
 package com.example.tutoriamovil2.Administrador
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.core.os.bundleOf
+import androidx.core.view.isVisible
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.databinding.FragmentAdminNoRealizadasBinding
+import com.example.tutoriamovil2.red.dto.NoRealizadaDto
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
-
-/**
- * A simple [Fragment] subclass.
- * Use the [AdminNoRealizadas.newInstance] factory method to
- * create an instance of this fragment.
- */
+/** Tutorías no realizadas (canceladas o sin asistencia), con filtro por tipo. */
 class AdminNoRealizadas : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
+    private var _binding: FragmentAdminNoRealizadasBinding? = null
+    private val binding get() = _binding!!
+
+    private val viewModel: AdminNoRealizadasViewModel by viewModels()
+    private lateinit var adapter: NoRealizadaAdapter
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentAdminNoRealizadasBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        adapter = NoRealizadaAdapter(onCitar = ::citar)
+        binding.rvNoRealizadas.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvNoRealizadas.adapter = adapter
+        binding.rvNoRealizadas.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
+                val lm = rv.layoutManager as LinearLayoutManager
+                if (dy > 0 && lm.findLastVisibleItemPosition() >= adapter.itemCount - 2) viewModel.cargarMas()
+            }
+        })
+
+        binding.btnBack.setOnClickListener { findNavController().navigateUp() }
+        binding.btnReintentar.setOnClickListener { viewModel.recargar() }
+        binding.btnTodas.setOnClickListener { viewModel.elegirFiltro(FiltroNoRealizada.TODAS) }
+        binding.btnTutor.setOnClickListener { viewModel.elegirFiltro(FiltroNoRealizada.TUTOR) }
+        binding.btnEstudiante.setOnClickListener { viewModel.elegirFiltro(FiltroNoRealizada.ESTUDIANTE) }
+        binding.btnInasistencias.setOnClickListener { viewModel.elegirFiltro(FiltroNoRealizada.INASISTENCIAS) }
+        // No hay desglose en la API, solo el total.
+        binding.tvPeriodBreakdown.isVisible = false
+
+        viewModel.filtro.observe(viewLifecycleOwner) { filtro ->
+            binding.btnTodas.marcarFiltro(filtro == FiltroNoRealizada.TODAS)
+            binding.btnTutor.marcarFiltro(filtro == FiltroNoRealizada.TUTOR)
+            binding.btnEstudiante.marcarFiltro(filtro == FiltroNoRealizada.ESTUDIANTE)
+            binding.btnInasistencias.marcarFiltro(filtro == FiltroNoRealizada.INASISTENCIAS)
+        }
+        viewModel.total.observe(viewLifecycleOwner) {
+            binding.tvPeriodTotal.text = getString(R.string.admin_nr_total, it)
+        }
+        viewModel.estado.observe(viewLifecycleOwner) { estado ->
+            binding.progress.isVisible = estado is EstadoLista.Cargando
+            binding.rvNoRealizadas.isVisible = estado is EstadoLista.Exito
+            binding.tvVacio.isVisible = estado is EstadoLista.Vacio
+            binding.layoutError.isVisible = estado is EstadoLista.Error
+            when (estado) {
+                is EstadoLista.Exito -> adapter.submitList(estado.items)
+                is EstadoLista.Error -> binding.tvError.text = estado.mensaje
+                EstadoLista.Vacio -> {
+                    adapter.submitList(emptyList())
+                    binding.tvVacio.setText(R.string.admin_nr_vacio)
+                }
+                EstadoLista.Cargando -> Unit
+            }
+        }
+        viewModel.mensaje.observe(viewLifecycleOwner) { texto ->
+            if (texto != null) {
+                Toast.makeText(requireContext(), texto, Toast.LENGTH_SHORT).show()
+                viewModel.consumirMensaje()
+            }
         }
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_admin_no_realizadas, container, false)
+    /** Lleva a citar con la tutoría y las dos personas que participaron. */
+    private fun citar(item: NoRealizadaDto) {
+        val tutoria = item.tutoria
+        val materia = tutoria?.materia?.nombre?.ifBlank { null }
+        val contexto = listOfNotNull(fechaHoraTutoria(tutoria).ifBlank { null }, materia).joinToString(" · ")
+        findNavController().navigate(
+            R.id.action_adminNoRealizadas_to_adminCitar,
+            bundleOf(
+                AdminCitar.ARG_TUTORIA_ID to (tutoria?.id ?: 0L),
+                AdminCitar.ARG_CONTEXTO to contexto,
+                AdminCitar.ARG_TUTOR_ID to (tutoria?.tutor?.id ?: 0L),
+                AdminCitar.ARG_TUTOR_NOMBRE to tutoria?.tutor?.name,
+                AdminCitar.ARG_ESTUDIANTE_ID to (tutoria?.estudiante?.id ?: 0L),
+                AdminCitar.ARG_ESTUDIANTE_NOMBRE to tutoria?.estudiante?.name,
+            ),
+        )
     }
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment AdminNoRealizadas.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            AdminNoRealizadas().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
-                }
-            }
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

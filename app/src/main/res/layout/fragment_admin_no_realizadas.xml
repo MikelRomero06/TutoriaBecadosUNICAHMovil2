@@ -132,290 +132,65 @@
             </LinearLayout>
         </HorizontalScrollView>
     </com.google.android.material.appbar.AppBarLayout>
-    <androidx.core.widget.NestedScrollView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior">
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvNoRealizadas"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="24dp"
+            android:visibility="gone"/>
+        <ProgressBar
+            android:id="@+id/progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="32dp"
+            android:visibility="gone"/>
+        <TextView
+            android:id="@+id/tvVacio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/ink"
+            android:textSize="14sp"
+            android:layout_gravity="center_horizontal"
+            android:layout_margin="32dp"
+            android:background="@drawable/bg_info_suave"
+            android:gravity="center"
+            android:padding="24dp"
+            android:text="No hay tutorías no realizadas."
+            android:visibility="gone"/>
         <LinearLayout
+            android:id="@+id/layoutError"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="24dp">
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.TutorU.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:id="@+id/cardNotDone1"
-                android:layout_marginBottom="14dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-                    <View
-                        android:layout_width="4dp"
-                        android:layout_height="match_parent"
-                        android:background="@color/accent"/>
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-                        <TextView
-                            android:id="@+id/tvWhen1"
-                            style="@style/Tu.Heading"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textSize="17sp"
-                            android:text="Vie 30/10 14:00 · Cálculo I"/>
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:layout_marginTop="8dp">
-                            <TextView
-                                android:id="@+id/badgeType1"
-                                style="@style/Tu.Badge"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:background="@drawable/bg_badge_red"
-                                android:textColor="@color/error"
-                                android:text="CANCELADA POR EL TUTOR"/>
-                            <TextView
-                                android:id="@+id/badgeUnreviewed1"
-                                style="@style/Tu.Badge"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:background="@drawable/bg_badge_amber"
-                                android:textColor="@color/warning_text"
-                                android:layout_marginStart="8dp"
-                                android:text="sin revisar"/>
-                        </LinearLayout>
-                        <TextView
-                            android:id="@+id/tvPeople1"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/ink"
-                            android:textSize="14sp"
-                            android:text="Tutor: Denis Zuniga → Estudiante: Juan Pérez"
-                            android:layout_marginTop="12dp"/>
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:layout_marginTop="10dp"
-                            android:background="@drawable/bg_info_suave"
-                            android:padding="12dp">
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textColor="@color/primary"
-                                android:textSize="12sp"
-                                android:text="Motivo para Bienestar:"
-                                android:textStyle="bold"/>
-                            <TextView
-                                android:id="@+id/tvReasonAdmin1"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textColor="@color/ink"
-                                android:textSize="13sp"
-                                android:text="&quot;Tengo un evento académico obligatorio&quot;"/>
-                        </LinearLayout>
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:layout_marginTop="10dp"
-                            android:background="@drawable/bg_info_suave"
-                            android:padding="12dp">
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textColor="@color/primary"
-                                android:textSize="12sp"
-                                android:text="Motivo para el estudiante:"
-                                android:textStyle="bold"/>
-                            <TextView
-                                android:id="@+id/tvReasonStudent1"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textColor="@color/ink"
-                                android:textSize="13sp"
-                                android:text="&quot;Me surgió un evento de la U. ¿Lo pasamos al lunes?&quot;"/>
-                        </LinearLayout>
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:layout_marginTop="14dp">
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnMarcarRevisado"
-                                style="@style/Widget.TutorU.ButtonSmall"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:minHeight="48dp"
-                                android:text="Marcar Revisado"
-                                android:layout_marginEnd="4dp"/>
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnCitar"
-                                style="@style/Widget.TutorU.ButtonSmallOutlined"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:minHeight="48dp"
-                                android:text="Citar"
-                                android:layout_marginStart="4dp"/>
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.TutorU.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:id="@+id/cardNotDone2"
-                android:layout_marginBottom="14dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-                    <View
-                        android:layout_width="4dp"
-                        android:layout_height="match_parent"
-                        android:background="@color/accent"/>
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-                        <TextView
-                            android:id="@+id/tvWhen2"
-                            style="@style/Tu.Heading"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textSize="17sp"
-                            android:text="Mié 28/10 10:00 · Álgebra"/>
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:layout_marginTop="8dp">
-                            <TextView
-                                android:id="@+id/badgeType2"
-                                style="@style/Tu.Badge"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:background="@drawable/bg_badge_red"
-                                android:textColor="@color/error"
-                                android:text="CANCELADA POR EL ESTUDIANTE"/>
-                        </LinearLayout>
-                        <TextView
-                            android:id="@+id/tvPeople2"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/ink"
-                            android:textSize="14sp"
-                            android:text="Estudiante: Allan Galindo → Tutor: Luis Pérez"
-                            android:layout_marginTop="12dp"/>
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:layout_marginTop="10dp"
-                            android:background="@drawable/bg_info_suave"
-                            android:padding="12dp">
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textColor="@color/primary"
-                                android:textSize="12sp"
-                                android:text="Categoría: Enfermedad"
-                                android:textStyle="bold"/>
-                            <TextView
-                                android:id="@+id/tvReason2"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textColor="@color/ink"
-                                android:textSize="13sp"
-                                android:text="&quot;Estoy enfermo, no puedo asistir&quot;"/>
-                        </LinearLayout>
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:layout_marginTop="14dp">
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnMarcarRevisado2"
-                                style="@style/Widget.TutorU.ButtonSmall"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:minHeight="44dp"
-                                android:text="Marcar Revisado"
-                                android:layout_marginEnd="4dp"/>
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnCitar2"
-                                style="@style/Widget.TutorU.ButtonSmallOutlined"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:minHeight="44dp"
-                                android:text="Citar"
-                                android:layout_marginStart="4dp"/>
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-            <ProgressBar
-                android:id="@+id/progress"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:visibility="gone"/>
+            android:layout_gravity="center_horizontal"
+            android:gravity="center_horizontal"
+            android:padding="32dp"
+            android:visibility="gone">
             <TextView
-                android:id="@+id/tvVacio"
+                android:id="@+id/tvError"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="@color/ink"
                 android:textSize="14sp"
-                android:layout_gravity="center_horizontal"
-                android:layout_margin="32dp"
-                android:background="@drawable/bg_info_suave"
                 android:gravity="center"
-                android:padding="24dp"
-                android:text="No hay tutorías no realizadas."
-                android:visibility="gone"/>
-            <LinearLayout
-                android:id="@+id/layoutError"
-                android:layout_width="match_parent"
+                tools:text="No se pudo cargar la información."/>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnReintentar"
+                style="@style/Widget.TutorU.ButtonSmall"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_gravity="center_horizontal"
-                android:gravity="center_horizontal"
-                android:padding="32dp"
-                android:visibility="gone">
-                <TextView
-                    android:id="@+id/tvError"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/ink"
-                    android:textSize="14sp"
-                    android:gravity="center"
-                    tools:text="No se pudo cargar la información."/>
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnReintentar"
-                    style="@style/Widget.TutorU.ButtonSmall"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minHeight="44dp"
-                    android:text="Reintentar"
-                    android:layout_marginTop="12dp"
-                    android:paddingHorizontal="24dp"/>
-            </LinearLayout>
+                android:minHeight="44dp"
+                android:text="Reintentar"
+                android:layout_marginTop="12dp"
+                android:paddingHorizontal="24dp"/>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </FrameLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

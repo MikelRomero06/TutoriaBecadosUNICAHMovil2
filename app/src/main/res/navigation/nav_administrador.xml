@@ -13,7 +13,11 @@
         android:id="@+id/adminNoRealizadas"
         android:name="com.example.tutoriamovil2.Administrador.AdminNoRealizadas"
         android:label="AdminNoRealizadas"
-        tools:layout="@layout/fragment_admin_no_realizadas" />
+        tools:layout="@layout/fragment_admin_no_realizadas">
+        <action
+            android:id="@+id/action_adminNoRealizadas_to_adminCitar"
+            app:destination="@id/adminCitar" />
+    </fragment>
     <fragment
         android:id="@+id/adminAprobaciones"
         android:name="com.example.tutoriamovil2.Administrador.AdminAprobaciones"
@@ -28,5 +32,14 @@
         android:id="@+id/adminBitacora"
         android:name="com.example.tutoriamovil2.Administrador.AdminBitacora"
         android:label="AdminBitacora"
-        tools:layout="@layout/fragment_admin_bitacora"/>
+        tools:layout="@layout/fragment_admin_bitacora">
+        <action
+            android:id="@+id/action_adminBitacora_to_adminCitar"
+            app:destination="@id/adminCitar" />
+    </fragment>
+    <fragment
+        android:id="@+id/adminCitar"
+        android:name="com.example.tutoriamovil2.Administrador.AdminCitar"
+        android:label="AdminCitar"
+        tools:layout="@layout/fragment_admin_citar" />
 </navigation>
