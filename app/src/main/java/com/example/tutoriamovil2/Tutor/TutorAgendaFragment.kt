@@ -14,12 +14,14 @@ import com.example.tutoriamovil2.Estudiante.irAReportar
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.base.BaseFragment
 import com.example.tutoriamovil2.databinding.FragmentTutorAgendaBinding
+import com.example.tutoriamovil2.push.EventosPush
 import com.example.tutoriamovil2.red.CargadorFotos
 
 /** Agenda del tutor con próximas e historial; desde aquí reporta si el estudiante no llegó. */
 class TutorAgendaFragment : BaseFragment<FragmentTutorAgendaBinding>(FragmentTutorAgendaBinding::inflate) {
 
     private val viewModel: MisTutoriasViewModel by viewModels()
+    private val contador: ContadorNoLeidasViewModel by viewModels()
     private lateinit var adapter: AgendaAdapter
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -53,6 +55,12 @@ class TutorAgendaFragment : BaseFragment<FragmentTutorAgendaBinding>(FragmentTut
             viewModel.elegirTipo(tipo)
         }
         binding.btnAccion.setOnClickListener { viewModel.cargar() }
+        binding.btnNotif.setOnClickListener { findNavController().navigate(R.id.notificaciones) }
+
+        contador.sinLeer.observe(viewLifecycleOwner) { total ->
+            binding.tvSinLeer.isVisible = total > 0
+            binding.tvSinLeer.text = if (total > 9) "9+" else total.toString()
+        }
 
         viewModel.estado.observe(viewLifecycleOwner) { estado ->
             val esHistorial = viewModel.tipo == MisTutoriasViewModel.HISTORIAL
@@ -89,6 +97,17 @@ class TutorAgendaFragment : BaseFragment<FragmentTutorAgendaBinding>(FragmentTut
     override fun onResume() {
         super.onResume()
         viewModel.cargar()
+        contador.cargar()
+        // Si llega un push con la agenda a la vista, se actualizan la lista y el contador.
+        EventosPush.alLlegar = {
+            viewModel.cargar()
+            contador.cargar()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        EventosPush.alLlegar = null
     }
 
     private fun resumen(total: Int, historial: Boolean): String = resources.getQuantityString(

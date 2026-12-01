@@ -2,15 +2,20 @@ package com.example.tutoriamovil2.Estudiante
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.example.tutoriamovil2.Login.Login
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.base.prepararMarcoConBarra
+import com.example.tutoriamovil2.push.PushNavegacion
+import com.example.tutoriamovil2.push.prepararNotificaciones
 import com.example.tutoriamovil2.red.EventosSesion
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import kotlinx.coroutines.launch
 
 class Estudiante : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,6 +32,38 @@ class Estudiante : AppCompatActivity() {
         val navHost = supportFragmentManager
             .findFragmentById(R.id.nav_host_estudiante) as NavHostFragment
         barraInferior.setupWithNavController(navHost.navController)
+
+        prepararNotificaciones(PushNavegacion.DESTINO_ESTUDIANTE)
+        if (savedInstanceState == null) abrirDesdePush(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        abrirDesdePush(intent)
+    }
+
+    /** Toque de una notificación: la citación va a Notificaciones; la tutoría, a su detalle. */
+    private fun abrirDesdePush(intent: Intent) {
+        if (!PushNavegacion.esPush(intent.extras)) return
+        val datos = PushNavegacion.datos(intent.extras)
+        intent.replaceExtras(Bundle())
+        val nav = (supportFragmentManager.findFragmentById(R.id.nav_host_estudiante) as NavHostFragment).navController
+        findViewById<View>(R.id.nav_host_estudiante).post {
+            val tutoriaId = datos.tutoriaId
+            if (tutoriaId == null || datos.esCitacion) {
+                nav.navigate(R.id.notificaciones)
+                return@post
+            }
+            lifecycleScope.launch {
+                val tutoria = PushNavegacion.buscarTutoria(this@Estudiante, tutoriaId)
+                if (tutoria != null) {
+                    nav.navigate(R.id.estudianteTutoriaSolicitada, tutoria.comoArgumentos())
+                } else {
+                    findViewById<BottomNavigationView>(R.id.bottomNavEstudiante).selectedItemId = R.id.misTutoriasFragment
+                }
+            }
+        }
     }
 
     override fun onResume() {

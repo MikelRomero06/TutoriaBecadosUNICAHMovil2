@@ -11,6 +11,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.tutoriamovil2.Login.Login
 import com.example.tutoriamovil2.base.entrarConRebote
 import com.example.tutoriamovil2.base.entrarDesdeAbajo
+import com.example.tutoriamovil2.push.PushNavegacion
 
 class PantallaPresentacion : AppCompatActivity() {
 
@@ -39,7 +40,9 @@ class PantallaPresentacion : AppCompatActivity() {
         findViewById<View>(R.id.pie).entrarDesdeAbajo(retraso = 420, distanciaDp = 12f)
 
         raiz.postDelayed({
-            startActivity(Intent(this, Login::class.java))
+            // Si se abrió tocando una notificación y hay sesión guardada, va directo a su pantalla.
+            val destino = if (PushNavegacion.esPush(intent.extras)) PushNavegacion.intentPara(this, intent.extras) else null
+            startActivity(destino ?: Intent(this, Login::class.java))
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
             finish()
         }, duracionSplash)

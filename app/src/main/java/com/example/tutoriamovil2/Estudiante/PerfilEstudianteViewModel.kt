@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.tutoriamovil2.data.AuthRepositorio
 import com.example.tutoriamovil2.data.PerfilRepositorio
 import com.example.tutoriamovil2.data.mensajeError
+import com.example.tutoriamovil2.push.PushRegistro
 import com.example.tutoriamovil2.red.ApiCliente
 import com.example.tutoriamovil2.red.CargadorFotos
 import com.example.tutoriamovil2.red.Resultado
@@ -120,6 +121,8 @@ class PerfilEstudianteViewModel(app: Application) : AndroidViewModel(app) {
 
     fun cerrarSesion() {
         viewModelScope.launch {
+            // Primero se da de baja el dispositivo (después del logout el token ya no sirve).
+            PushRegistro.desregistrar(getApplication<Application>())
             // Avisa al servidor; pase lo que pase, se borra el token local y se sale.
             repo.logout()
             SesionStore.borrar()

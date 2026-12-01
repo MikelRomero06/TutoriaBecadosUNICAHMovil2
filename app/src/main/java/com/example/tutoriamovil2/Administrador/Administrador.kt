@@ -9,6 +9,8 @@ import androidx.navigation.ui.setupWithNavController
 import com.example.tutoriamovil2.Login.Login
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.base.prepararMarcoConBarra
+import com.example.tutoriamovil2.push.PushNavegacion
+import com.example.tutoriamovil2.push.prepararNotificaciones
 import com.example.tutoriamovil2.red.EventosSesion
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
@@ -28,6 +30,8 @@ class Administrador : AppCompatActivity() {
         val navHost = supportFragmentManager
             .findFragmentById(R.id.nav_host_administrador) as NavHostFragment
         barraInferior.setupWithNavController(navHost.navController)
+
+        prepararNotificaciones(PushNavegacion.DESTINO_ADMIN)
     }
 
     override fun onResume() {

@@ -26,4 +26,10 @@
         android:name="com.example.tutoriamovil2.Estudiante.ReportarInasistencia"
         android:label="fragment_reportar_inasistencia"
         tools:layout="@layout/fragment_reportar_inasistencia" />
+    <!-- Misma pantalla que usa el estudiante: citaciones y notificaciones. -->
+    <fragment
+        android:id="@+id/notificaciones"
+        android:name="com.example.tutoriamovil2.Estudiante.Notificaciones"
+        android:label="fragment_notificaciones"
+        tools:layout="@layout/fragment_notificaciones" />
 </navigation>

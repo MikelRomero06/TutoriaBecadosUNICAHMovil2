@@ -314,4 +314,21 @@
     <string name="admin_aprobado">Aprobado.</string>
     <string name="admin_rechazado">Rechazado.</string>
     <string name="admin_ya_resuelta">Otro administrador ya resolvió este caso. Se actualizó la lista.</string>
+
+    <!-- Push y perfil del tutor -->
+    <string name="push_canal_nombre">Avisos de tutorías</string>
+    <string name="push_canal_descripcion">Avisos sobre tus tutorías y citaciones de Bienestar.</string>
+    <string name="notificaciones_descripcion">Notificaciones</string>
+    <string name="perfil_tutor_datos_titulo">Mis datos</string>
+    <string name="perfil_tutor_carrera">Carrera</string>
+    <string name="perfil_tutor_telefono">Teléfono</string>
+    <string name="perfil_tutor_materias">Materias</string>
+    <string name="perfil_tutor_promedio">Calificación promedio</string>
+    <string name="perfil_tutor_cumplidas">Tutorías cumplidas</string>
+    <string name="perfil_tutor_sin_dato">—</string>
+    <string name="perfil_tutor_sin_calificaciones">Aún sin calificaciones</string>
+    <plurals name="perfil_tutor_calificaciones">
+        <item quantity="one">%1$s ★ · %2$d calificación</item>
+        <item quantity="other">%1$s ★ · %2$d calificaciones</item>
+    </plurals>
 </resources>

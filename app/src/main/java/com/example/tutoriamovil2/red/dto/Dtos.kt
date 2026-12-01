@@ -159,6 +159,12 @@ data class NotificacionDto(
     @SerializedName("created_at") val creadaEn: String?,
 )
 
+/** `POST/DELETE dispositivos`. PENDIENTE API: el cuerpo (`token`, `plataforma`) es supuesto. */
+data class DispositivoPeticion(
+    val token: String,
+    val plataforma: String = "android",
+)
+
 data class ListaCitacionesRespuesta(
     val data: List<CitacionDto>,
 )

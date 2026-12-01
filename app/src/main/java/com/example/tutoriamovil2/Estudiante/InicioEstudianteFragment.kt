@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.push.EventosPush
 import com.example.tutoriamovil2.databinding.FragmentInicioEstudianteBinding
 import com.example.tutoriamovil2.red.CargadorFotos
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -83,6 +84,12 @@ class InicioEstudianteFragment : Fragment() {
         super.onResume()
         // Al volver de Notificaciones o de reservar, el contador y la próxima tutoría cambian.
         viewModel.cargar()
+        EventosPush.alLlegar = { viewModel.cargar() }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        EventosPush.alLlegar = null
     }
 
     private fun mostrar(datos: DatosInicio) {

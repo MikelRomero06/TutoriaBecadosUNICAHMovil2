@@ -2,6 +2,7 @@ package com.example.tutoriamovil2.Tutor
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.fragment.NavHostFragment
@@ -9,6 +10,8 @@ import androidx.navigation.ui.setupWithNavController
 import com.example.tutoriamovil2.Login.Login
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.base.prepararMarcoConBarra
+import com.example.tutoriamovil2.push.PushNavegacion
+import com.example.tutoriamovil2.push.prepararNotificaciones
 import com.example.tutoriamovil2.red.EventosSesion
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
@@ -27,6 +30,30 @@ class Tutor : AppCompatActivity() {
         val navHost = supportFragmentManager
             .findFragmentById(R.id.nav_host_tutor) as NavHostFragment
         barraInferior.setupWithNavController(navHost.navController)
+
+        prepararNotificaciones(PushNavegacion.DESTINO_TUTOR)
+        if (savedInstanceState == null) abrirDesdePush(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        abrirDesdePush(intent)
+    }
+
+    /** Toque de una notificación: una tutoría lleva a la Agenda; lo demás, a Notificaciones. */
+    private fun abrirDesdePush(intent: Intent) {
+        if (!PushNavegacion.esPush(intent.extras)) return
+        val datos = PushNavegacion.datos(intent.extras)
+        intent.replaceExtras(Bundle())
+        val nav = (supportFragmentManager.findFragmentById(R.id.nav_host_tutor) as NavHostFragment).navController
+        findViewById<View>(R.id.nav_host_tutor).post {
+            if (datos.tutoriaId != null && !datos.esCitacion) {
+                findViewById<BottomNavigationView>(R.id.bottomNavTutor).selectedItemId = R.id.tutorAgendaFragment
+            } else {
+                nav.navigate(R.id.notificaciones)
+            }
+        }
     }
 
     override fun onResume() {

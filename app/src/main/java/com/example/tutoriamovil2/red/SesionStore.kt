@@ -13,6 +13,8 @@ object SesionStore {
 
     private const val ARCHIVO = "sesion_segura"
     private const val CLAVE_TOKEN = "token"
+    private const val CLAVE_TOKEN_PUSH = "token_push"
+    private const val CLAVE_DESTINO = "destino"
 
     @Volatile
     private var prefs: SharedPreferences? = null
@@ -44,7 +46,25 @@ object SesionStore {
 
     fun hayToken(): Boolean = !token().isNullOrBlank()
 
+    /** Token de FCM ya registrado en el servidor; sobrevive al cierre de sesión para poder darlo de baja. */
+    fun guardarTokenPush(token: String) {
+        prefs?.edit()?.putString(CLAVE_TOKEN_PUSH, token)?.apply()
+    }
+
+    fun tokenPush(): String? = prefs?.getString(CLAVE_TOKEN_PUSH, null)
+
+    fun borrarTokenPush() {
+        prefs?.edit()?.remove(CLAVE_TOKEN_PUSH)?.apply()
+    }
+
+    /** Pantalla de inicio del rol ("estudiante", "tutor" o "admin"); la usa el toque de una notificación. */
+    fun guardarDestino(destino: String) {
+        prefs?.edit()?.putString(CLAVE_DESTINO, destino)?.apply()
+    }
+
+    fun destino(): String? = prefs?.getString(CLAVE_DESTINO, null)
+
     fun borrar() {
-        prefs?.edit()?.remove(CLAVE_TOKEN)?.apply()
+        prefs?.edit()?.remove(CLAVE_TOKEN)?.remove(CLAVE_DESTINO)?.apply()
     }
 }

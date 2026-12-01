@@ -16,12 +16,53 @@
 
         <include layout="@layout/marca_blanca" />
 
-        <TextView
-            android:id="@+id/tvTitulo"
-            style="@style/TutorU.Encabezado.Titulo"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/agenda_titulo" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvTitulo"
+                style="@style/TutorU.Encabezado.Titulo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/agenda_titulo" />
+
+            <FrameLayout
+                android:layout_width="48dp"
+                android:layout_height="48dp">
+
+                <ImageButton
+                    android:id="@+id/btnNotif"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_boton_vidrio"
+                    android:contentDescription="@string/notificaciones_descripcion"
+                    android:padding="11dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_bell"
+                    app:tint="@color/white" />
+
+                <TextView
+                    android:id="@+id/tvSinLeer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="18dp"
+                    android:layout_gravity="top|end"
+                    android:background="@drawable/bg_pill_sol"
+                    android:gravity="center"
+                    android:minWidth="18dp"
+                    android:paddingHorizontal="5dp"
+                    android:textColor="@color/ink"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    tools:text="3"
+                    tools:visibility="visible" />
+            </FrameLayout>
+        </LinearLayout>
 
         <TextView
             style="@style/TutorU.Encabezado.Subtitulo"
