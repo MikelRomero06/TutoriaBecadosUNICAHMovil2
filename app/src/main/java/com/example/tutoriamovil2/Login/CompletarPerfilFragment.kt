@@ -12,9 +12,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
-import com.example.tutoriamovil2.Estudiante.Estudiante
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.data.FotoElegida
 import com.example.tutoriamovil2.databinding.FragmentCompletarPerfilBinding
+import com.example.tutoriamovil2.red.dto.cuentaEnRevision
 
 class CompletarPerfilFragment : Fragment() {
 
@@ -24,9 +25,8 @@ class CompletarPerfilFragment : Fragment() {
     private val viewModel: RegistroViewModel by activityViewModels()
 
     private var carreraId: Long = 0L
-    private var fotoBytes: ByteArray? = null
-    private var fotoNombre: String = "foto_perfil.jpg"
-    private var fotoMime: String = "image/jpeg"
+    private var campusId: Long = 0L
+    private var foto: FotoElegida? = null
 
     private val elegirFoto = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) cargarFoto(uri)
@@ -48,8 +48,10 @@ class CompletarPerfilFragment : Fragment() {
         binding.btnCrearCuentaFinal.setOnClickListener { enviar() }
 
         observarCarreras()
+        observarCampus()
         observarCompletar()
         viewModel.cargarCarreras()
+        viewModel.cargarCampus()
     }
 
     private fun observarCarreras() {
@@ -74,6 +76,28 @@ class CompletarPerfilFragment : Fragment() {
         }
     }
 
+    private fun observarCampus() {
+        viewModel.campusEstado.observe(viewLifecycleOwner) { estado ->
+            when (estado) {
+                is PasoRegistro.Ok -> llenarCampus()
+                is PasoRegistro.Error -> mostrarError(estado.mensaje)
+                else -> Unit
+            }
+        }
+    }
+
+    private fun llenarCampus() {
+        val nombres = viewModel.campus.map { it.nombre }
+        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, nombres)
+        binding.spinnerCampus.setAdapter(adapter)
+        binding.spinnerCampus.setOnClickListener {
+            binding.spinnerCampus.showDropDown()
+        }
+        binding.spinnerCampus.setOnItemClickListener { _, _, posicion, _ ->
+            campusId = viewModel.campus[posicion].id
+        }
+    }
+
     private fun observarCompletar() {
         viewModel.completarEstado.observe(viewLifecycleOwner) { estado ->
             when (estado) {
@@ -85,8 +109,10 @@ class CompletarPerfilFragment : Fragment() {
                 }
                 is PasoRegistro.Ok -> {
                     mostrarCargando(false)
+                    val usuario = viewModel.usuarioCreado
                     viewModel.reiniciar()
-                    entrar()
+                    // La cuenta nueva queda pendiente de revisión; si el servidor ya la dejó activa, se entra directo.
+                    if (usuario == null || usuario.cuentaEnRevision) irARevision() else entrar(usuario)
                 }
                 else -> Unit
             }
@@ -98,46 +124,36 @@ class CompletarPerfilFragment : Fragment() {
         viewModel.crearCuenta(
             nombre = binding.etNombre.text?.toString().orEmpty(),
             carreraId = carreraId,
+            campusId = campusId,
+            numeroCuenta = binding.etNumeroCuenta.text?.toString().orEmpty(),
             telefono = binding.etTelefono.text?.toString().orEmpty(),
             password = binding.etPassReg.text?.toString().orEmpty(),
             confirmar = binding.etConfirmPass.text?.toString().orEmpty(),
-            fotoBytes = fotoBytes,
-            fotoNombre = fotoNombre,
-            fotoMime = fotoMime,
+            foto = foto,
         )
     }
 
     private fun cargarFoto(uri: Uri) {
-        val resolver = requireContext().contentResolver
-        val mime = resolver.getType(uri) ?: "image/jpeg"
-        val bytes = try {
-            resolver.openInputStream(uri)?.use { it.readBytes() }
-        } catch (_: Exception) {
-            null
+        when (val lectura = LectorFoto.leer(requireContext(), uri)) {
+            is LecturaFoto.Error -> mostrarError(lectura.mensaje)
+            is LecturaFoto.Ok -> {
+                foto = lectura.foto
+                binding.tvError.visibility = View.GONE
+                binding.ivFoto.imageTintList = null
+                binding.ivFoto.setPadding(0, 0, 0, 0)
+                binding.ivFoto.setImageURI(uri)
+            }
         }
-        if (bytes == null) {
-            mostrarError("No se pudo leer la imagen. Probá con otra.")
-            return
-        }
-        if (bytes.size > 5 * 1024 * 1024) {
-            mostrarError("La imagen no puede pesar más de 5 MB.")
-            return
-        }
-        fotoBytes = bytes
-        fotoMime = mime
-        fotoNombre = "foto_perfil." + when (mime) {
-            "image/png" -> "png"
-            "image/webp" -> "webp"
-            else -> "jpg"
-        }
-        binding.ivFoto.imageTintList = null
-        binding.ivFoto.setPadding(0, 0, 0, 0)
-        binding.ivFoto.setImageURI(uri)
     }
 
-    private fun entrar() {
+    private fun irARevision() {
+        Toast.makeText(requireContext(), R.string.registro_enviado_revision, Toast.LENGTH_LONG).show()
+        findNavController().navigate(R.id.action_completarPerfil_a_cuentaRevision)
+    }
+
+    private fun entrar(usuario: com.example.tutoriamovil2.red.dto.UsuarioDto) {
         Toast.makeText(requireContext(), "¡Tu cuenta quedó lista!", Toast.LENGTH_SHORT).show()
-        startActivity(Intent(requireContext(), Estudiante::class.java))
+        startActivity(Intent(requireContext(), usuario.actividadDeInicio()))
         requireActivity().finish()
     }
 

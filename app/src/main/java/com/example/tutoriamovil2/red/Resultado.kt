@@ -14,7 +14,12 @@ sealed class Resultado<out T> {
     data object NoAutorizado : Resultado<Nothing>()
 
     /** 403, 404, 409, 429, 5xx u otro error del servidor con mensaje. */
-    data class ErrorApi(val codigo: Int, val mensaje: String) : Resultado<Nothing>() {
+    data class ErrorApi(
+        val codigo: Int,
+        val mensaje: String,
+        /** 403 de una cuenta que sigue en revisión (pendiente o rechazada), no un permiso denegado. */
+        val cuentaEnRevision: Boolean = false,
+    ) : Resultado<Nothing>() {
         /** 409: el recurso cambió (p. ej. el bloque ya lo reservó otra persona). */
         val esConflicto: Boolean get() = codigo == 409
 

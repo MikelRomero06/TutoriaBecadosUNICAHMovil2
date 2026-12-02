@@ -30,7 +30,22 @@ data class UsuarioDto(
     @SerializedName("foto_url") val fotoUrl: String?,
     val activo: Boolean,
     @SerializedName("es_tutor_aprobado") val esTutorAprobado: Boolean,
+    // PENDIENTE API (E.11): estado de la revisión de la cuenta. Null = servidor sin revisión (cuenta activa).
+    @SerializedName("estado_cuenta") val estadoCuenta: String? = null,
+    @SerializedName("motivo_rechazo") val motivoRechazo: String? = null,
 )
+
+/** Valores de `estado_cuenta`: mientras esté en uno de los dos primeros el usuario no puede usar la app. */
+object EstadoCuenta {
+    const val PENDIENTE = "PENDIENTE"
+    const val RECHAZADA = "RECHAZADA"
+
+    fun enRevision(estado: String?): Boolean =
+        estado.equals(PENDIENTE, ignoreCase = true) || estado.equals(RECHAZADA, ignoreCase = true)
+}
+
+/** True si Bienestar todavía no aprobó la cuenta (pendiente o rechazada). */
+val UsuarioDto.cuentaEnRevision: Boolean get() = EstadoCuenta.enRevision(estadoCuenta)
 
 data class MensajeRespuesta(
     val message: String?,
@@ -40,6 +55,8 @@ data class MensajeRespuesta(
 data class ErrorValidacionDto(
     val message: String?,
     val errors: Map<String, List<String>>?,
+    // El 403 de una cuenta sin aprobar lo trae para distinguirlo de un permiso denegado normal.
+    @SerializedName("estado_cuenta") val estadoCuenta: String? = null,
 )
 
 /** Datos de paginación de Laravel (`meta` en los listados paginados). */

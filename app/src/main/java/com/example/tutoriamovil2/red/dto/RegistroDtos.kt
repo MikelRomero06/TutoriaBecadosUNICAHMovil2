@@ -23,14 +23,20 @@ data class VerificarCodigoRespuesta(
     @SerializedName("expira_en_minutos") val expiraEnMinutos: Int?,
 )
 
+/**
+ * Datos del paso "Completar". Se mandan como `multipart/form-data` junto con la foto,
+ * por eso no se serializan con Gson: el repositorio los pasa a partes de texto.
+ */
 data class CompletarRegistroPeticion(
-    @SerializedName("registro_token") val registroToken: String,
+    val registroToken: String,
     val name: String,
-    @SerializedName("carrera_id") val carreraId: Long,
+    val carreraId: Long,
+    val campusId: Long,
+    val numeroCuenta: String,
     val telefono: String,
     val password: String,
-    @SerializedName("password_confirmation") val passwordConfirmation: String,
-    @SerializedName("device_name") val deviceName: String,
+    val passwordConfirmation: String,
+    val deviceName: String,
 )
 
 data class CompletarRegistroRespuesta(
@@ -48,6 +54,16 @@ data class CarreraDto(
     val id: Long,
     val nombre: String,
     val facultad: String?,
+)
+
+/** `GET auth/registro/campus` responde `{ "data": [ {...} ] }`, igual que las carreras. */
+data class CampusRespuesta(
+    val data: List<CampusDto>,
+)
+
+data class CampusDto(
+    val id: Long,
+    val nombre: String,
 )
 
 data class FotoRespuesta(

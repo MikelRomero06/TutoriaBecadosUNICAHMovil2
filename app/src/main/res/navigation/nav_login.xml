@@ -17,12 +17,35 @@
             app:exitAnim="@anim/paso_salir"
             app:popEnterAnim="@anim/paso_volver_entrar"
             app:popExitAnim="@anim/paso_volver_salir" />
+        <action
+            android:id="@+id/action_login_a_cuentaRevision"
+            app:destination="@id/cuentaRevisionFragment"
+            app:enterAnim="@anim/paso_entrar"
+            app:exitAnim="@anim/paso_salir"
+            app:popEnterAnim="@anim/paso_volver_entrar"
+            app:popExitAnim="@anim/paso_volver_salir" />
     </fragment>
     <fragment
         android:id="@+id/completarPerfilFragment"
         android:name="com.example.tutoriamovil2.Login.CompletarPerfilFragment"
         android:label="fragment_completar_perfil"
-        tools:layout="@layout/fragment_completar_perfil" />
+        tools:layout="@layout/fragment_completar_perfil">
+        <!-- La cuenta recién creada queda en revisión: se saca del flujo de registro para que atrás no vuelva al formulario. -->
+        <action
+            android:id="@+id/action_completarPerfil_a_cuentaRevision"
+            app:destination="@id/cuentaRevisionFragment"
+            app:popUpTo="@id/registroCorreoFragment"
+            app:popUpToInclusive="true"
+            app:enterAnim="@anim/paso_entrar"
+            app:exitAnim="@anim/paso_salir"
+            app:popEnterAnim="@anim/paso_volver_entrar"
+            app:popExitAnim="@anim/paso_volver_salir" />
+    </fragment>
+    <fragment
+        android:id="@+id/cuentaRevisionFragment"
+        android:name="com.example.tutoriamovil2.Login.CuentaRevisionFragment"
+        android:label="fragment_cuenta_revision"
+        tools:layout="@layout/fragment_cuenta_revision" />
     <fragment
         android:id="@+id/registroCorreoFragment"
         android:name="com.example.tutoriamovil2.Login.RegistroCorreoFragment"

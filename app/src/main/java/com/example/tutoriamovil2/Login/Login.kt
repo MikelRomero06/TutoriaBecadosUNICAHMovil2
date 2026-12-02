@@ -1,5 +1,7 @@
 package com.example.tutoriamovil2.Login
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
@@ -40,6 +42,10 @@ class Login : AppCompatActivity() {
             enLogin = destino.id == R.id.loginFragment
             ajustarBordes(contenedor, franja)
         }
+        // Una llamada rechazada por cuenta en revisión nos trae directo a la pantalla de estado.
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_CUENTA_EN_REVISION, false)) {
+            navHost.navController.navigate(R.id.cuentaRevisionFragment)
+        }
         // Todas las pantallas de este flujo tienen azul arriba: íconos en blanco.
         WindowCompat.getInsetsController(window, contenedor).isAppearanceLightStatusBars = false
     }
@@ -53,5 +59,16 @@ class Login : AppCompatActivity() {
             // Con el teclado abierto se deja su espacio para que el botón siga a la vista.
             bottom = if (enLogin) teclado else maxOf(barras.bottom, teclado),
         )
+    }
+
+    companion object {
+        private const val EXTRA_CUENTA_EN_REVISION = "cuenta_en_revision"
+
+        /** Abre el login ya parado en la pantalla de estado de la cuenta (limpia la pila anterior). */
+        fun intentCuentaEnRevision(contexto: Context): Intent =
+            Intent(contexto, Login::class.java).apply {
+                putExtra(EXTRA_CUENTA_EN_REVISION, true)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
     }
 }

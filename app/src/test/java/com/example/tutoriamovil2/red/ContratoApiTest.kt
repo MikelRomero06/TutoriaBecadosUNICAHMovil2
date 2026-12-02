@@ -1,10 +1,14 @@
 package com.example.tutoriamovil2.red
 
+import com.example.tutoriamovil2.red.dto.CampusRespuesta
 import com.example.tutoriamovil2.red.dto.CancelacionPeticion
+import com.example.tutoriamovil2.red.dto.EstadoCuenta
 import com.example.tutoriamovil2.red.dto.ListaBloquesRespuesta
 import com.example.tutoriamovil2.red.dto.ListaTutoriasRespuesta
 import com.example.tutoriamovil2.red.dto.SolicitudPeticion
 import com.example.tutoriamovil2.red.dto.TutoriaRespuesta
+import com.example.tutoriamovil2.red.dto.UsuarioRespuesta
+import com.example.tutoriamovil2.red.dto.cuentaEnRevision
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import org.junit.Assert.assertEquals
@@ -77,5 +81,33 @@ class ContratoApiTest {
     fun `la cancelacion envia el motivo`() {
         val json = JsonParser.parseString(gson.toJson(CancelacionPeticion("Me enfermé"))).asJsonObject
         assertEquals("Me enfermé", json["motivo"].asString)
+    }
+
+    @Test
+    fun `lee el estado de la cuenta de auth yo`() {
+        val json = """{"usuario":{"id":9,"name":"Ana","email":"ana@unicah.edu","rol":"ESTUDIANTE","carrera_id":1,
+            "carrera":null,"telefono":null,"foto_url":null,"activo":true,"es_tutor_aprobado":false,
+            "estado_cuenta":"RECHAZADA","motivo_rechazo":"La foto no se ve bien."}}"""
+        val usuario = gson.fromJson(json, UsuarioRespuesta::class.java).usuario
+        assertEquals("RECHAZADA", usuario.estadoCuenta)
+        assertEquals("La foto no se ve bien.", usuario.motivoRechazo)
+        assertTrue(usuario.cuentaEnRevision)
+    }
+
+    @Test
+    fun `un usuario sin estado de cuenta no esta en revision`() {
+        val json = """{"usuario":{"id":9,"name":"Ana","email":"ana@unicah.edu","rol":"ESTUDIANTE","carrera_id":1,
+            "carrera":null,"telefono":null,"foto_url":null,"activo":true,"es_tutor_aprobado":false}}"""
+        val usuario = gson.fromJson(json, UsuarioRespuesta::class.java).usuario
+        assertFalse(usuario.cuentaEnRevision)
+        assertFalse(EstadoCuenta.enRevision("APROBADA"))
+    }
+
+    @Test
+    fun `lee la lista de campus`() {
+        val json = """{"data":[{"id":1,"nombre":"Tegucigalpa"},{"id":2,"nombre":"San Pedro Sula"}]}"""
+        val campus = gson.fromJson(json, CampusRespuesta::class.java).data
+        assertEquals(2, campus.size)
+        assertEquals("San Pedro Sula", campus[1].nombre)
     }
 }

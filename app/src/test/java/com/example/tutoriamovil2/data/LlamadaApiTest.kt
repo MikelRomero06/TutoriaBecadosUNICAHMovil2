@@ -1,11 +1,13 @@
 package com.example.tutoriamovil2.data
 
+import com.example.tutoriamovil2.red.EventosSesion
 import com.example.tutoriamovil2.red.Resultado
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import retrofit2.Response
@@ -90,5 +92,25 @@ class LlamadaApiTest {
     @Test(expected = CancellationException::class)
     fun `salir de la pantalla no se confunde con un error`() {
         lanzar(CancellationException("pantalla cerrada"))
+    }
+
+    @Test
+    fun `403 de cuenta en revision se distingue de un permiso denegado`() {
+        var avisos = 0
+        EventosSesion.alCuentaEnRevision = { avisos++ }
+        try {
+            val resultado = llamar(
+                error(403, """{"message":"Tu cuenta está en revisión.","estado_cuenta":"PENDIENTE"}"""),
+            ) as Resultado.ErrorApi
+            assertTrue(resultado.cuentaEnRevision)
+            assertEquals("Tu cuenta está en revisión.", resultado.mensaje)
+            assertEquals(1, avisos)
+
+            val comun = llamar(error(403, """{"message":"No autorizado."}""")) as Resultado.ErrorApi
+            assertFalse(comun.cuentaEnRevision)
+            assertEquals(1, avisos)
+        } finally {
+            EventosSesion.alCuentaEnRevision = null
+        }
     }
 }

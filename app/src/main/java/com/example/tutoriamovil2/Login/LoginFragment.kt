@@ -20,12 +20,10 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import com.example.tutoriamovil2.Administrador.Administrador
-import com.example.tutoriamovil2.Estudiante.Estudiante
 import com.example.tutoriamovil2.R
-import com.example.tutoriamovil2.Tutor.Tutor
 import com.example.tutoriamovil2.databinding.FragmentLoginBinding
 import com.example.tutoriamovil2.red.dto.UsuarioDto
+import com.example.tutoriamovil2.red.dto.cuentaEnRevision
 
 class LoginFragment : Fragment() {
 
@@ -141,20 +139,19 @@ class LoginFragment : Fragment() {
     }
 
     private fun entrar(usuario: UsuarioDto) {
+        // Cuenta pendiente o rechazada: no puede usar la app, se la lleva a su estado.
+        if (usuario.cuentaEnRevision) {
+            findNavController().navigate(R.id.action_login_a_cuentaRevision)
+            return
+        }
+
         Toast.makeText(
             requireContext(),
             "Sesión iniciada como ${usuario.name} · ${usuario.rol}",
             Toast.LENGTH_SHORT,
         ).show()
 
-        // En el servidor el rol solo puede ser ESTUDIANTE o ADMIN. Ser tutor se guarda aparte:
-        // es un estudiante cuya postulación fue aprobada, y eso viene en es_tutor_aprobado.
-        val destino = when {
-            usuario.rol.equals("ADMIN", ignoreCase = true) -> Administrador::class.java
-            usuario.esTutorAprobado -> Tutor::class.java
-            else -> Estudiante::class.java
-        }
-        startActivity(Intent(requireContext(), destino))
+        startActivity(Intent(requireContext(), usuario.actividadDeInicio()))
         requireActivity().finish()
     }
 

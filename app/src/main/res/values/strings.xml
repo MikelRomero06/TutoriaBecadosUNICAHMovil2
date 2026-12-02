@@ -318,4 +318,24 @@
     <string name="admin_citar_rb_tutor">Tutor: %1$s</string>
     <string name="admin_citar_rb_estudiante">Estudiante: %1$s</string>
     <string name="admin_citar_citado">Citado: %1$s</string>
+
+    <!-- ===== E.11 Registro con campus, número de cuenta y foto; cuenta en revisión ===== -->
+    <string name="registro_enviado_revision">Listo. Tu cuenta quedó en revisión.</string>
+    <string name="cuenta_titulo">Estado de tu cuenta</string>
+    <string name="cuenta_pendiente_titulo">Tu cuenta está en revisión</string>
+    <string name="cuenta_pendiente_detalle">Bienestar Estudiantil está validando tus datos y tu foto. Cuando la aprueben vas a poder entrar a la app.</string>
+    <string name="cuenta_actualizar">Actualizar estado</string>
+    <string name="cuenta_cerrar_sesion">Cerrar sesión</string>
+    <string name="cuenta_rechazada_titulo">Tu cuenta fue rechazada</string>
+    <string name="cuenta_rechazada_motivo_label">Motivo</string>
+    <string name="cuenta_motivo_no_indicado">Bienestar no indicó un motivo.</string>
+    <string name="cuenta_rechazada_detalle">Corregí tus datos y volvé a enviarlos para una nueva revisión.</string>
+    <string name="cuenta_label_campus">Campus</string>
+    <string name="cuenta_hint_campus">Elegí tu campus</string>
+    <string name="cuenta_label_numero">Número de cuenta</string>
+    <string name="cuenta_hint_numero">13 dígitos</string>
+    <string name="cuenta_foto_opcional">Foto nueva (opcional) · cámara o galería</string>
+    <string name="cuenta_reenviar">Corregir y reenviar</string>
+    <string name="cuenta_aprobada">¡Tu cuenta fue aprobada!</string>
+    <string name="cuenta_reintentar">Reintentar</string>
 </resources>

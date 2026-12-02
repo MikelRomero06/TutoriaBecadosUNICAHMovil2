@@ -60,11 +60,19 @@ class Tutor : AppCompatActivity() {
         super.onResume()
         // Si el servidor responde 401, se vuelve al login.
         EventosSesion.alCaducar = { runOnUiThread { volverAlLogin() } }
+        // Si el servidor responde 403 porque la cuenta sigue en revisión, se muestra su estado.
+        EventosSesion.alCuentaEnRevision = { runOnUiThread { irACuentaEnRevision() } }
     }
 
     override fun onPause() {
         super.onPause()
         EventosSesion.alCaducar = null
+        EventosSesion.alCuentaEnRevision = null
+    }
+
+    private fun irACuentaEnRevision() {
+        startActivity(Login.intentCuentaEnRevision(this))
+        finish()
     }
 
     private fun volverAlLogin() {

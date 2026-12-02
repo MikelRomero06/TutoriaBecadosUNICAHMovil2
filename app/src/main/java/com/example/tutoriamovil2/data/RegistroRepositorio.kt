@@ -2,19 +2,16 @@ package com.example.tutoriamovil2.data
 
 import com.example.tutoriamovil2.red.RegistroApi
 import com.example.tutoriamovil2.red.Resultado
+import com.example.tutoriamovil2.red.dto.CampusRespuesta
 import com.example.tutoriamovil2.red.dto.CarrerasRespuesta
 import com.example.tutoriamovil2.red.dto.CompletarRegistroPeticion
 import com.example.tutoriamovil2.red.dto.CompletarRegistroRespuesta
 import com.example.tutoriamovil2.red.dto.EnviarCodigoPeticion
 import com.example.tutoriamovil2.red.dto.EnviarCodigoRespuesta
 import com.example.tutoriamovil2.red.dto.ErrorValidacionDto
-import com.example.tutoriamovil2.red.dto.FotoRespuesta
 import com.example.tutoriamovil2.red.dto.VerificarCodigoPeticion
 import com.example.tutoriamovil2.red.dto.VerificarCodigoRespuesta
 import com.google.gson.Gson
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.Response
 import java.io.IOException
 
@@ -29,17 +26,30 @@ class RegistroRepositorio(private val api: RegistroApi) {
     suspend fun verificarCodigo(correo: String, codigo: String): Resultado<VerificarCodigoRespuesta> =
         ejecutar { api.verificarCodigo(VerificarCodigoPeticion(correo, codigo)) }
 
-    suspend fun completar(peticion: CompletarRegistroPeticion): Resultado<CompletarRegistroRespuesta> =
-        ejecutar { api.completar(peticion) }
+    /** Crea la cuenta: datos + foto en un solo `multipart/form-data`. */
+    suspend fun completar(
+        peticion: CompletarRegistroPeticion,
+        foto: FotoElegida,
+    ): Resultado<CompletarRegistroRespuesta> {
+        val campos = mapOf(
+            "registro_token" to peticion.registroToken,
+            "name" to peticion.name,
+            "carrera_id" to peticion.carreraId.toString(),
+            "campus_id" to peticion.campusId.toString(),
+            "numero_cuenta" to peticion.numeroCuenta,
+            "telefono" to peticion.telefono,
+            "password" to peticion.password,
+            "password_confirmation" to peticion.passwordConfirmation,
+            "device_name" to peticion.deviceName,
+        ).mapValues { parteTexto(it.value) }
+        return ejecutar { api.completar(campos, parteFoto(foto)) }
+    }
 
     suspend fun carreras(): Resultado<CarrerasRespuesta> =
         ejecutar { api.carreras() }
 
-    suspend fun subirFoto(bytes: ByteArray, nombre: String, mime: String): Resultado<FotoRespuesta> {
-        val cuerpo = bytes.toRequestBody(mime.toMediaTypeOrNull())
-        val parte = MultipartBody.Part.createFormData("foto", nombre, cuerpo)
-        return ejecutar { api.subirFoto(parte) }
-    }
+    suspend fun campus(): Resultado<CampusRespuesta> =
+        ejecutar { api.campus() }
 
     private suspend fun <T> ejecutar(bloque: suspend () -> Response<T>): Resultado<T> {
         return try {
