@@ -19,13 +19,13 @@
             style="@style/TutorU.Encabezado.Titulo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Mis tutorías" />
+            android:text="@string/mis_tutorias_titulo" />
 
         <TextView
             style="@style/TutorU.Encabezado.Subtitulo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Sus sesiones con otros becados." />
+            android:text="@string/mis_tutorias_subtitulo" />
     </LinearLayout>
 
     <!-- Pestañas en una tarjeta que sube sobre el encabezado -->
@@ -58,14 +58,14 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="Próximas" />
+                    android:text="@string/agenda_proximas" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipHistorial"
                     style="@style/Widget.TutorU.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Historial" />
+                    android:text="@string/agenda_historial" />
             </com.google.android.material.chip.ChipGroup>
         </FrameLayout>
     </com.google.android.material.card.MaterialCardView>
@@ -126,7 +126,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Buscar tutor" />
+            android:text="@string/agenda_buscar_tutor" />
     </LinearLayout>
 
     <ProgressBar

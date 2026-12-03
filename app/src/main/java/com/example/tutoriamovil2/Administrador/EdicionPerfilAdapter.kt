@@ -66,8 +66,25 @@ class EdicionPerfilAdapter(
             if (motivo.length !in 10..500) {
                 holder.b.tilMotivo.error = ctx.getString(R.string.rechazo_longitud)
             } else {
-                onRechazar(solicitud, motivo)
+                // Un solo diálogo a la vez: dos toques rápidos no deben rechazar dos veces.
+                val boton = holder.b.btnRechazar
+                if (boton.getTag(R.id.confirmacion_pendiente) != null) return@setOnClickListener
+                val dialogo = com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+                    .setTitle(R.string.admin_rechazo_confirmar)
+                    .setMessage(R.string.admin_rechazo_mensaje)
+                    .setNegativeButton(R.string.volver, null)
+                    .setPositiveButton(R.string.admin_rechazar) { _, _ -> if (!bloqueado) onRechazar(solicitud, motivo) }
+                    .create()
+                boton.setTag(R.id.confirmacion_pendiente, dialogo)
+                dialogo.setOnDismissListener { boton.setTag(R.id.confirmacion_pendiente, null) }
+                dialogo.show()
             }
+        }
+        holder.b.etMotivo.setOnEditorActionListener { _, accion, _ ->
+            if (accion == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
+                if (holder.b.btnRechazar.isEnabled) holder.b.btnRechazar.performClick()
+                true
+            } else false
         }
         actualizarBotones(holder)
     }

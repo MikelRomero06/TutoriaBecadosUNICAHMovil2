@@ -84,7 +84,7 @@
                     android:textColor="@color/primary"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    android:text="Motivo para Bienestar:"/>
+                    android:text="@string/admin_nr_motivo_bienestar"/>
                 <TextView
                     android:id="@+id/tvMotivoAdmin"
                     android:layout_width="match_parent"
@@ -107,7 +107,7 @@
                     android:textColor="@color/primary"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    android:text="Motivo para el estudiante:"/>
+                    tools:text="Motivo para el estudiante:"/>
                 <TextView
                     android:id="@+id/tvMotivoContraparte"
                     android:layout_width="match_parent"
@@ -122,7 +122,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
-                android:text="Marcar revisado"
+                android:text="@string/admin_marcar_revisado"
                 android:layout_marginTop="14dp"
                 android:visibility="gone"/>
             <LinearLayout
@@ -137,7 +137,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:minHeight="48dp"
-                    android:text="Citar"/>
+                    android:text="@string/admin_citar_accion"/>
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnHistorial"
                     style="@style/Widget.TutorU.ButtonSmallOutlined"
@@ -145,7 +145,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:minHeight="48dp"
-                    android:text="Ver historial"
+                    android:text="@string/admin_nr_ver_historial"
                     android:layout_marginStart="4dp"
                     android:visibility="gone"/>
             </LinearLayout>

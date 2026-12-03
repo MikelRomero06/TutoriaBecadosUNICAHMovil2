@@ -1,5 +1,6 @@
 package com.example.tutoriamovil2.Login
 
+import com.example.tutoriamovil2.base.protegerContenido
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -7,7 +8,7 @@ import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.Insets
-import androidx.core.view.ViewCompat
+import com.example.tutoriamovil2.base.prepararInsetsTeclado
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
@@ -25,15 +26,16 @@ class Login : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_login)
+        // Todo el flujo de acceso lleva contraseñas o códigos: sin capturas ni vista previa en recientes.
+        window.protegerContenido()
 
         val contenedor = findViewById<View>(R.id.nav_host_fragment)
         val franja = findViewById<View>(R.id.franjaEstado)
-        ViewCompat.setOnApplyWindowInsetsListener(contenedor) { _, insets ->
+        prepararInsetsTeclado(contenedor, aplicar = { _, insets, alturaTeclado ->
             barras = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            teclado = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            teclado = alturaTeclado
             ajustarBordes(contenedor, franja)
-            insets
-        }
+        })
 
         // El login pinta su encabezado azul detrás de la barra de estado;
         // en el registro esa zona la cubre la franja azul.

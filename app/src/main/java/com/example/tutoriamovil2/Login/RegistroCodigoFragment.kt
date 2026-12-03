@@ -1,5 +1,8 @@
 package com.example.tutoriamovil2.Login
 
+import com.example.tutoriamovil2.base.configurarEncabezado
+import com.example.tutoriamovil2.base.prepararCampos
+import com.example.tutoriamovil2.base.mostrarErrorCampo
 import android.content.Intent
 import android.os.Bundle
 import android.os.CountDownTimer
@@ -27,6 +30,7 @@ class RegistroCodigoFragment : Fragment() {
 
     private lateinit var digitos: List<EditText>
     private var contador: CountDownTimer? = null
+    private var reenvioDisponible = false
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -44,12 +48,15 @@ class RegistroCodigoFragment : Fragment() {
             binding.digito4, binding.digito5, binding.digito6,
         )
         prepararDigitos()
+        prepararCampos(digitos, binding.btnVerificar, binding.tvIntentos)
 
-        binding.tvEnviadoA.text = "Lo enviamos a ${viewModel.correo}."
+        binding.tvEnviadoA.text = getString(R.string.auth_codigo_enviado_a, viewModel.correo)
 
-        binding.btnBack2.setOnClickListener { findNavController().navigateUp() }
+        configurarEncabezado(binding.encabezado, R.string.auth_titulo_codigo, volver = true)
+        binding.encabezado.tvPaso.apply { setText(R.string.auth_paso_dos_tres); visibility = View.VISIBLE }
 
         binding.btnVerificar.setOnClickListener {
+            if (!binding.btnVerificar.isEnabled) return@setOnClickListener
             limpiarMensaje()
             viewModel.verificarCodigo(codigoIngresado())
         }
@@ -73,7 +80,7 @@ class RegistroCodigoFragment : Fragment() {
                 }
                 is PasoRegistro.Reenviado -> {
                     mostrarCargando(false)
-                    Toast.makeText(requireContext(), "Le enviamos un código nuevo.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.auth_codigo_reenviado), Toast.LENGTH_SHORT).show()
                     iniciarContador()
                 }
                 is PasoRegistro.Ok -> {
@@ -123,12 +130,13 @@ class RegistroCodigoFragment : Fragment() {
             habilitarReenvio()
             return
         }
+        reenvioDisponible = false
         binding.tvReenviar.isEnabled = false
         binding.tvReenviar.setTextColor(ContextCompat.getColor(requireContext(), android.R.color.darker_gray))
         contador = object : CountDownTimer(segundos * 1000L, 1000L) {
             override fun onTick(restante: Long) {
                 val s = (restante / 1000).toInt()
-                binding.tvReenviar.text = "Reenviar código en 0:%02d".format(s)
+                binding.tvReenviar.text = getString(R.string.auth_reenviar_en, s)
             }
 
             override fun onFinish() {
@@ -138,8 +146,9 @@ class RegistroCodigoFragment : Fragment() {
     }
 
     private fun habilitarReenvio() {
-        binding.tvReenviar.isEnabled = true
-        binding.tvReenviar.text = "Reenviar código"
+        reenvioDisponible = true
+        binding.tvReenviar.isEnabled = binding.btnVerificar.isEnabled
+        binding.tvReenviar.setText(R.string.auth_reenviar)
         binding.tvReenviar.setTextColor(ContextCompat.getColor(requireContext(), R.color.primary))
     }
 
@@ -155,6 +164,7 @@ class RegistroCodigoFragment : Fragment() {
     private fun mostrarCargando(cargando: Boolean) {
         binding.progress.visibility = if (cargando) View.VISIBLE else View.GONE
         binding.btnVerificar.isEnabled = !cargando
+        binding.tvReenviar.isEnabled = reenvioDisponible && !cargando
     }
 
     private fun abrirCorreo() {
@@ -162,7 +172,7 @@ class RegistroCodigoFragment : Fragment() {
         try {
             startActivity(intent)
         } catch (_: Exception) {
-            Toast.makeText(requireContext(), "No se encontró una app de correo.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.auth_correo_no_app), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -172,4 +182,5 @@ class RegistroCodigoFragment : Fragment() {
         super.onDestroyView()
         _binding = null
     }
+
 }

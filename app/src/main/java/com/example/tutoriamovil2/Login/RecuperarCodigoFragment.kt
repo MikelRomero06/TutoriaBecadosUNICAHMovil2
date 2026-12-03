@@ -1,5 +1,8 @@
 package com.example.tutoriamovil2.Login
 
+import com.example.tutoriamovil2.base.configurarEncabezado
+import com.example.tutoriamovil2.base.prepararCampos
+import com.example.tutoriamovil2.base.mostrarErrorCampo
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
@@ -29,19 +32,22 @@ class RecuperarCodigoFragment : Fragment(R.layout.fragment_recuperar_codigo) {
                 false
             }
         }
-        b.tvEnviadoA.text = "Lo enviamos a ${modelo.correo}."
-        b.btnBack2.setOnClickListener { findNavController().navigateUp() }
+        prepararCampos(digitos + listOf(password, confirmacion), b.btnVerificar, b.tvIntentos)
+        b.tvEnviadoA.text = getString(R.string.auth_codigo_enviado_a, modelo.correo)
+        configurarEncabezado(b.encabezado, R.string.auth_titulo_recuperar, volver = true)
+        b.encabezado.tvPaso.apply { setText(R.string.auth_paso_dos_dos); visibility = View.VISIBLE }
         b.tvReenviar.isVisible = false
         b.btnAbrirCorreo.isVisible = false
         b.btnVerificar.setOnClickListener {
+            if (!b.btnVerificar.isEnabled) return@setOnClickListener
             val codigo = digitos.joinToString("") { it.text.toString() }
             b.tvIntentos.isVisible = false
-            password.error = null
-            confirmacion.error = null
+            password.mostrarErrorCampo(null)
+            confirmacion.mostrarErrorCampo(null)
             when {
-                !codigo.matches(Regex("[0-9]{6}")) -> { b.tvIntentos.text = "Ingrese los 6 dígitos del código."; b.tvIntentos.isVisible = true }
-                password.text.isEmpty() -> password.error = "Ingrese la nueva contraseña."
-                password.text.toString() != confirmacion.text.toString() -> confirmacion.error = "Las contraseñas no coinciden."
+                !codigo.matches(Regex("[0-9]{6}")) -> { b.tvIntentos.setText(R.string.auth_codigo_incompleto); b.tvIntentos.isVisible = true }
+                password.text.isEmpty() -> password.mostrarErrorCampo(getString(R.string.auth_password_nueva))
+                password.text.toString() != confirmacion.text.toString() -> confirmacion.mostrarErrorCampo(getString(R.string.auth_password_distintas))
                 else -> modelo.restablecer(codigo, password.text.toString(), confirmacion.text.toString())
             }
         }
@@ -50,17 +56,20 @@ class RecuperarCodigoFragment : Fragment(R.layout.fragment_recuperar_codigo) {
             if (res == null) return@observe
             modelo.resultado.value = null
             if (res is Resultado.Exito) {
-                Toast.makeText(requireContext(), "Su contraseña fue actualizada. Inicie sesión de nuevo.", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), getString(R.string.auth_password_recuperada), Toast.LENGTH_LONG).show()
                 findNavController().popBackStack(R.id.loginFragment, false)
             } else {
                 b.tvIntentos.text = res.mensajeError()
                 b.tvIntentos.isVisible = true
                 if (res is Resultado.ErrorValidacion) {
-                    password.error = res.errores["password"]?.firstOrNull()
-                    confirmacion.error = res.errores["password_confirmation"]?.firstOrNull()
+                    password.mostrarErrorCampo(res.errores["password"]?.firstOrNull())
+                    confirmacion.mostrarErrorCampo(res.errores["password_confirmation"]?.firstOrNull())
                     b.tvIntentos.text = res.errores["codigo"]?.firstOrNull() ?: res.mensaje
+                    // Sin campos en el error (o con otros que no son la clave), el aviso va arriba.
+                    b.tvIntentos.isVisible = res.errores.isEmpty() || res.errores.keys.any { it != "password" && it != "password_confirmation" }
                 }
             }
         }
     }
+
 }

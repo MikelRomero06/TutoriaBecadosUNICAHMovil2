@@ -26,7 +26,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Buscar tutores" />
+                android:text="@string/explorar_titulo" />
 
             <FrameLayout
                 android:layout_width="48dp"
@@ -36,7 +36,7 @@
                     android:id="@+id/btnNotif"
                     style="@style/TutorU.BotonVidrio"
                     android:layout_gravity="center"
-                    android:contentDescription="Notificaciones"
+                    android:contentDescription="@string/notificaciones_descripcion"
                     android:src="@drawable/ic_bell" />
 
                 <View
@@ -55,7 +55,7 @@
             style="@style/TutorU.Encabezado.Subtitulo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Encuentre a alguien que le explique." />
+            android:text="@string/explorar_subtitulo" />
     </LinearLayout>
 
     <!-- Buscador montado sobre el encabezado -->
@@ -87,7 +87,7 @@
                 android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:background="@null"
-                android:hint="Buscar tutor por nombre"
+                android:hint="@string/explorar_buscar_hint"
                 android:imeOptions="actionSearch"
                 android:importantForAutofill="no"
                 android:inputType="text"
@@ -127,14 +127,14 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="Mi carrera" />
+                    android:text="@string/explorar_chip_mi_carrera" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipTodas"
                     style="@style/Widget.TutorU.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Todas" />
+                    android:text="@string/admin_filtro_todas" />
             </com.google.android.material.chip.ChipGroup>
 
             <com.google.android.material.chip.Chip
@@ -143,7 +143,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="Materia"
+                android:text="@string/label_materia"
                 app:closeIconVisible="false" />
 
             <com.google.android.material.chip.ChipGroup
@@ -160,14 +160,14 @@
                     style="@style/Widget.TutorU.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Presencial" />
+                    android:text="@string/modalidad_presencial" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipVirtual"
                     style="@style/Widget.TutorU.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Virtual" />
+                    android:text="@string/modalidad_virtual" />
             </com.google.android.material.chip.ChipGroup>
         </LinearLayout>
     </HorizontalScrollView>
@@ -210,7 +210,7 @@
             android:layout_width="160dp"
             android:layout_height="160dp"
             android:adjustViewBounds="true"
-            android:contentDescription="Mascota"
+            android:contentDescription="@string/explorar_cd_mascota"
             android:src="@drawable/magnuspensando1" />
 
         <TextView
@@ -229,7 +229,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Reintentar"
+            android:text="@string/reintentar_comun"
             android:visibility="gone" />
     </LinearLayout>
 

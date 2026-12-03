@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Botones -->
     <style name="Widget.TutorU.Button" parent="Widget.Material3.Button">
         <item name="android:minHeight">52dp</item>
@@ -38,24 +38,20 @@
         <item name="cornerRadius">16dp</item>
         <item name="android:stateListAnimator">@animator/presion_suave</item>
     </style>
-    <style name="Widget.TutorU.ButtonAccent" parent="Widget.TutorU.Button">
-        <item name="android:textColor">@color/ink</item>
-        <item name="backgroundTint">@color/accent</item>
-    </style>
     <style name="Widget.TutorU.ButtonSmall" parent="Widget.TutorU.Button">
-        <item name="android:minHeight">36dp</item>
-        <item name="android:textSize">12sp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:insetTop">2dp</item>
+        <item name="android:insetBottom">2dp</item>
         <item name="android:paddingStart">8dp</item>
         <item name="android:paddingEnd">8dp</item>
         <item name="cornerRadius">12dp</item>
     </style>
     <style name="Widget.TutorU.ButtonSmallOutlined" parent="Widget.TutorU.ButtonOutlined">
-        <item name="android:minHeight">36dp</item>
-        <item name="android:textSize">12sp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:insetTop">2dp</item>
+        <item name="android:insetBottom">2dp</item>
         <item name="android:paddingStart">8dp</item>
         <item name="android:paddingEnd">8dp</item>
         <item name="strokeWidth">1.5dp</item>
@@ -66,6 +62,14 @@
         <item name="strokeColor">@color/error</item>
     </style>
 
+    <style name="Widget.TutorU.ButtonOutlined.Peligro">
+        <item name="android:textColor">@color/error</item>
+        <item name="strokeColor">@color/error</item>
+    </style>
+    <style name="Widget.TutorU.ButtonSmallOutlined.Exito">
+        <item name="android:textColor">@color/success</item>
+        <item name="strokeColor">@color/success</item>
+    </style>
     <!-- Campos -->
     <style name="Widget.TutorU.Input" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxBackgroundColor">@color/white</item>
@@ -119,23 +123,11 @@
         <item name="closeIconTint">@color/sel_chip_text</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearance.TutorU.Chip</item>
     </style>
-    <style name="Widget.TutorU.Tabs" parent="Widget.Material3.TabLayout">
-        <item name="android:background">@drawable/bg_segmented</item>
-        <item name="tabIndicator">@drawable/tab_indicator</item>
-        <item name="tabIndicatorFullWidth">true</item>
-        <item name="tabIndicatorGravity">stretch</item>
-        <item name="tabIndicatorColor">@color/primary</item>
-        <item name="tabTextColor">@color/grey</item>
-        <item name="tabSelectedTextColor">@color/white</item>
-        <item name="tabRippleColor">@android:color/transparent</item>
-        <item name="tabMode">fixed</item>
-        <item name="tabGravity">fill</item>
-    </style>
     <!-- Barra de navegación inferior -->
     <style name="Widget.TutorU.BottomNav" parent="Widget.Material3.BottomNavigationView">
         <item name="android:background">@drawable/bg_nav_inferior</item>
-        <item name="android:outlineSpotShadowColor">@color/primary</item>
-        <item name="android:outlineAmbientShadowColor">@color/primary</item>
+        <item name="android:outlineSpotShadowColor" tools:targetApi="p">@color/primary</item>
+        <item name="android:outlineAmbientShadowColor" tools:targetApi="p">@color/primary</item>
         <item name="itemIconTint">@color/sel_nav_text</item>
         <item name="itemTextColor">@color/sel_nav_text</item>
         <item name="itemIconSize">24dp</item>
@@ -143,6 +135,7 @@
         <item name="itemTextAppearanceActive">@style/TutorU.NavTexto.Activo</item>
         <item name="itemTextAppearanceInactive">@style/TutorU.NavTexto</item>
         <item name="labelVisibilityMode">labeled</item>
+        <item name="itemTextAppearanceActiveBoldEnabled">false</item>
         <item name="elevation">18dp</item>
         <item name="itemPaddingTop">10dp</item>
         <item name="itemPaddingBottom">12dp</item>
@@ -158,8 +151,10 @@
     <style name="TutorU.NavTexto" parent="TextAppearance.Material3.LabelMedium">
         <item name="android:textSize">12sp</item>
     </style>
+    <!-- Sin negrita: en el admin "No realizadas" no cabe en negrita. El color y el
+         indicador ya marcan la pestaña activa. -->
     <style name="TutorU.NavTexto.Activo">
-        <item name="android:textStyle">bold</item>
+        <item name="android:textStyle">normal</item>
     </style>
 
 
@@ -223,10 +218,6 @@
         <item name="android:textSize">20sp</item>
         <item name="android:textStyle">bold</item>
     </style>
-    <style name="Tu.Body" parent="">
-        <item name="android:textColor">@color/ink</item>
-        <item name="android:textSize">14sp</item>
-    </style>
     <style name="Tu.Badge" parent="">
         <item name="android:textSize">11sp</item>
         <item name="android:textStyle">bold</item>
@@ -237,16 +228,5 @@
         <item name="android:paddingBottom">4dp</item>
         <item name="android:textColor">@color/primary</item>
         <item name="android:background">@drawable/bg_pill_blue</item>
-    </style>
-    <style name="Tu.Input" parent="">
-        <item name="android:background">@drawable/bg_input</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="android:paddingStart">14dp</item>
-        <item name="android:paddingEnd">14dp</item>
-        <item name="android:paddingTop">12dp</item>
-        <item name="android:paddingBottom">12dp</item>
-        <item name="android:textSize">14sp</item>
-        <item name="android:textColor">@color/ink</item>
-        <item name="android:textColorHint">@color/grey</item>
     </style>
 </resources>

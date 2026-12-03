@@ -3,17 +3,17 @@
     <item
         android:id="@+id/inicioEstudianteFragment"
         android:icon="@drawable/sel_nav_inicio"
-        android:title="Inicio" />
+        android:title="@string/nav_inicio" />
     <item
         android:id="@+id/explorarFragment"
         android:icon="@drawable/sel_nav_explorar"
-        android:title="Explorar" />
+        android:title="@string/nav_explorar" />
     <item
         android:id="@+id/misTutoriasFragment"
         android:icon="@drawable/sel_nav_tutorias"
-        android:title="Mis tutorías" />
+        android:title="@string/nav_mis_tutorias" />
     <item
         android:id="@+id/perfilEstudianteFragment"
         android:icon="@drawable/sel_nav_perfil"
-        android:title="Perfil" />
+        android:title="@string/gestion_perfil" />
 </menu>

@@ -40,6 +40,7 @@ class EstudiantePostulacion : Fragment() {
         binding.tvTituloMaterias.text = requireArguments().getString(ARG_CARRERA_NOMBRE)
             ?.let { getString(R.string.postulacion_carrera, it) }
             ?: getString(R.string.postulacion_carrera_generica)
+        com.example.tutoriamovil2.base.prepararFormulario(binding.btnEnviar, binding.etBio, aviso = binding.tvError)
         binding.btnEnviar.setOnClickListener { enviar() }
         binding.etBio.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit

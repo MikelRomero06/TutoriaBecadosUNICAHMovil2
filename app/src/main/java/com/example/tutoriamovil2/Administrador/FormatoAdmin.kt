@@ -43,3 +43,44 @@ fun MaterialButton.marcarFiltro(activo: Boolean) {
     backgroundTintList = ColorStateList.valueOf(if (activo) azul else blanco)
     setTextColor(if (activo) blanco else azul)
 }
+
+fun nombreEvento(contexto: android.content.Context, tipo: String?): String {
+    val recurso = when (tipo) {
+        "ADMIN_ACTIVADO" -> R.string.evento_admin_activado
+        "ADMIN_CREADO" -> R.string.evento_admin_creado
+        "ADMIN_DESACTIVADO" -> R.string.evento_admin_desactivado
+        "ASISTENCIA_CONFIRMADA" -> R.string.evento_asistencia_confirmada
+        "CITACION_CREADA" -> R.string.evento_citacion_creada
+        "CUENTA_APROBADA" -> R.string.evento_cuenta_aprobada
+        "CUENTA_DESACTIVADA" -> R.string.evento_cuenta_desactivada
+        "CUENTA_RECHAZADA" -> R.string.evento_cuenta_rechazada
+        "CUENTA_SOLICITADA" -> R.string.evento_cuenta_solicitada
+        "EDICION_PERFIL_APROBADA" -> R.string.evento_edicion_perfil_aprobada
+        "EDICION_PERFIL_RECHAZADA" -> R.string.evento_edicion_perfil_rechazada
+        "EDICION_PERFIL_SOLICITADA" -> R.string.evento_edicion_perfil_solicitada
+        "FOTO_APROBADA" -> R.string.evento_foto_aprobada
+        "FOTO_RECHAZADA" -> R.string.evento_foto_rechazada
+        "INASISTENCIA_REPORTADA" -> R.string.evento_inasistencia_reportada
+        "NO_REALIZADA_REVISADA" -> R.string.evento_no_realizada_revisada
+        "PARAMETRO_ACTUALIZADO" -> R.string.evento_parametro_actualizado
+        "TUTORIA_CANCELADA" -> R.string.evento_tutoria_cancelada
+        "TUTORIA_CALIFICADA" -> R.string.evento_tutoria_calificada
+        "TUTORIA_RESERVADA" -> R.string.evento_tutoria_reservada
+        "TUTORIA_SIN_CONFIRMAR" -> R.string.evento_tutoria_sin_confirmar
+        "TUTOR_APROBADO" -> R.string.evento_tutor_aprobado
+        "TUTOR_MATERIAS_ACTUALIZADAS" -> R.string.evento_tutor_materias_actualizadas
+        "TUTOR_POSTULADO" -> R.string.evento_tutor_postulado
+        "TUTOR_RECHAZADO" -> R.string.evento_tutor_rechazado
+        "USUARIO_REACTIVADO" -> R.string.evento_usuario_reactivado
+        "USUARIO_REGISTRADO" -> R.string.evento_usuario_registrado
+        "USUARIO_ROL_CAMBIADO" -> R.string.evento_usuario_rol_cambiado
+        "USUARIO_SUSPENDIDO" -> R.string.evento_usuario_suspendido
+        "VALIDADOR_ACTIVADO" -> R.string.evento_validador_activado
+        "VALIDADOR_CLAVE_RESTABLECIDA" -> R.string.evento_validador_clave_restablecida
+        "VALIDADOR_CREADO" -> R.string.evento_validador_creado
+        "VALIDADOR_DESACTIVADO" -> R.string.evento_validador_desactivado
+        else -> null
+    }
+    return recurso?.let { contexto.getString(it) }
+        ?: tipo.orEmpty().replace('_', ' ').lowercase(Locale.ROOT).replaceFirstChar { it.titlecase(Locale.ROOT) }
+}

@@ -1,5 +1,9 @@
 package com.example.tutoriamovil2.Login
 
+import androidx.core.widget.doAfterTextChanged
+import com.example.tutoriamovil2.base.configurarEncabezado
+import com.example.tutoriamovil2.base.prepararCampos
+import com.example.tutoriamovil2.base.mostrarErrorCampo
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -43,9 +47,14 @@ class CompletarPerfilFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.btnBack3.setOnClickListener { findNavController().navigateUp() }
+        configurarEncabezado(binding.encabezado, R.string.auth_titulo_completar, volver = true)
+        binding.encabezado.tvPaso.apply { setText(R.string.auth_paso_tres_tres); visibility = View.VISIBLE }
         binding.btnAgregarFoto.setOnClickListener { elegirFoto.launch("image/*") }
-        binding.btnCrearCuentaFinal.setOnClickListener { enviar() }
+        binding.btnCrearCuentaFinal.setOnClickListener { if (binding.btnCrearCuentaFinal.isEnabled) enviar() }
+        prepararCampos(listOf(binding.etNombre, binding.etNumeroCuenta, binding.etTelefono, binding.etPassReg, binding.etConfirmPass), binding.btnCrearCuentaFinal, binding.tvError)
+        listOf(binding.spinnerCarrera, binding.spinnerCampus).forEach { campo ->
+            campo.doAfterTextChanged { campo.mostrarErrorCampo(null); binding.tvError.visibility = View.GONE }
+        }
 
         observarCarreras()
         observarCampus()
@@ -105,7 +114,11 @@ class CompletarPerfilFragment : Fragment() {
                 is PasoRegistro.Cargando -> mostrarCargando(true)
                 is PasoRegistro.Error -> {
                     mostrarCargando(false)
-                    mostrarError(estado.mensaje)
+                    val campos = mapOf("name" to binding.etNombre, "numero_cuenta" to binding.etNumeroCuenta,
+                        "telefono" to binding.etTelefono, "password" to binding.etPassReg, "password_confirmation" to binding.etConfirmPass,
+                        "carrera_id" to binding.spinnerCarrera, "campus_id" to binding.spinnerCampus)
+                    estado.campos.forEach { (nombre, errores) -> campos[nombre]?.mostrarErrorCampo(errores.firstOrNull()) }
+                    if (estado.campos.keys.none { it in campos }) mostrarError(estado.mensaje)
                 }
                 is PasoRegistro.Ok -> {
                     mostrarCargando(false)
@@ -121,6 +134,17 @@ class CompletarPerfilFragment : Fragment() {
 
     private fun enviar() {
         binding.tvError.visibility = View.GONE
+        val validaciones = listOf(
+            Triple(binding.etNombre, binding.etNombre.text.isNullOrBlank(), R.string.auth_nombre_requerido),
+            Triple(binding.spinnerCarrera, carreraId <= 0, R.string.auth_carrera_requerida),
+            Triple(binding.spinnerCampus, campusId <= 0, R.string.auth_campus_requerido),
+            Triple(binding.etNumeroCuenta, !ReglasCuenta.numeroCuentaValido(ReglasCuenta.soloDigitos(binding.etNumeroCuenta.text.toString())), R.string.auth_cuenta_invalida),
+            Triple(binding.etTelefono, binding.etTelefono.text.toString().count { it.isDigit() } != 8, R.string.auth_telefono_invalido),
+            Triple(binding.etPassReg, binding.etPassReg.text.isNullOrEmpty(), R.string.auth_password_requerida),
+            Triple(binding.etConfirmPass, binding.etPassReg.text.toString() != binding.etConfirmPass.text.toString(), R.string.auth_password_distintas),
+        )
+        validaciones.forEach { (campo, invalido, mensaje) -> campo.mostrarErrorCampo(if (invalido) getString(mensaje) else null) }
+        if (validaciones.any { it.second }) { validaciones.first { it.second }.first.requestFocus(); return }
         viewModel.crearCuenta(
             nombre = binding.etNombre.text?.toString().orEmpty(),
             carreraId = carreraId,
@@ -152,7 +176,7 @@ class CompletarPerfilFragment : Fragment() {
     }
 
     private fun entrar(usuario: com.example.tutoriamovil2.red.dto.UsuarioDto) {
-        Toast.makeText(requireContext(), "¡Su cuenta quedó lista!", Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), getString(R.string.auth_cuenta_lista), Toast.LENGTH_SHORT).show()
         startActivity(Intent(requireContext(), usuario.actividadDeInicio()))
         requireActivity().finish()
     }
@@ -171,4 +195,5 @@ class CompletarPerfilFragment : Fragment() {
         super.onDestroyView()
         _binding = null
     }
+
 }

@@ -20,6 +20,10 @@ class LoginViewModel(app: Application) : AndroidViewModel(app) {
     private val _estado = MutableLiveData<EstadoLogin>(EstadoLogin.Inicial)
     val estado: LiveData<EstadoLogin> = _estado
 
+    fun estadoAtendido() {
+        _estado.value = EstadoLogin.Inicial
+    }
+
     fun iniciarSesion(email: String, password: String) {
         val correo = email.trim()
         if (correo.isEmpty() || password.isEmpty()) {
@@ -34,7 +38,7 @@ class LoginViewModel(app: Application) : AndroidViewModel(app) {
                     SesionStore.guardarToken(login.dato.token)
                     confirmarSesion()
                 }
-                is Resultado.ErrorValidacion -> _estado.value = EstadoLogin.Error(primerError(login))
+                is Resultado.ErrorValidacion -> _estado.value = EstadoLogin.Error(primerError(login), login.errores)
                 is Resultado.NoAutorizado -> _estado.value = EstadoLogin.Error("Las credenciales no coinciden.")
                 is Resultado.ErrorApi -> _estado.value = EstadoLogin.Error(login.mensaje)
                 is Resultado.ErrorRed -> _estado.value = EstadoLogin.Error(login.mensaje)
@@ -65,5 +69,5 @@ sealed class EstadoLogin {
     data object Inicial : EstadoLogin()
     data object Cargando : EstadoLogin()
     data class Autenticado(val usuario: UsuarioDto) : EstadoLogin()
-    data class Error(val mensaje: String) : EstadoLogin()
+    data class Error(val mensaje: String, val campos: Map<String, List<String>> = emptyMap()) : EstadoLogin()
 }

@@ -64,6 +64,7 @@ class CalificarTutoria : Fragment() {
         }
         binding.tvPuntaje.isVisible = false
 
+        com.example.tutoriamovil2.base.prepararFormulario(binding.btnEnviar, binding.etComentario, aviso = binding.tvError)
         binding.btnEnviar.setOnClickListener { enviar(tutoria.id) }
 
         viewModel.estado.observe(viewLifecycleOwner) { estado ->

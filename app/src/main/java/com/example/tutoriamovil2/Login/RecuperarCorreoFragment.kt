@@ -1,5 +1,8 @@
 package com.example.tutoriamovil2.Login
 
+import com.example.tutoriamovil2.base.configurarEncabezado
+import com.example.tutoriamovil2.base.prepararCampos
+import com.example.tutoriamovil2.base.mostrarErrorCampo
 import android.os.Bundle
 import android.view.View
 import androidx.core.view.isVisible
@@ -15,8 +18,19 @@ class RecuperarCorreoFragment : Fragment(R.layout.fragment_recuperar_correo) {
     private val modelo: RecuperacionViewModel by activityViewModels()
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val b = FragmentRecuperarCorreoBinding.bind(view)
-        b.btnBack.setOnClickListener { findNavController().navigateUp() }
-        b.btnEnviarCodigo.setOnClickListener { modelo.enviar(b.etUsuarioCorreo.text.toString()) }
+        configurarEncabezado(b.encabezado, R.string.auth_titulo_recuperar, volver = true)
+        b.encabezado.tvPaso.apply { setText(R.string.auth_paso_uno_dos); visibility = View.VISIBLE }
+        prepararCampos(listOf(b.etUsuarioCorreo), b.btnEnviarCodigo, b.tvError)
+        b.btnEnviarCodigo.setOnClickListener {
+            if (b.btnEnviarCodigo.isEnabled) {
+                b.etUsuarioCorreo.mostrarErrorCampo(null)
+                if (b.etUsuarioCorreo.text.isNullOrBlank()) {
+                    b.etUsuarioCorreo.mostrarErrorCampo(getString(R.string.auth_correo_requerido))
+                    return@setOnClickListener
+                }
+                modelo.enviar(b.etUsuarioCorreo.text.toString())
+            }
+        }
         modelo.cargando.observe(viewLifecycleOwner) {
             b.progress.isVisible = it
             b.btnEnviarCodigo.isEnabled = !it
@@ -26,9 +40,7 @@ class RecuperarCorreoFragment : Fragment(R.layout.fragment_recuperar_correo) {
             modelo.resultado.value = null
             if (res is Resultado.Exito) findNavController().navigate(R.id.recuperarCodigoFragment)
             else {
-                b.tvError.text = res.mensajeError()
-                b.tvError.isVisible = true
-                if (res is Resultado.ErrorValidacion) b.etUsuarioCorreo.error = res.errores["correo"]?.firstOrNull()
+                b.etUsuarioCorreo.mostrarErrorCampo(if (res is Resultado.ErrorValidacion) res.errores["correo"]?.firstOrNull() ?: res.errores["email"]?.firstOrNull() ?: res.mensaje else res.mensajeError())
             }
         }
     }

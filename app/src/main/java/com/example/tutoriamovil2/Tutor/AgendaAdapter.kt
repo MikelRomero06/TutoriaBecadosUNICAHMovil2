@@ -67,10 +67,8 @@ fun ItemAgendaBinding.mostrarAgenda(
         listOf(textoModalidad(root.context, tutoria.modalidad), tutoria.lugarOEnlace.orEmpty())
             .filter { it.isNotBlank() }.joinToString(" · "),
     ).filter { it.isNotBlank() }.joinToString(" · ")
-    tvNota.text = root.context.getString(
-        R.string.agenda_nota,
-        tutoria.descripcion?.ifBlank { null } ?: root.context.getString(R.string.agenda_sin_nota),
-    )
+    tvNota.isVisible = !tutoria.descripcion.isNullOrBlank()
+    tvNota.text = root.context.getString(R.string.agenda_nota, tutoria.descripcion.orEmpty())
 
     val reportable = onReportar != null && puedeReportar(tutoria)
     btnReportar.isVisible = reportable

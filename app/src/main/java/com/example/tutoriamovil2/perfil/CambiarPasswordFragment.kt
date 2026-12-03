@@ -1,5 +1,8 @@
 package com.example.tutoriamovil2.perfil
 
+import com.example.tutoriamovil2.base.prepararCampos
+import com.example.tutoriamovil2.base.mostrarErrorCampo
+import com.example.tutoriamovil2.base.protegerContenido
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
@@ -20,14 +23,16 @@ class CambiarPasswordFragment : Fragment(R.layout.fragment_cambiar_password) {
         val nueva = view.findViewById<EditText>(R.id.etPasswordNueva)
         val confirmacion = view.findViewById<EditText>(R.id.etPasswordConfirmacion)
         val campos = mapOf("current_password" to b.etPasswordActual, "password" to nueva, "password_confirmation" to confirmacion)
+        prepararCampos(campos.values.toList(), b.btnEnviarFormulario, b.tvErrorFormulario)
         b.btnVolver.setOnClickListener { findNavController().navigateUp() }
         b.btnEnviarFormulario.setOnClickListener {
-            campos.values.forEach { it.error = null }
+            if (!b.btnEnviarFormulario.isEnabled) return@setOnClickListener
+            campos.values.forEach { it.mostrarErrorCampo(null) }
             b.tvErrorFormulario.isVisible = false
             when {
-                b.etPasswordActual.text.isNullOrEmpty() -> b.etPasswordActual.error = "Ingrese su contraseña actual."
-                nueva.text.isEmpty() -> nueva.error = "Ingrese la nueva contraseña."
-                nueva.text.toString() != confirmacion.text.toString() -> confirmacion.error = "Las contraseñas no coinciden."
+                b.etPasswordActual.text.isNullOrEmpty() -> b.etPasswordActual.mostrarErrorCampo(getString(R.string.auth_password_actual))
+                nueva.text.isEmpty() -> nueva.mostrarErrorCampo(getString(R.string.auth_password_nueva))
+                nueva.text.toString() != confirmacion.text.toString() -> confirmacion.mostrarErrorCampo(getString(R.string.auth_password_distintas))
                 else -> modelo.guardar(b.etPasswordActual.text.toString(), nueva.text.toString(), confirmacion.text.toString())
             }
         }
@@ -37,13 +42,27 @@ class CambiarPasswordFragment : Fragment(R.layout.fragment_cambiar_password) {
             modelo.resultado.value = null
             if (res is Resultado.Exito) {
                 campos.values.forEach { it.text.clear() }
-                Toast.makeText(requireContext(), "Contraseña actualizada.", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), getString(R.string.auth_password_actualizada), Toast.LENGTH_LONG).show()
                 findNavController().navigateUp()
             } else {
                 b.tvErrorFormulario.text = res.mensajeError()
                 b.tvErrorFormulario.isVisible = true
-                if (res is Resultado.ErrorValidacion) campos.forEach { (nombre, campo) -> campo.error = res.errores[nombre]?.firstOrNull() }
+                if (res is Resultado.ErrorValidacion) {
+                    campos.forEach { (nombre, campo) -> campo.mostrarErrorCampo(res.errores[nombre]?.firstOrNull()) }
+                    b.tvErrorFormulario.isVisible = res.errores.keys.none { it in campos }
+                }
             }
         }
     }
+    override fun onStart() {
+        super.onStart()
+        requireActivity().window.protegerContenido()
+    }
+
+    override fun onDestroyView() {
+        // Se quita al salir de la pantalla, no al pausar: así la vista previa en recientes queda protegida.
+        requireActivity().window.protegerContenido(false)
+        super.onDestroyView()
+    }
+
 }

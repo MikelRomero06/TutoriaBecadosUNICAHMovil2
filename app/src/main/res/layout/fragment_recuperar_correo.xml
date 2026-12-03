@@ -14,59 +14,19 @@
         android:clipToPadding="false"
         android:orientation="vertical">
 
-        <!-- Encabezado azul -->
-        <LinearLayout
-            style="@style/TutorU.Encabezado.Corto"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="12dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/btnBack"
-                    style="@style/TutorU.BotonVidrio"
-                    android:contentDescription="Regresar"
-                    android:src="@drawable/ic_back" />
-
-                <TextView
-                    style="@style/TutorU.Encabezado.Titulo"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:text="Recuperar contraseña"
-                    android:textSize="22sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_pill_sol"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="4dp"
-                    android:text="Paso 1 de 2"
-                    android:textColor="@color/ink"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
+        <include android:id="@+id/encabezado" layout="@layout/encabezado_seccion" />
 
         <!-- Formulario: ocupa el alto que sobra para que la mascota quede abajo -->
         <LinearLayout
+            android:layout_marginTop="20dp"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_height="wrap_content"
             android:clipChildren="false"
             android:clipToPadding="false"
             android:layoutAnimation="@anim/layout_entrada"
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
-            android:paddingTop="20dp"
+            android:paddingTop="0dp"
             android:paddingBottom="24dp">
 
 
@@ -74,7 +34,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="4dp"
-            android:text="Use su correo institucional"
+            android:text="@string/auth_recuperar_correo_text_1"
             android:textColor="@color/ink"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -83,7 +43,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp"
-            android:text="Solo se aceptan cuentas del dominio de la universidad."
+            android:text="@string/auth_recuperar_correo_text_2"
             android:textColor="@color/grey"
             android:textSize="14sp" />
 
@@ -91,55 +51,28 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="6dp"
-            android:text="Correo"
+            android:text="@string/auth_recuperar_correo_text_3"
             android:textColor="@color/ink"
             android:textSize="14sp"
             android:textStyle="bold" />
 
-        <!-- Campo con sufijo @unicah.edu integrado -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="52dp"
-            android:background="@drawable/bg_input"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="1dp">
-
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/campoCorreo" style="@style/Widget.TutorU.Input"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            app:suffixText="@string/auth_dominio_institucional">
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etUsuarioCorreo"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:background="@null"
-                android:hint="jperez"
-                android:importantForAutofill="no"
-                android:inputType="textEmailAddress"
-                android:maxLines="1"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="14dp"
-                android:textColor="@color/ink"
-                android:textColorHint="@color/grey"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_suffix"
-                android:gravity="center"
-                android:paddingHorizontal="20dp"
-                android:text="\@unicah.edu"
-                android:textColor="@color/primary"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+                android:id="@+id/etUsuarioCorreo" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:minHeight="52dp"
+                android:hint="@string/auth_ejemplo_usuario" android:inputType="textEmailAddress"
+                android:importantForAutofill="no" android:singleLine="true" android:imeOptions="actionDone" />
+        </com.google.android.material.textfield.TextInputLayout>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:layout_marginBottom="24dp"
-            android:text="Le enviaremos un código de 6 dígitos a este correo."
+            android:text="@string/auth_recuperar_correo_text_4"
             android:textColor="@color/grey"
             android:textSize="13sp" />
 
@@ -151,7 +84,7 @@
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:minHeight="48dp"
-            android:text="Enviar código" />
+            android:text="@string/auth_recuperar_correo_text_5" />
 
         <ProgressBar
             android:id="@+id/progress"
@@ -185,7 +118,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="24dp"
             android:adjustViewBounds="true"
-            android:contentDescription="Mascota con celular"
+            android:contentDescription="@string/auth_recuperar_correo_contentDescription_1"
             app:srcCompat="@drawable/magnuslibros" />
 
         </LinearLayout>

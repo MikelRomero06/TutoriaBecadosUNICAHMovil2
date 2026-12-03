@@ -1,241 +1,208 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background">
-
     <ScrollView
         android:id="@+id/scrollInicio"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fillViewport="true">
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
+            <include
+                android:id="@+id/encabezado"
+                layout="@layout/encabezado_seccion" />
 
-            <!-- Encabezado azul -->
             <LinearLayout
-                style="@style/TutorU.Encabezado"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingBottom="48dp">
-
-                <include layout="@layout/marca_blanca" />
-
-                <TextView
-                    style="@style/TutorU.Encabezado.Titulo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/admin_saludo"
-                    android:textSize="26sp" />
-
-                <TextView
-                    android:id="@+id/tvFecha"
-                    style="@style/TutorU.Encabezado.Subtitulo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    tools:text="Miércoles 25 nov 2026 · resumen del día" />
-            </LinearLayout>
-
-            <!-- Métricas y listas: suben sobre el encabezado -->
-            <LinearLayout
                 style="@style/TutorU.Contenido"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
                 android:layout_marginTop="-36dp"
                 android:orientation="vertical"
                 android:paddingHorizontal="14dp"
                 android:paddingBottom="20dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardAprobaciones"
-                    style="@style/Widget.TutorU.Card"
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_margin="6dp"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    android:orientation="horizontal">
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardAprobaciones"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:id="@+id/tvAprobaciones"
-                            android:layout_width="wrap_content"
+                        android:layout_weight="1"
+                        style="@style/Widget.TutorU.Card"
+                        android:layout_margin="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="—"
-                            android:textColor="@color/primary"
-                            android:textSize="28sp"
-                            android:textStyle="bold"
-                            android:fontFamily="@font/jakarta_titulo" />
+                            android:orientation="vertical"
+                            android:padding="16dp">
+                            <TextView
+                                android:id="@+id/tvAprobaciones"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/admin_guion"
+                                android:textColor="@color/primary"
+                                android:textSize="28sp"
+                                android:textStyle="bold"
+                                android:fontFamily="@font/jakarta_titulo" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="@string/admin_metrica_aprobaciones"
+                                android:textColor="@color/grey"
+                                android:textSize="12sp"
+                                android:minLines="2"
+                                android:maxLines="2" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardNoRealizadas"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        style="@style/Widget.TutorU.Card"
+                        android:layout_margin="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="@string/admin_metrica_aprobaciones"
-                            android:textColor="@color/grey"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                            android:orientation="vertical"
+                            android:padding="16dp">
+                            <TextView
+                                android:id="@+id/tvNoRealizadas"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/admin_guion"
+                                android:textColor="@color/error"
+                                android:textSize="28sp"
+                                android:textStyle="bold"
+                                android:fontFamily="@font/jakarta_titulo" />
 
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardNoRealizadas"
-                    style="@style/Widget.TutorU.Card"
-                    android:layout_width="0dp"
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="@string/admin_metrica_no_realizadas"
+                                android:textColor="@color/grey"
+                                android:textSize="12sp"
+                                android:minLines="2"
+                                android:maxLines="2" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_margin="6dp"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    android:orientation="horizontal">
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardEventos"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:id="@+id/tvNoRealizadas"
-                            android:layout_width="wrap_content"
+                        android:layout_weight="1"
+                        style="@style/Widget.TutorU.Card"
+                        android:layout_margin="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="—"
-                            android:textColor="@color/error"
-                            android:textSize="28sp"
-                            android:textStyle="bold"
-                            android:fontFamily="@font/jakarta_titulo" />
+                            android:orientation="vertical"
+                            android:padding="16dp">
+                            <TextView
+                                android:id="@+id/tvEventos"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/admin_guion"
+                                android:textColor="@color/warning_text"
+                                android:textSize="28sp"
+                                android:textStyle="bold"
+                                android:fontFamily="@font/jakarta_titulo" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="@string/admin_metrica_eventos"
+                                android:textColor="@color/grey"
+                                android:textSize="12sp"
+                                android:minLines="2"
+                                android:maxLines="2" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardHoy"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        style="@style/Widget.TutorU.Card"
+                        android:layout_margin="6dp"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="@string/admin_metrica_no_realizadas"
-                            android:textColor="@color/grey"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
+                            android:orientation="vertical"
+                            android:padding="16dp">
+                            <TextView
+                                android:id="@+id/tvHoyTotal"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/admin_guion"
+                                android:textColor="@color/success"
+                                android:textSize="28sp"
+                                android:textStyle="bold"
+                                android:fontFamily="@font/jakarta_titulo" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="@string/admin_metrica_hoy"
+                                android:textColor="@color/grey"
+                                android:textSize="12sp"
+                                android:minLines="2"
+                                android:maxLines="2" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
 
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardEventos"
-                    style="@style/Widget.TutorU.Card"
-                    android:layout_width="0dp"
+                <TextView
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_margin="6dp"
-                    android:clickable="true"
-                    android:focusable="true">
+                    style="@style/TutorU.Seccion"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginBottom="12dp"
+                    android:text="@string/admin_tutorias_hoy" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:id="@+id/tvEventos"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="—"
-                            android:textColor="@color/warning_text"
-                            android:textSize="28sp"
-                            android:textStyle="bold"
-                            android:fontFamily="@font/jakarta_titulo" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="@string/admin_metrica_eventos"
-                            android:textColor="@color/grey"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardHoy"
-                    style="@style/Widget.TutorU.Card"
-                    android:layout_width="0dp"
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvTutoriasHoy"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_margin="6dp"
-                    android:clickable="true"
-                    android:focusable="true">
+                    android:nestedScrollingEnabled="false"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                    tools:itemCount="2"
+                    tools:listitem="@layout/item_admin_tutoria_hoy" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:id="@+id/tvHoyTotal"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="—"
-                            android:textColor="@color/success"
-                            android:textSize="28sp"
-                            android:textStyle="bold"
-                            android:fontFamily="@font/jakarta_titulo" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="@string/admin_metrica_hoy"
-                            android:textColor="@color/grey"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
-
-            <TextView
-                style="@style/TutorU.Seccion"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_marginTop="18dp"
-                android:layout_marginBottom="12dp"
-                android:text="@string/admin_tutorias_hoy" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvTutoriasHoy"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                tools:itemCount="2"
-                tools:listitem="@layout/item_admin_tutoria_hoy" />
-
-            <TextView
-                android:id="@+id/tvHoyVacio"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:padding="16dp"
-                android:text="@string/admin_hoy_vacio"
-                android:textColor="@color/grey"
-                android:textSize="14sp"
-                android:visibility="gone" />
+                <include
+                    android:id="@+id/vacioHoy"
+                    layout="@layout/estado_vacio"
+                    android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
@@ -248,7 +215,6 @@
         android:orientation="vertical"
         android:padding="32dp"
         android:visibility="gone">
-
         <ImageView
             android:layout_width="160dp"
             android:layout_height="160dp"
@@ -267,10 +233,10 @@
             tools:text="No se pudo conectar con el servidor." />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnReintentar"
-            style="@style/Widget.TutorU.ButtonSmall"
+            android:id="@+id/btnReintentarCarga"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            style="@style/Widget.TutorU.ButtonSmall"
             android:layout_marginTop="12dp"
             android:text="@string/btn_reintentar_accion" />
     </LinearLayout>

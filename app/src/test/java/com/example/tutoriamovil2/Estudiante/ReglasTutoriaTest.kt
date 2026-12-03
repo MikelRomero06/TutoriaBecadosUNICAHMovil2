@@ -63,4 +63,16 @@ class ReglasTutoriaTest {
         assertFalse(puedeConfirmarAsistencia(tutoria.copy(estado = "COMPLETADA"), inicio))
         assertFalse(puedeConfirmarAsistencia(tutoria.copy(fecha = null), inicio))
     }
+    @Test
+    fun `proxima queda por confirmar solo despues de terminar en hora de Honduras`() {
+        val tutoria = com.google.gson.Gson().fromJson("""{"id":7,"fecha":"2026-12-02","hora_inicio":10,"hora_fin":12,"estado":"CONFIRMADA"}""", com.example.tutoriamovil2.red.dto.TutoriaDto::class.java)
+        val fin = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).apply {
+            timeZone = java.util.TimeZone.getTimeZone("America/Tegucigalpa")
+        }.parse("2026-12-02 12:00")!!.time
+        assertFalse(esperaConfirmacion(tutoria, fin - 1))
+        assertFalse(esperaConfirmacion(tutoria, fin))
+        assertTrue(esperaConfirmacion(tutoria, fin + 1))
+        assertFalse(esperaConfirmacion(tutoria.copy(estado = "COMPLETADA"), fin + 1))
+        assertFalse(esperaConfirmacion(tutoria.copy(fecha = null), fin + 1))
+    }
 }

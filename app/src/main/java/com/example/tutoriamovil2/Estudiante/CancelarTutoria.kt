@@ -8,6 +8,8 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import com.example.tutoriamovil2.base.prepararFormulario
+import com.example.tutoriamovil2.base.confirmarAccion
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.databinding.FragmentCancelarTutoriaBinding
 
@@ -29,18 +31,21 @@ class CancelarTutoria : Fragment() {
         val tutoriaId = requireArguments().getLong(ARG_TUTORIA_ID)
 
         binding.btnVolverCancelacion.setOnClickListener { findNavController().popBackStack() }
+        prepararFormulario(binding.btnConfirmarCancelacion, binding.etMotivoCancelacion)
         binding.btnConfirmarCancelacion.setOnClickListener {
             val motivo = binding.etMotivoCancelacion.text?.toString().orEmpty().trim()
             if (motivo.isEmpty()) {
-                binding.etMotivoCancelacion.error = getString(R.string.cancelar_err_motivo)
+                binding.tilMotivoCancelacion.error = getString(R.string.cancelar_err_motivo)
                 return@setOnClickListener
             }
-            viewModel.cancelar(tutoriaId, motivo)
+            confirmarAccion(this, R.string.confirmar_cancelacion_titulo, R.string.confirmar_cancelacion_mensaje,
+                R.string.confirmar_cancelacion_accion) { viewModel.cancelar(tutoriaId, motivo) }
         }
 
         viewModel.estado.observe(viewLifecycleOwner) { estado ->
             val enviando = estado is EstadoCancelacion.Enviando
             binding.btnConfirmarCancelacion.isEnabled = !enviando
+            binding.btnConfirmarCancelacion.setText(if (enviando) R.string.enviando_comun else R.string.cancelar_confirmar)
             binding.btnVolverCancelacion.isEnabled = !enviando
             when (estado) {
                 EstadoCancelacion.Exito -> {
@@ -51,7 +56,8 @@ class CancelarTutoria : Fragment() {
                 }
                 is EstadoCancelacion.Error -> {
                     viewModel.consumir()
-                    Toast.makeText(requireContext(), estado.mensaje, Toast.LENGTH_LONG).show()
+                    binding.tilMotivoCancelacion.error = estado.errores["motivo"]?.firstOrNull()
+                    if (binding.tilMotivoCancelacion.error == null) Toast.makeText(requireContext(), estado.mensaje, Toast.LENGTH_LONG).show()
                 }
                 else -> Unit
             }

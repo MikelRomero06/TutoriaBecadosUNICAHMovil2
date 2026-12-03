@@ -19,6 +19,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 // (modalidad y lugar) y una publicada se puede quitar. Los estudiantes reservan sobre estos horarios.
 class TutorHorariosFragment : BaseFragment<FragmentTutorHorariosBinding>(FragmentTutorHorariosBinding::inflate) {
 
+    private var dialogoAgregar: androidx.appcompat.app.AlertDialog? = null
+
     private val viewModel: TutorHorariosViewModel by viewModels()
 
     private lateinit var diaAdapter: DiaAdapter
@@ -81,6 +83,7 @@ class TutorHorariosFragment : BaseFragment<FragmentTutorHorariosBinding>(Fragmen
     }
 
     private fun mostrarDialogoAgregar(dia: Int, hora: Int) {
+        if (dialogoAgregar?.isShowing == true) return
         val vista = DialogAgregarHorarioBinding.inflate(layoutInflater)
 
         // El texto de ayuda cambia según la modalidad: aula para presencial, enlace para virtual.
@@ -92,7 +95,7 @@ class TutorHorariosFragment : BaseFragment<FragmentTutorHorariosBinding>(Fragmen
                 getString(if (virtual) R.string.horarios_ayuda_enlace else R.string.horarios_ayuda_lugar)
         }
 
-        MaterialAlertDialogBuilder(requireContext())
+        val dialogo = MaterialAlertDialogBuilder(requireContext())
             .setTitle(getString(R.string.horarios_rango, nombreDia(requireContext(), dia), textoHora(hora), textoHora(hora + 1)))
             .setView(vista.root)
             .setNegativeButton(R.string.horarios_cancelar, null)
@@ -100,7 +103,17 @@ class TutorHorariosFragment : BaseFragment<FragmentTutorHorariosBinding>(Fragmen
                 val modalidad = if (vista.grupoModalidad.checkedButtonId == R.id.btnVirtual) "VIRTUAL" else "PRESENCIAL"
                 viewModel.agregar(dia, hora, modalidad, vista.etLugar.text?.toString())
             }
-            .show()
+            .create()
+        dialogo.setOnDismissListener { dialogoAgregar = null }
+        dialogo.show()
+        dialogoAgregar = dialogo
+        com.example.tutoriamovil2.base.prepararFormulario(dialogo.getButton(android.content.DialogInterface.BUTTON_POSITIVE), vista.etLugar)
+    }
+
+    override fun onDestroyView() {
+        dialogoAgregar?.dismiss()
+        dialogoAgregar = null
+        super.onDestroyView()
     }
 
     private fun confirmarEliminar(bloque: DisponibilidadDto) {

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background">
-
     <ScrollView
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -14,25 +14,22 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
-
             <!-- Encabezado azul con avatar, nombre y rol -->
             <LinearLayout
-                style="@style/TutorU.Encabezado"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                style="@style/TutorU.Encabezado"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
-
                 <TextView
-                    style="@style/TutorU.Encabezado.Titulo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Mi perfil"
+                    style="@style/TutorU.Encabezado.Titulo"
+                    android:text="@string/gestion_mi_perfil"
                     android:textSize="22sp" />
 
                 <com.google.android.material.card.MaterialCardView
@@ -44,7 +41,6 @@
                     app:cardElevation="0dp"
                     app:strokeColor="@color/accent"
                     app:strokeWidth="3dp">
-
                     <ImageView
                         android:id="@+id/ivFotoTutor"
                         android:layout_width="match_parent"
@@ -81,34 +77,31 @@
                     android:background="@drawable/bg_pill_sol"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="4dp"
-                    android:text="Tutor"
+                    android:text="@string/admin_filtro_tutor"
                     android:textColor="@color/ink"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
             <LinearLayout
-                style="@style/TutorU.Contenido"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                style="@style/TutorU.Contenido"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp"
                 android:paddingBottom="24dp">
-
                 <!-- Datos y desempeño -->
                 <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.TutorU.Card.Flotante"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    style="@style/Widget.TutorU.Card.Flotante"
                     android:layout_marginBottom="12dp"
                     android:stateListAnimator="@null">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="16dp">
-
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -122,7 +115,6 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
                             android:orientation="horizontal">
-
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -148,7 +140,6 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
                             android:orientation="horizontal">
-
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -174,7 +165,6 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
                             android:orientation="horizontal">
-
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -200,7 +190,6 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
                             android:orientation="horizontal">
-
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -226,7 +215,6 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
                             android:orientation="horizontal">
-
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
@@ -248,27 +236,24 @@
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
-
                 <!-- Mensaje con la mascota -->
                 <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.TutorU.Card.Flotante"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    style="@style/Widget.TutorU.Card.Flotante"
                     android:stateListAnimator="@null">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:padding="16dp">
-
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:lineSpacingExtra="2dp"
-                            android:text="Gracias por compartir lo que sabe con otros becados."
+                            android:text="@string/fragment_tutor_perfil_texto_3"
                             android:textColor="@color/ink"
                             android:textSize="14sp" />
 
@@ -283,26 +268,38 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnMisMaterias" style="@style/Widget.TutorU.ButtonSmall"
-                    android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/materias_titulo" />
-                <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCambiarPassword" style="@style/Widget.TutorU.ButtonOutlined"
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cambiar contraseña" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSolicitarEdicion" style="@style/Widget.TutorU.ButtonOutlined"
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Solicitar cambio de datos" />
-            <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnCerrarSesionTutor"
-                    style="@style/Widget.TutorU.ButtonSmallDanger"
+                    android:id="@+id/btnMisMaterias"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
+                    android:layout_height="52dp"
+                    style="@style/Widget.TutorU.ButtonOutlined"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/materias_titulo" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCambiarPassword"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    style="@style/Widget.TutorU.ButtonOutlined"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/cuenta_cambiar_clave" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSolicitarEdicion"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    style="@style/Widget.TutorU.ButtonOutlined"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/fragment_perfil_estudiante_texto_14" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCerrarSesionTutor"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    style="@style/Widget.TutorU.ButtonOutlined.Peligro"
+                    android:layout_marginTop="12dp"
                     android:minHeight="52dp"
-                    android:text="Cerrar sesión"
-                    android:textSize="15sp"
-                    app:cornerRadius="16dp" />
+                    android:text="@string/sesion_confirmar_accion"
+                    android:textSize="15sp" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

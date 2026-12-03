@@ -8,6 +8,8 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import com.example.tutoriamovil2.base.prepararFormulario
+import com.example.tutoriamovil2.base.campoContenedor
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.data.mensajeError
 import com.example.tutoriamovil2.databinding.FragmentSolicitarEdicionBinding
@@ -19,10 +21,11 @@ class SolicitarEdicionFragment : Fragment(R.layout.fragment_solicitar_edicion) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val b = FragmentSolicitarEdicionBinding.bind(view)
         var poblado = false
+        prepararFormulario(b.btnEnviarFormulario, b.etNombreEdicion, b.etCuentaEdicion, b.etMotivoEdicion, aviso = b.tvErrorFormulario)
         b.btnVolver.setOnClickListener { findNavController().navigateUp() }
         fun habilitar() {
             b.btnEnviarFormulario.isEnabled = modelo.cargando.value != true && modelo.pendiente.value != true
-            b.btnEnviarFormulario.text = if (modelo.error.value != null) "Reintentar" else "Enviar solicitud"
+            b.btnEnviarFormulario.setText(when { modelo.cargando.value == true -> R.string.enviando_comun; modelo.error.value != null -> R.string.reintentar_comun; else -> R.string.edicion_enviar })
         }
         modelo.datos.observe(viewLifecycleOwner) { datos ->
             if (datos == null || poblado) return@observe
@@ -43,9 +46,9 @@ class SolicitarEdicionFragment : Fragment(R.layout.fragment_solicitar_edicion) {
             val pendiente = solicitudes.firstOrNull { it.estado == "PENDIENTE" }
             val rechazada = solicitudes.firstOrNull { it.estado == "RECHAZADA" }
             b.tvEstadoEdicion.text = listOfNotNull(
-                pendiente?.let { "Solicitud pendiente de revisión. Puede enviar otra cuando se resuelva." },
-                rechazada?.let { "Última solicitud rechazada: ${it.motivoRechazo.orEmpty()}" },
-                if (solicitudes.isEmpty()) "Todavía no tiene solicitudes de cambio de datos." else null,
+                pendiente?.let { getString(R.string.edicion_pendiente) },
+                rechazada?.let { getString(R.string.edicion_rechazada, it.motivoRechazo.orEmpty()) },
+                if (solicitudes.isEmpty()) getString(R.string.edicion_sin_solicitudes) else null,
             ).joinToString("\n\n")
         }
         modelo.pendiente.observe(viewLifecycleOwner) { habilitar() }
@@ -63,27 +66,27 @@ class SolicitarEdicionFragment : Fragment(R.layout.fragment_solicitar_edicion) {
             val motivo = b.etMotivoEdicion.text.toString().trim()
             val carrera = datos.carreras.getOrNull(b.carreraEdicion.selectedItemPosition)
             val campus = datos.campus.getOrNull(b.campusEdicion.selectedItemPosition)
-            b.etNombreEdicion.error = null; b.etCuentaEdicion.error = null; b.etMotivoEdicion.error = null
+            b.etNombreEdicion.campoContenedor()?.error = null; b.etCuentaEdicion.campoContenedor()?.error = null; b.etMotivoEdicion.campoContenedor()?.error = null
             b.tvErrorFormulario.isVisible = false
             when {
-                nombre.isBlank() -> b.etNombreEdicion.error = "Ingrese su nombre."
-                !cuenta.matches(Regex("[0-9]{13}")) -> b.etCuentaEdicion.error = "Ingrese los 13 dígitos de su cuenta."
-                motivo.length !in 10..500 -> b.etMotivoEdicion.error = "El motivo debe tener entre 10 y 500 caracteres."
-                carrera == null || campus == null -> { b.tvErrorFormulario.text = "Seleccione carrera y campus."; b.tvErrorFormulario.isVisible = true }
+                nombre.isBlank() -> b.etNombreEdicion.campoContenedor()?.error = getString(R.string.edicion_error_nombre)
+                !cuenta.matches(Regex("[0-9]{13}")) -> b.etCuentaEdicion.campoContenedor()?.error = getString(R.string.edicion_error_cuenta)
+                motivo.length !in 10..500 -> b.etMotivoEdicion.campoContenedor()?.error = getString(R.string.edicion_error_motivo)
+                carrera == null || campus == null -> { b.tvErrorFormulario.text = getString(R.string.edicion_error_catalogo); b.tvErrorFormulario.isVisible = true }
                 else -> modelo.enviar(EdicionPerfilPeticion(nombre, cuenta, carrera.id, campus.id, motivo))
             }
         }
         modelo.resultado.observe(viewLifecycleOwner) { res ->
             if (res == null) return@observe
             modelo.resultado.value = null
-            if (res is Resultado.Exito) Toast.makeText(requireContext(), "Su solicitud quedó pendiente de revisión.", Toast.LENGTH_LONG).show()
+            if (res is Resultado.Exito) Toast.makeText(requireContext(), getString(R.string.edicion_exito), Toast.LENGTH_LONG).show()
             else {
                 b.tvErrorFormulario.text = if (res is Resultado.ErrorValidacion) res.errores.values.flatten().joinToString("\n") else res.mensajeError()
                 b.tvErrorFormulario.isVisible = true
                 if (res is Resultado.ErrorValidacion) {
-                    b.etNombreEdicion.error = res.errores["name"]?.firstOrNull()
-                    b.etCuentaEdicion.error = res.errores["numero_cuenta"]?.firstOrNull()
-                    b.etMotivoEdicion.error = res.errores["motivo"]?.firstOrNull()
+                    b.etNombreEdicion.campoContenedor()?.error = res.errores["name"]?.firstOrNull()
+                    b.etCuentaEdicion.campoContenedor()?.error = res.errores["numero_cuenta"]?.firstOrNull()
+                    b.etMotivoEdicion.campoContenedor()?.error = res.errores["motivo"]?.firstOrNull()
                 }
             }
         }

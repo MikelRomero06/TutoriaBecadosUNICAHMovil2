@@ -8,6 +8,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.databinding.FragmentInicioBinding
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import java.text.SimpleDateFormat
@@ -33,10 +34,13 @@ class Inicio : Fragment() {
 
         val hoy = SimpleDateFormat("EEEE d MMM yyyy", Locale("es", "HN")).format(Date())
             .replace(".", "").replaceFirstChar { it.uppercase() }
-        binding.tvFecha.text = getString(R.string.admin_resumen_fecha, hoy)
+        configurarEncabezado(binding.encabezado, R.string.admin_saludo)
+        binding.encabezado.tvSubtitulo.isVisible = true
+        binding.encabezado.tvSubtitulo.text = getString(R.string.admin_resumen_fecha, hoy)
+        binding.vacioHoy.tvMensaje.setText(R.string.admin_hoy_vacio)
 
         binding.rvTutoriasHoy.adapter = adapter
-        binding.btnReintentar.setOnClickListener { viewModel.cargar() }
+        binding.btnReintentarCarga.setOnClickListener { viewModel.cargar() }
 
         // Cada contador lleva a la pestaña donde se resuelve.
         binding.cardAprobaciones.setOnClickListener { irA(R.id.adminAprobaciones) }
@@ -59,7 +63,7 @@ class Inicio : Fragment() {
                     binding.tvHoyTotal.text = maxOf(c.tutoriasHoy, estado.tutorias.size).toString()
                     adapter.submitList(estado.tutorias)
                     binding.rvTutoriasHoy.isVisible = estado.tutorias.isNotEmpty()
-                    binding.tvHoyVacio.isVisible = estado.tutorias.isEmpty()
+                    binding.vacioHoy.root.isVisible = estado.tutorias.isEmpty()
                 }
             }
         }

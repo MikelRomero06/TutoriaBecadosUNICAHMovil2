@@ -13,6 +13,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.databinding.FragmentAdminBitacoraBinding
 import com.example.tutoriamovil2.red.dto.BitacoraDto
 
@@ -43,25 +44,23 @@ class AdminBitacora : Fragment() {
             }
         })
 
-        binding.btnBack.setOnClickListener { findNavController().navigateUp() }
-        binding.btnReintentar.setOnClickListener { viewModel.recargar() }
+        configurarEncabezado(binding.encabezado, R.string.admin_bitacora_titulo, R.string.admin_bitacora_subtitulo)
+        binding.estadoVacio.btnReintentar.setOnClickListener { viewModel.recargar() }
         // "Requiere Atención" es el único filtro que tiene la API; "Fecha" y "Usuario" no se pueden aplicar.
-        binding.button2.setOnClickListener { viewModel.alternarAtencion() }
-        binding.button3.isVisible = false
-        binding.button.isVisible = false
+        binding.chipAtencion.setOnClickListener { viewModel.alternarAtencion() }
 
-        viewModel.soloAtencion.observe(viewLifecycleOwner) { binding.button2.marcarFiltro(it) }
+        viewModel.soloAtencion.observe(viewLifecycleOwner) { binding.chipAtencion.isChecked = it }
         viewModel.estado.observe(viewLifecycleOwner) { estado ->
             binding.progress.isVisible = estado is EstadoLista.Cargando
             binding.rvBitacora.isVisible = estado is EstadoLista.Exito
-            binding.tvVacio.isVisible = estado is EstadoLista.Vacio
-            binding.layoutError.isVisible = estado is EstadoLista.Error
+            binding.estadoVacio.root.isVisible = estado is EstadoLista.Vacio || estado is EstadoLista.Error
+            binding.estadoVacio.btnReintentar.isVisible = estado is EstadoLista.Error
             when (estado) {
                 is EstadoLista.Exito -> adapter.submitList(estado.items)
-                is EstadoLista.Error -> binding.tvError.text = estado.mensaje
+                is EstadoLista.Error -> binding.estadoVacio.tvMensaje.text = estado.mensaje
                 EstadoLista.Vacio -> {
                     adapter.submitList(emptyList())
-                    binding.tvVacio.setText(R.string.admin_bitacora_vacio)
+                    binding.estadoVacio.tvMensaje.setText(R.string.admin_bitacora_vacio)
                 }
                 EstadoLista.Cargando -> Unit
             }

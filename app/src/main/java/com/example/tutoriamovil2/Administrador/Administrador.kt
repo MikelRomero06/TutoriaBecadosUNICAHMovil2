@@ -9,6 +9,7 @@ import androidx.navigation.ui.setupWithNavController
 import com.example.tutoriamovil2.Login.Login
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.base.prepararMarcoConBarra
+import com.example.tutoriamovil2.base.prepararInsetsTeclado
 import com.example.tutoriamovil2.push.PushNavegacion
 import com.example.tutoriamovil2.push.prepararNotificaciones
 import com.example.tutoriamovil2.red.EventosSesion
@@ -30,6 +31,7 @@ class Administrador : AppCompatActivity() {
         val navHost = supportFragmentManager
             .findFragmentById(R.id.nav_host_administrador) as NavHostFragment
         barraInferior.setupWithNavController(navHost.navController)
+        prepararInsetsTeclado(findViewById(R.id.nav_host_administrador), espacioInferior = { barraInferior.height })
 
         com.example.tutoriamovil2.red.SesionStore.guardarDestino("admin")
     }
@@ -37,7 +39,12 @@ class Administrador : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         // Si el servidor responde 401, se vuelve al login.
-        EventosSesion.alCaducar = { runOnUiThread { volverAlLogin() } }
+        EventosSesion.alCaducar = {
+            runOnUiThread {
+                android.widget.Toast.makeText(this, R.string.sesion_vencida, android.widget.Toast.LENGTH_LONG).show()
+                volverAlLogin()
+            }
+        }
     }
 
     override fun onPause() {

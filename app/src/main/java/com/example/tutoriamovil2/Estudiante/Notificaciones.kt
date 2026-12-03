@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.databinding.FragmentNotificacionesBinding
 
 /** Citaciones de Bienestar (con "Enterado") y notificaciones del usuario. */
@@ -52,7 +53,7 @@ class Notificaciones : Fragment() {
                 is EstadoAvisos.Exito -> adapter.submitList(estado.avisos)
                 is EstadoAvisos.Vacio -> {
                     adapter.submitList(emptyList())
-                    binding.tvEstado.text = "No tiene notificaciones por ahora."
+                    binding.tvEstado.setText(R.string.notificaciones_vacio)
                 }
                 is EstadoAvisos.Error -> binding.tvEstado.text = estado.mensaje
                 EstadoAvisos.Cargando -> Unit

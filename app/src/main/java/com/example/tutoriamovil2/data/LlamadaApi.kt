@@ -23,7 +23,7 @@ object MensajesApi {
     const val SESION_VENCIDA = "Su sesión venció. Inicie sesión de nuevo."
     const val PROHIBIDO = "No tiene permiso para hacer esto."
     const val NO_ENCONTRADO = "No encontramos lo que buscaba."
-    const val CONFLICTO = "Ese horario ya no está disponible. Elija otro bloque."
+    const val CONFLICTO = "Los datos cambiaron mientras los veía. Actualice e intente de nuevo."
     const val DEMASIADAS_PETICIONES = "Demasiados intentos. Espere un momento y vuelva a probar."
     const val SERVIDOR = "El servidor tuvo un problema. Intente más tarde."
     const val CUENTA_EN_REVISION = "Su cuenta todavía está en revisión."

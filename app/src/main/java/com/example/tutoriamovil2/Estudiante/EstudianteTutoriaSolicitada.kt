@@ -47,7 +47,9 @@ class EstudianteTutoriaSolicitada : Fragment() {
 
     private fun pintar(tutoria: TutoriaDto) {
         binding.tvTitulo.text = getString(R.string.detalle_titulo)
-        binding.tvSubtitulo.text = estiloEstado(requireContext(), tutoria.estado).texto
+        binding.tvSubtitulo.text =
+            if (esperaConfirmacion(tutoria)) getString(R.string.inicio_por_confirmar_estado)
+            else estiloEstado(requireContext(), tutoria.estado).texto
         binding.tvTutor.text = tutoria.tutor?.name?.ifBlank { null } ?: getString(R.string.detalle_tutor)
         binding.tvMateria.text = listOfNotNull(tutoria.materia?.nombre, tutoria.tema?.ifBlank { null })
             .joinToString(" · ")
@@ -71,12 +73,16 @@ class EstudianteTutoriaSolicitada : Fragment() {
                 binding.btnVerTutorias.setOnClickListener { nav.irACalificar(tutoria) }
             }
             puedeCancelar(tutoria.estado) && !yaEmpezo(tutoria) -> {
-                binding.btnVerTutorias.text = getString(R.string.cancelar_titulo)
-                binding.btnVerTutorias.setOnClickListener { nav.irACancelar(tutoria.id) }
+                binding.btnVerTutorias.isVisible = false
+                binding.btnAccionPeligro.isVisible = true
+                binding.btnAccionPeligro.text = getString(R.string.cancelar_titulo)
+                binding.btnAccionPeligro.setOnClickListener { nav.irACancelar(tutoria.id) }
             }
             puedeReportar(tutoria) -> {
-                binding.btnVerTutorias.text = getString(R.string.agenda_reportar)
-                binding.btnVerTutorias.setOnClickListener { nav.irAReportar(tutoria.id, esTutor = false) }
+                binding.btnVerTutorias.isVisible = false
+                binding.btnAccionPeligro.isVisible = true
+                binding.btnAccionPeligro.text = getString(R.string.agenda_reportar)
+                binding.btnAccionPeligro.setOnClickListener { nav.irAReportar(tutoria.id, esTutor = false) }
             }
             else -> binding.btnVerTutorias.isVisible = false
         }

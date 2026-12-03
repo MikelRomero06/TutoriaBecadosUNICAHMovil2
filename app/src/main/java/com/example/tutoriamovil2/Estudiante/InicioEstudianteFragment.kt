@@ -67,7 +67,7 @@ class InicioEstudianteFragment : Fragment() {
             binding.grupoVacio.isVisible = estado is EstadoInicio.Error
             when (estado) {
                 is EstadoInicio.Listo -> mostrar(estado.datos)
-                is EstadoInicio.Error -> binding.tvEstado.text = estado.mensaje
+                is EstadoInicio.Error -> binding.tvMensajeEstado.text = estado.mensaje
                 EstadoInicio.Cargando -> Unit
             }
         }
@@ -104,6 +104,8 @@ class InicioEstudianteFragment : Fragment() {
         citaciones.submitList(datos.citaciones)
 
         val proxima = datos.proxima
+        val porConfirmar = proxima != null && esperaConfirmacion(proxima)
+        binding.tvTituloProxima.setText(if (porConfirmar) R.string.inicio_por_confirmar_titulo else R.string.inicio_proxima_titulo)
         binding.proxima.root.isVisible = proxima != null
         binding.cardSinProxima.isVisible = proxima == null
         if (proxima != null) {

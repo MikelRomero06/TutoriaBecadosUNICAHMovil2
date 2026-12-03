@@ -77,7 +77,7 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
                     reenviarEnSegundos = r.dato.reenviarEnSegundos ?: 60
                     _correoEstado.value = PasoRegistro.Ok
                 }
-                else -> _correoEstado.value = PasoRegistro.Error(mensajeDe(r))
+                else -> _correoEstado.value = PasoRegistro.Error(mensajeDe(r), (r as? Resultado.ErrorValidacion)?.errores.orEmpty())
             }
         }
     }
@@ -100,7 +100,7 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
                     registroToken = r.dato.registroToken
                     _codigoEstado.value = PasoRegistro.Ok
                 }
-                else -> _codigoEstado.value = PasoRegistro.Error(mensajeDe(r))
+                else -> _codigoEstado.value = PasoRegistro.Error(mensajeDe(r), (r as? Resultado.ErrorValidacion)?.errores.orEmpty())
             }
         }
     }
@@ -113,7 +113,7 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
                     reenviarEnSegundos = r.dato.reenviarEnSegundos ?: 60
                     _codigoEstado.value = PasoRegistro.Reenviado
                 }
-                else -> _codigoEstado.value = PasoRegistro.Error(mensajeDe(r))
+                else -> _codigoEstado.value = PasoRegistro.Error(mensajeDe(r), (r as? Resultado.ErrorValidacion)?.errores.orEmpty())
             }
         }
     }
@@ -136,7 +136,7 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
                     carreras = r.dato.data
                     _carrerasEstado.value = PasoRegistro.Ok
                 }
-                else -> _carrerasEstado.value = PasoRegistro.Error(mensajeDe(r))
+                else -> _carrerasEstado.value = PasoRegistro.Error(mensajeDe(r), (r as? Resultado.ErrorValidacion)?.errores.orEmpty())
             }
         }
     }
@@ -153,7 +153,7 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
                     campus = r.dato.data
                     _campusEstado.value = PasoRegistro.Ok
                 }
-                else -> _campusEstado.value = PasoRegistro.Error(mensajeDe(r))
+                else -> _campusEstado.value = PasoRegistro.Error(mensajeDe(r), (r as? Resultado.ErrorValidacion)?.errores.orEmpty())
             }
         }
     }
@@ -204,7 +204,7 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
                 usuarioCreado = r.dato.usuario
                 _completarEstado.value = PasoRegistro.Ok
             } else {
-                _completarEstado.value = PasoRegistro.Error(mensajeDe(r))
+                _completarEstado.value = PasoRegistro.Error(mensajeDe(r), (r as? Resultado.ErrorValidacion)?.errores.orEmpty())
             }
         }
     }
@@ -251,5 +251,5 @@ sealed class PasoRegistro {
     data object Cargando : PasoRegistro()
     data object Ok : PasoRegistro()
     data object Reenviado : PasoRegistro()
-    data class Error(val mensaje: String) : PasoRegistro()
+    data class Error(val mensaje: String, val campos: Map<String, List<String>> = emptyMap()) : PasoRegistro()
 }

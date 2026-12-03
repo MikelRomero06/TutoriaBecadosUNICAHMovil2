@@ -83,6 +83,7 @@ class AdminCitar : Fragment() {
         binding.etHora.setOnClickListener { elegirHora() }
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
         binding.btnCancelar.setOnClickListener { findNavController().navigateUp() }
+        com.example.tutoriamovil2.base.prepararFormulario(binding.btnCrearCitacion, binding.etMotivo, binding.etLugar)
         binding.btnCrearCitacion.setOnClickListener { enviar() }
 
         binding.etMotivo.doAfterTextChanged { binding.tilMotivo.error = null }
