@@ -43,14 +43,16 @@ class Tutor : AppCompatActivity() {
         abrirDesdePush(intent)
     }
 
-    /** Toque de una notificación: una tutoría lleva a la Agenda; lo demás, a Notificaciones. */
+    /** Toque de una notificación: una tutoría lleva a la Agenda; la respuesta del buzón, al buzón; lo demás, a Notificaciones. */
     private fun abrirDesdePush(intent: Intent) {
         if (!PushNavegacion.esPush(intent.extras)) return
         val datos = PushNavegacion.datos(intent.extras)
         intent.replaceExtras(Bundle())
         val nav = (supportFragmentManager.findFragmentById(R.id.nav_host_tutor) as NavHostFragment).navController
         findViewById<View>(R.id.nav_host_tutor).post {
-            if (datos.tutoriaId != null && !datos.esCitacion) {
+            if (datos.esSugerencia) {
+                nav.navigate(R.id.buzon)
+            } else if (datos.tutoriaId != null && !datos.esCitacion) {
                 findViewById<BottomNavigationView>(R.id.bottomNavTutor).selectedItemId = R.id.tutorAgendaFragment
             } else {
                 nav.navigate(R.id.notificaciones)

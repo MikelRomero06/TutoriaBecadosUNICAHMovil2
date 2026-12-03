@@ -37,6 +37,9 @@ object ApiCliente {
     private var cuentaApi: CuentaApi? = null
 
     @Volatile
+    private var sugerenciasApi: SugerenciasApi? = null
+
+    @Volatile
     private var httpClient: OkHttpClient? = null
 
     /** Cliente OkHttp compartido (mismos timeouts e interceptores); sirve para descargar imágenes. */
@@ -97,6 +100,12 @@ object ApiCliente {
     fun cuenta(context: Context): CuentaApi {
         return cuentaApi ?: synchronized(this) {
             cuentaApi ?: retrofit(context).create(CuentaApi::class.java).also { cuentaApi = it }
+        }
+    }
+
+    fun sugerencias(context: Context): SugerenciasApi {
+        return sugerenciasApi ?: synchronized(this) {
+            sugerenciasApi ?: retrofit(context).create(SugerenciasApi::class.java).also { sugerenciasApi = it }
         }
     }
 

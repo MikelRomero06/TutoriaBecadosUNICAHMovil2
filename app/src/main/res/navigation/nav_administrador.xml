@@ -42,6 +42,14 @@
     <fragment android:id="@+id/gestionPersonal" android:name="com.example.tutoriamovil2.Administrador.GestionPersonal" android:label="@string/gestion_validadores">
         <argument android:name="admins" app:argType="boolean" android:defaultValue="false" />
     </fragment>
+    <fragment
+        android:id="@+id/adminBuzon"
+        android:name="com.example.tutoriamovil2.Administrador.AdminBuzon"
+        android:label="@string/buzon_admin_titulo">
+        <action
+            android:id="@+id/action_adminBuzon_to_adminCitar"
+            app:destination="@id/adminCitar" />
+    </fragment>
     <fragment android:id="@+id/adminEdiciones" android:name="com.example.tutoriamovil2.Administrador.AdminEdiciones" android:label="@string/gestion_ediciones" />
     <fragment android:id="@+id/adminEvaluaciones" android:name="com.example.tutoriamovil2.Administrador.AdminEvaluaciones" android:label="@string/gestion_evaluaciones" />
     <fragment android:id="@+id/cambiarPassword" android:name="com.example.tutoriamovil2.perfil.CambiarPasswordFragment" android:label="Cambiar contraseña" />

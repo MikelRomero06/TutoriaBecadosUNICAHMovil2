@@ -10,8 +10,11 @@ import com.example.tutoriamovil2.red.dto.EdicionPerfilRespuesta
 import com.example.tutoriamovil2.red.dto.ListaCambiosFotoRespuesta
 import com.example.tutoriamovil2.red.dto.ListaNoRealizadasRespuesta
 import com.example.tutoriamovil2.red.dto.ListaPostulacionesRespuesta
+import com.example.tutoriamovil2.red.dto.ListaSugerenciasRespuesta
 import com.example.tutoriamovil2.red.dto.MensajeRespuesta
 import com.example.tutoriamovil2.red.dto.RechazoPeticion
+import com.example.tutoriamovil2.red.dto.RespuestaSugerenciaPeticion
+import com.example.tutoriamovil2.red.dto.SugerenciaRespuesta
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -115,4 +118,18 @@ interface AdminApi {
 
     @GET("admin/evaluaciones")
     suspend fun evaluaciones(@Query("page") pagina: Int = 1): Response<ListaEvaluacionesRespuesta>
+
+    /** `estado`: ABIERTA, EN_REVISION o CERRADA; `tipo`: SUGERENCIA o QUEJA. */
+    @GET("admin/sugerencias")
+    suspend fun sugerencias(
+        @Query("estado") estado: String? = null,
+        @Query("tipo") tipo: String? = null,
+        @Query("page") pagina: Int = 1,
+    ): Response<ListaSugerenciasRespuesta>
+
+    @POST("admin/sugerencias/{id}/tomar")
+    suspend fun tomarSugerencia(@Path("id") id: Long): Response<SugerenciaRespuesta>
+
+    @POST("admin/sugerencias/{id}/responder")
+    suspend fun responderSugerencia(@Path("id") id: Long, @Body peticion: RespuestaSugerenciaPeticion): Response<SugerenciaRespuesta>
 }

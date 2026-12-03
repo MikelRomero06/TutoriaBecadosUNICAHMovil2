@@ -46,6 +46,7 @@ class PerfilEstudianteFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.btnCambiarPassword.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.cambiarPassword) }
         binding.btnSolicitarEdicion.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.solicitarEdicion) }
+        binding.btnBuzon.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.buzon) }
 
         binding.btnPostularme.setOnClickListener {
             findNavController().navigate(

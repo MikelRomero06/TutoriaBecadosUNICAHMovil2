@@ -20,6 +20,7 @@ import com.example.tutoriamovil2.red.dto.TutoriaDto
 
 class AgendaAdapter(
     private val onReportar: ((TutoriaDto) -> Unit)? = null,
+    private val onQueja: ((TutoriaDto) -> Unit)? = null,
     private val mostrarFoto: (ImageView, String?) -> Unit,
 ) : ListAdapter<TutoriaDto, AgendaAdapter.AgendaViewHolder>(Diferencia) {
 
@@ -29,7 +30,7 @@ class AgendaAdapter(
     }
 
     override fun onBindViewHolder(holder: AgendaViewHolder, position: Int) {
-        holder.binding.mostrarAgenda(getItem(position), onReportar, mostrarFoto)
+        holder.binding.mostrarAgenda(getItem(position), onReportar, onQueja, mostrarFoto)
     }
 
     class AgendaViewHolder(val binding: ItemAgendaBinding) : RecyclerView.ViewHolder(binding.root)
@@ -47,6 +48,7 @@ class AgendaAdapter(
 fun ItemAgendaBinding.mostrarAgenda(
     tutoria: TutoriaDto,
     onReportar: ((TutoriaDto) -> Unit)?,
+    onQueja: ((TutoriaDto) -> Unit)?,
     mostrarFoto: (ImageView, String?) -> Unit,
 ) {
     val estudiante = tutoria.estudiante
@@ -69,6 +71,9 @@ fun ItemAgendaBinding.mostrarAgenda(
     ).filter { it.isNotBlank() }.joinToString(" · ")
     tvNota.isVisible = !tutoria.descripcion.isNullOrBlank()
     tvNota.text = root.context.getString(R.string.agenda_nota, tutoria.descripcion.orEmpty())
+
+    btnQueja.isVisible = onQueja != null
+    btnQueja.setOnClickListener { onQueja?.invoke(tutoria) }
 
     val reportable = onReportar != null && puedeReportar(tutoria)
     btnReportar.isVisible = reportable

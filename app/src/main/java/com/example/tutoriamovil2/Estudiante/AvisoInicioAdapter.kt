@@ -1,6 +1,7 @@
 package com.example.tutoriamovil2.Estudiante
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
@@ -11,6 +12,7 @@ import com.example.tutoriamovil2.databinding.ItemNotificacionBinding
 
 class AvisoInicioAdapter(
     private val alMarcarEnterado: (Long) -> Unit,
+    private val alAbrirBuzon: (() -> Unit)? = null,
 ) : ListAdapter<AvisoInicio, AvisoInicioAdapter.AvisoViewHolder>(Diferencia) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AvisoViewHolder {
@@ -39,6 +41,10 @@ class AvisoInicioAdapter(
             val conBoton = aviso.esCitacion && aviso.pendiente && aviso.citacionId != null
             binding.btnEnterado.isVisible = conBoton
             binding.btnEnterado.isEnabled = true
+            val abre = aviso.abreBuzon && alAbrirBuzon != null
+            binding.root.isClickable = abre
+            binding.root.setOnClickListener(if (abre) View.OnClickListener { alAbrirBuzon?.invoke() } else null)
+
             binding.btnEnterado.setOnClickListener {
                 aviso.citacionId?.let {
                     binding.btnEnterado.isEnabled = false
