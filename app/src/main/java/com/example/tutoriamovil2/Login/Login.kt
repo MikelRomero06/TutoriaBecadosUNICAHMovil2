@@ -50,6 +50,22 @@ class Login : AppCompatActivity() {
         WindowCompat.getInsetsController(window, contenedor).isAppearanceLightStatusBars = false
     }
 
+    override fun onResume() {
+        super.onResume()
+        com.example.tutoriamovil2.red.EventosSesion.alCaducar = {
+            runOnUiThread {
+                val host = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+                host.navController.popBackStack(R.id.loginFragment, false)
+                (host.childFragmentManager.primaryNavigationFragment as? LoginFragment)?.mostrarMensajeSalida()
+            }
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        com.example.tutoriamovil2.red.EventosSesion.alCaducar = null
+    }
+
     private fun ajustarBordes(contenedor: View, franja: View) {
         franja.updateLayoutParams { height = if (enLogin) 0 else barras.top }
         contenedor.updatePadding(

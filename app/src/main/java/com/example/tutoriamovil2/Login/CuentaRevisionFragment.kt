@@ -67,6 +67,11 @@ class CuentaRevisionFragment : Fragment() {
 
         viewModel.estado.observe(viewLifecycleOwner) { mostrar(it) }
         viewModel.campus.observe(viewLifecycleOwner) { llenarCampus() }
+        viewModel.usuario.observe(viewLifecycleOwner) { usuario ->
+            campusId = usuario.campus?.id ?: 0L
+            binding.etNumeroCuenta.setText(usuario.numeroCuenta.orEmpty())
+            llenarCampus()
+        }
         viewModel.enviando.observe(viewLifecycleOwner) { enviando ->
             binding.progress.visibility = if (enviando) View.VISIBLE else View.GONE
             binding.btnReenviar.isEnabled = !enviando
@@ -94,7 +99,10 @@ class CuentaRevisionFragment : Fragment() {
         b.progressEstado.visibility = if (estado is EstadoRevision.Cargando) View.VISIBLE else View.GONE
         when (estado) {
             is EstadoRevision.Rechazada -> b.tvMotivo.text =
-                estado.motivo?.takeIf { it.isNotBlank() } ?: getString(R.string.cuenta_motivo_no_indicado)
+                listOf(
+                    getString(com.example.tutoriamovil2.red.dto.categoriaRechazo(viewModel.usuario.value?.categoriaMotivo)),
+                    estado.motivo?.takeIf { it.isNotBlank() } ?: getString(R.string.cuenta_motivo_no_indicado),
+                ).joinToString("\n")
             is EstadoRevision.Error -> b.tvErrorEstado.text = estado.mensaje
             is EstadoRevision.Aprobada -> entrar(estado)
             else -> Unit
@@ -103,6 +111,7 @@ class CuentaRevisionFragment : Fragment() {
 
     private fun entrar(estado: EstadoRevision.Aprobada) {
         Toast.makeText(requireContext(), R.string.cuenta_aprobada, Toast.LENGTH_SHORT).show()
+        com.example.tutoriamovil2.red.SesionStore.guardarDestino(estado.usuario.destinoSesion())
         startActivity(Intent(requireContext(), estado.usuario.actividadDeInicio()))
         requireActivity().finish()
     }
@@ -111,6 +120,7 @@ class CuentaRevisionFragment : Fragment() {
         val lista = viewModel.campus.value.orEmpty()
         val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, lista.map { it.nombre })
         binding.spinnerCampus.setAdapter(adapter)
+        viewModel.usuario.value?.campus?.let { binding.spinnerCampus.setText(it.nombre, false) }
         binding.spinnerCampus.setOnClickListener { binding.spinnerCampus.showDropDown() }
         binding.spinnerCampus.setOnItemClickListener { _, _, posicion, _ -> campusId = lista[posicion].id }
     }

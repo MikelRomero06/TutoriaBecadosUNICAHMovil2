@@ -10,6 +10,12 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 
 interface AuthApi {
+    @POST("auth/recuperar/enviar-codigo")
+    suspend fun enviarRecuperacion(@Body datos: com.example.tutoriamovil2.red.dto.EnviarCodigoPeticion): Response<MensajeRespuesta>
+
+    @POST("auth/recuperar/restablecer")
+    suspend fun restablecer(@Body datos: com.example.tutoriamovil2.red.dto.RestablecerPasswordPeticion): Response<MensajeRespuesta>
+
 
     @POST("auth/login")
     suspend fun login(@Body peticion: LoginPeticion): Response<LoginRespuesta>

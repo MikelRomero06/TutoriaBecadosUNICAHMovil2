@@ -24,6 +24,14 @@ data class FiltroTutores(
 
 /** Tutores, materias y tutorías (del estudiante y de la agenda del tutor). */
 class TutoriasRepositorio(private val api: TutoriasApi) {
+    suspend fun obtenerTutoria(id: Long): Resultado<TutoriaDto> = llamarApi({ api.tutoria(id) }) { it.data }
+
+    suspend fun confirmarAsistencia(id: Long, puntaje: Int, comentario: String?): Resultado<Unit> =
+        llamarApi({ api.confirmarAsistencia(id, CalificacionPeticion(puntaje, comentario)) }) { }
+
+    suspend fun misMaterias() = llamarApi({ api.misMaterias() }) { it }
+    suspend fun guardarMaterias(ids: List<Long>) = llamarApi({ api.guardarMaterias(com.example.tutoriamovil2.red.dto.MateriasTutorPeticion(ids)) }) { it }
+
 
     /** Con `deMiCarrera` y sin carrera en el filtro, el servidor usa la carrera del usuario. */
     suspend fun obtenerTutores(

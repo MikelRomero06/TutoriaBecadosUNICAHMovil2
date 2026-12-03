@@ -44,6 +44,8 @@ class PerfilEstudianteFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.btnCambiarPassword.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.cambiarPassword) }
+        binding.btnSolicitarEdicion.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.solicitarEdicion) }
 
         binding.btnPostularme.setOnClickListener {
             findNavController().navigate(
@@ -137,7 +139,7 @@ class PerfilEstudianteFragment : Fragment() {
         binding.tvCarreraEstudiante.text = usuario.carrera?.nombre
             ?: if (usuario.carreraId != null) "Carrera #${usuario.carreraId}" else "Sin especificar"
 
-        binding.tvCuentaEstudiante.text = usuario.id.toString()
+        binding.tvCuentaEstudiante.text = usuario.numeroCuenta ?: "Sin registrar"
         binding.tvTelefonoEstudiante.text = if (!usuario.telefono.isNullOrBlank()) usuario.telefono else "Sin registrar"
 
         viewModel.cargarFoto(usuario.fotoUrl)

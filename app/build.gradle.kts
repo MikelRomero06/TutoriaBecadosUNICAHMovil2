@@ -18,12 +18,22 @@ android {
         minSdk = 24
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0-rc1"
+        buildConfigField("String", "API_BASE_URL", "\"http://127.0.0.1:8000/api/v1/\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        create("servidor") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".servidor"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("debug")
+            val url = providers.gradleProperty("servidorUrl").getOrElse("http://192.168.1.100/api/v1/")
+            require(url.startsWith("http://") || url.startsWith("https://")) { "servidorUrl debe ser una URL HTTP válida" }
+            buildConfigField("String", "API_BASE_URL", "\"${url.trimEnd('/')}/\"")
+        }
         release {
             optimization {
                 enable = true

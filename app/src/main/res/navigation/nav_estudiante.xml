@@ -90,4 +90,6 @@
         android:name="com.example.tutoriamovil2.Estudiante.Notificaciones"
         android:label="Notificaciones"
         tools:layout="@layout/fragment_notificaciones" />
+    <fragment android:id="@+id/cambiarPassword" android:name="com.example.tutoriamovil2.perfil.CambiarPasswordFragment" android:label="Cambiar contraseña" />
+    <fragment android:id="@+id/solicitarEdicion" android:name="com.example.tutoriamovil2.perfil.SolicitarEdicionFragment" android:label="Solicitar cambio de datos" />
 </navigation>

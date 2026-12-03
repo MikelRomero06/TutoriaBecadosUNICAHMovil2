@@ -29,16 +29,18 @@ class CalificarTutoriaViewModel(app: Application) : AndroidViewModel(app) {
     private val _estado = MutableLiveData<EstadoCalificacion>(EstadoCalificacion.Inactivo)
     val estado: LiveData<EstadoCalificacion> = _estado
 
-    fun calificar(tutoriaId: Long, puntaje: Int, comentario: String?) {
+    fun calificar(tutoriaId: Long, puntaje: Int, comentario: String?, confirmar: Boolean = false) {
         // Evita calificar dos veces si tocan el botón seguido.
         if (_estado.value is EstadoCalificacion.Enviando) return
         _estado.value = EstadoCalificacion.Enviando
         viewModelScope.launch {
-            _estado.value = when (val res = repo.calificarTutoria(tutoriaId, puntaje, comentario)) {
+            val resultado = if (confirmar) repo.confirmarAsistencia(tutoriaId, puntaje, comentario)
+                else repo.calificarTutoria(tutoriaId, puntaje, comentario)
+            _estado.value = when (val res = resultado) {
                 is Resultado.Exito -> EstadoCalificacion.Exito
                 is Resultado.ErrorValidacion -> EstadoCalificacion.Error(res.mensaje, res.errores)
                 is Resultado.ErrorApi ->
-                    if (res.esConflicto) EstadoCalificacion.YaCalificada else EstadoCalificacion.Error(res.mensaje)
+                    if (res.esConflicto && !confirmar) EstadoCalificacion.YaCalificada else EstadoCalificacion.Error(res.mensaje)
                 else -> EstadoCalificacion.Error(res.mensajeError())
             }
         }

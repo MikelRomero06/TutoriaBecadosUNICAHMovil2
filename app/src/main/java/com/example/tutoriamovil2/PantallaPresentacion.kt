@@ -41,7 +41,7 @@ class PantallaPresentacion : AppCompatActivity() {
 
         raiz.postDelayed({
             // Si se abrió tocando una notificación y hay sesión guardada, va directo a su pantalla.
-            val destino = if (PushNavegacion.esPush(intent.extras)) PushNavegacion.intentPara(this, intent.extras) else null
+            val destino = PushNavegacion.intentPara(this, intent.extras)
             startActivity(destino ?: Intent(this, Login::class.java))
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
             finish()

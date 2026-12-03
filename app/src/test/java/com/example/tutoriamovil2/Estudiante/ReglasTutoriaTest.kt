@@ -49,4 +49,18 @@ class ReglasTutoriaTest {
         assertEquals("2026-11-24#14", bloque.clave)
         assertFalse(bloque.clave == bloque.copy(horaInicio = 15).clave)
     }
+
+    @Test
+    fun `confirmar abre al inicio y cierra 24 horas despues de terminar`() {
+        val tutoria = com.google.gson.Gson().fromJson("""{"id":7,"fecha":"2026-12-02","hora_inicio":10,"hora_fin":11,"estado":"CONFIRMADA"}""", com.example.tutoriamovil2.red.dto.TutoriaDto::class.java)
+        val inicio = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).apply {
+            timeZone = java.util.TimeZone.getTimeZone("America/Tegucigalpa")
+        }.parse("2026-12-02 10:00")!!.time
+        assertFalse(puedeConfirmarAsistencia(tutoria, inicio - 1))
+        assertTrue(puedeConfirmarAsistencia(tutoria, inicio))
+        assertTrue(puedeConfirmarAsistencia(tutoria, inicio + 25 * 3600000L))
+        assertFalse(puedeConfirmarAsistencia(tutoria, inicio + 25 * 3600000L + 1))
+        assertFalse(puedeConfirmarAsistencia(tutoria.copy(estado = "COMPLETADA"), inicio))
+        assertFalse(puedeConfirmarAsistencia(tutoria.copy(fecha = null), inicio))
+    }
 }

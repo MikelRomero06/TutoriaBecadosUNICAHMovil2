@@ -32,7 +32,7 @@ object PushRegistro {
 
     private fun enviar(app: Context, token: String) {
         SesionStore.cargar(app)
-        if (!SesionStore.hayToken()) return
+        if (!SesionStore.hayToken() || SesionStore.destino() !in setOf("estudiante", "tutor")) return
         alcance.launch {
             val res = InicioRepositorio(ApiCliente.notificaciones(app)).registrarDispositivo(token)
             if (res is Resultado.Exito) SesionStore.guardarTokenPush(token)
@@ -43,6 +43,7 @@ object PushRegistro {
     suspend fun desregistrar(context: Context) {
         val app = context.applicationContext
         SesionStore.cargar(app)
+        if (SesionStore.destino() !in setOf("estudiante", "tutor")) return
         val token = SesionStore.tokenPush() ?: return
         InicioRepositorio(ApiCliente.notificaciones(app)).eliminarDispositivo(token)
         SesionStore.borrarTokenPush()

@@ -57,7 +57,7 @@ object SesionStore {
         prefs?.edit()?.remove(CLAVE_TOKEN_PUSH)?.apply()
     }
 
-    /** Pantalla de inicio del rol ("estudiante", "tutor" o "admin"); la usa el toque de una notificación. */
+    /** Pantalla de inicio del rol ("estudiante", "tutor", "admin" o "validador"); la usa el toque de una notificación. */
     fun guardarDestino(destino: String) {
         prefs?.edit()?.putString(CLAVE_DESTINO, destino)?.apply()
     }

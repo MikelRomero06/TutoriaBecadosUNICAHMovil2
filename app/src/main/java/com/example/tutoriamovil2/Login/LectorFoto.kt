@@ -10,21 +10,32 @@ sealed class LecturaFoto {
     class Error(val mensaje: String) : LecturaFoto()
 }
 
-/** Lee la foto elegida y valida el peso (máximo 5 MB, como pide el servidor). */
+/** Lee la foto elegida y valida el peso (máximo 4 MB, como pide el servidor). */
 object LectorFoto {
 
-    private const val MAX_BYTES = 5 * 1024 * 1024
+    private const val MAX_BYTES = 4 * 1024 * 1024
+
+    private fun java.io.InputStream.readBytesLimitados(): ByteArray {
+        val salida = java.io.ByteArrayOutputStream()
+        val bloque = ByteArray(8192)
+        while (salida.size() <= MAX_BYTES) {
+            val leidos = read(bloque, 0, minOf(bloque.size, MAX_BYTES + 1 - salida.size()))
+            if (leidos < 0) break
+            salida.write(bloque, 0, leidos)
+        }
+        return salida.toByteArray()
+    }
 
     fun leer(context: Context, uri: Uri): LecturaFoto {
         val resolver = context.contentResolver
         val mime = resolver.getType(uri) ?: "image/jpeg"
         val bytes = try {
-            resolver.openInputStream(uri)?.use { it.readBytes() }
+            resolver.openInputStream(uri)?.use { it.readBytesLimitados() }
         } catch (_: Exception) {
             null
         }
-        if (bytes == null) return LecturaFoto.Error("No se pudo leer la imagen. Probá con otra.")
-        if (bytes.size > MAX_BYTES) return LecturaFoto.Error("La imagen no puede pesar más de 5 MB.")
+        if (bytes == null) return LecturaFoto.Error(context.getString(com.example.tutoriamovil2.R.string.foto_error_lectura))
+        if (bytes.size > MAX_BYTES) return LecturaFoto.Error(context.getString(com.example.tutoriamovil2.R.string.foto_error_peso))
         val extension = when (mime) {
             "image/png" -> "png"
             "image/webp" -> "webp"

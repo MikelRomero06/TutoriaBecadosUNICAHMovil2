@@ -72,4 +72,6 @@
             app:popEnterAnim="@anim/paso_volver_entrar"
             app:popExitAnim="@anim/paso_volver_salir" />
     </fragment>
+    <fragment android:id="@+id/recuperarCorreoFragment" android:name="com.example.tutoriamovil2.Login.RecuperarCorreoFragment" android:label="Recuperar contraseña" />
+    <fragment android:id="@+id/recuperarCodigoFragment" android:name="com.example.tutoriamovil2.Login.RecuperarCodigoFragment" android:label="Restablecer contraseña" />
 </navigation>

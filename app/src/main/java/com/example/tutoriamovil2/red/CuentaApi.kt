@@ -1,6 +1,6 @@
 package com.example.tutoriamovil2.red
 
-import com.example.tutoriamovil2.red.dto.MensajeRespuesta
+import com.example.tutoriamovil2.red.dto.UsuarioRespuesta
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Response
@@ -17,5 +17,5 @@ interface CuentaApi {
     suspend fun reenviarRevision(
         @PartMap campos: Map<String, @JvmSuppressWildcards RequestBody>,
         @Part foto: MultipartBody.Part?,
-    ): Response<MensajeRespuesta>
+    ): Response<UsuarioRespuesta>
 }

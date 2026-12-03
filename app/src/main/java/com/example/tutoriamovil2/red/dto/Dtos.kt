@@ -30,9 +30,13 @@ data class UsuarioDto(
     @SerializedName("foto_url") val fotoUrl: String?,
     val activo: Boolean,
     @SerializedName("es_tutor_aprobado") val esTutorAprobado: Boolean,
-    // PENDIENTE API (E.11): estado de la revisión de la cuenta. Null = servidor sin revisión (cuenta activa).
     @SerializedName("estado_cuenta") val estadoCuenta: String? = null,
     @SerializedName("motivo_rechazo") val motivoRechazo: String? = null,
+    @SerializedName("categoria_motivo") val categoriaMotivo: String? = null,
+    val campus: CampusDto? = null,
+    @SerializedName("numero_cuenta") val numeroCuenta: String? = null,
+    @SerializedName("es_validador") val esValidador: Boolean = false,
+    @SerializedName("es_admin_principal") val esAdminPrincipal: Boolean = false,
 )
 
 /** Valores de `estado_cuenta`: mientras esté en uno de los dos primeros el usuario no puede usar la app. */
@@ -55,7 +59,7 @@ data class MensajeRespuesta(
 data class ErrorValidacionDto(
     val message: String?,
     val errors: Map<String, List<String>>?,
-    // El 403 de una cuenta sin aprobar lo trae para distinguirlo de un permiso denegado normal.
+    val codigo: String? = null,
     @SerializedName("estado_cuenta") val estadoCuenta: String? = null,
 )
 
@@ -121,7 +125,6 @@ data class TutoriaDto(
     val materia: MateriaDto?,
     val tutor: TutorResumenDto?,
     val calificada: Boolean?,
-    // PENDIENTE API: se asume que, para el rol tutor, `mis-tutorias` trae el estudiante con este nombre.
     val estudiante: EstudianteResumenDto? = null,
 )
 
@@ -166,7 +169,10 @@ data class TutorResumenDto(
 /** `GET notificaciones` y `GET citaciones` responden paginado: `{ "data": [...] }`. */
 data class ListaNotificacionesRespuesta(
     val data: List<NotificacionDto>,
+    val meta: MetaPaginacion? = null,
 )
+
+data class NoLeidasRespuesta(@SerializedName("no_leidas") val noLeidas: Int)
 
 data class NotificacionDto(
     val id: String,
@@ -183,6 +189,7 @@ data class DispositivoPeticion(
 
 data class ListaCitacionesRespuesta(
     val data: List<CitacionDto>,
+    val meta: MetaPaginacion? = null,
 )
 
 data class CitacionDto(

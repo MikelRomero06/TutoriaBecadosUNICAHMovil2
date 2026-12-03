@@ -1,5 +1,7 @@
 package com.example.tutoriamovil2.red
 
+import com.example.tutoriamovil2.Login.actividadDeInicio
+import com.example.tutoriamovil2.Login.destinoSesion
 import com.example.tutoriamovil2.red.dto.CampusRespuesta
 import com.example.tutoriamovil2.red.dto.CancelacionPeticion
 import com.example.tutoriamovil2.red.dto.EstadoCuenta
@@ -109,5 +111,100 @@ class ContratoApiTest {
         val campus = gson.fromJson(json, CampusRespuesta::class.java).data
         assertEquals(2, campus.size)
         assertEquals("San Pedro Sula", campus[1].nombre)
+    }
+
+    @Test
+    fun `usuario incluye campus cuenta y permisos de validacion`() {
+        val json = """{"usuario":{"id":8,"name":"Ana","email":"ana@unicah.edu","rol":"VALIDADOR",
+            "activo":true,"estado_cuenta":"APROBADA","categoria_motivo":"CAMPUS",
+            "campus":{"id":2,"nombre":"San Pedro Sula"},"numero_cuenta":"1234567890123",
+            "es_validador":true,"es_admin_principal":false}}"""
+        val u = gson.fromJson(json, UsuarioRespuesta::class.java).usuario
+        assertEquals(2L, u.campus?.id)
+        assertEquals("1234567890123", u.numeroCuenta)
+        assertEquals("CAMPUS", u.categoriaMotivo)
+        assertTrue(u.esValidador)
+        assertFalse(u.esAdminPrincipal)
+    }
+
+    @Test
+    fun `reenviar revision lee usuario sin message`() {
+        val res = gson.fromJson("""{"usuario":{"id":9,"estado_cuenta":"PENDIENTE","numero_cuenta":"1234567890123"}}""", UsuarioRespuesta::class.java)
+        assertEquals("PENDIENTE", res.usuario.estadoCuenta)
+        assertTrue(res.usuario.cuentaEnRevision)
+    }
+
+    @Test
+    fun `rechazar cuenta envia categoria y motivo`() {
+        val datos = com.example.tutoriamovil2.red.dto.RechazoCuentaPeticion("FOTO", "La foto está borrosa.")
+        val json = JsonParser.parseString(gson.toJson(datos)).asJsonObject
+        assertEquals(setOf("categoria_motivo", "motivo"), json.keySet())
+        assertEquals("FOTO", json["categoria_motivo"].asString)
+    }
+
+    @Test
+    fun `asistencia envia puntuacion y comentario sin identificadores ajenos`() {
+        val json = JsonParser.parseString(gson.toJson(com.example.tutoriamovil2.red.dto.CalificacionPeticion(5, "Muy clara."))).asJsonObject
+        assertEquals(setOf("puntuacion", "comentario"), json.keySet())
+        assertEquals(5, json["puntuacion"].asInt)
+    }
+
+    @Test
+    fun `materias del tutor lee seleccion y envia ids`() {
+        val res = gson.fromJson("""{"materias":[{"id":3,"nombre":"Cálculo","seleccionada":true}],"seleccionadas":[3]}""", com.example.tutoriamovil2.red.dto.MateriasTutorRespuesta::class.java)
+        assertTrue(res.materias.single().seleccionada)
+        assertEquals(listOf(3L), res.seleccionadas)
+        assertEquals("{\"materias\":[3]}", gson.toJson(com.example.tutoriamovil2.red.dto.MateriasTutorPeticion(listOf(3))))
+    }
+
+    @Test
+    fun `crear personal omite campus en admin de campus y agrega rol solo para admin`() {
+        val validador = com.example.tutoriamovil2.red.dto.CrearPersonalPeticion("Ana", "ana@unicah.edu", "12345678", "12345678")
+        val json = JsonParser.parseString(gson.toJson(validador)).asJsonObject
+        assertEquals(setOf("name", "email", "password", "password_confirmation"), json.keySet())
+        val admin = JsonParser.parseString(gson.toJson(validador.copy(campusId = 2, rol = "ADMIN"))).asJsonObject
+        assertEquals(2, admin["campus_id"].asInt)
+        assertEquals("ADMIN", admin["rol"].asString)
+    }
+
+    @Test
+    fun `cuentas y personal leen paginacion`() {
+        val json = """{"data":[{"id":8,"name":"Ana","campus":{"id":2,"nombre":"San Pedro Sula"}}],"meta":{"current_page":2,"last_page":3,"total":40}}"""
+        val res = gson.fromJson(json, com.example.tutoriamovil2.red.dto.ListaUsuariosRespuesta::class.java)
+        assertEquals(2, res.meta?.paginaActual)
+        assertEquals(3, res.meta?.ultimaPagina)
+        assertEquals(8L, res.data.single().id)
+    }
+
+    @Test
+    fun `rutas de asistencia detalle y materias coinciden con Laravel`() {
+        val metodos = TutoriasApi::class.java.declaredMethods.associateBy { it.name }
+        assertEquals("tutorias/{id}", metodos.getValue("tutoria").getAnnotation(retrofit2.http.GET::class.java)?.value)
+        assertEquals("tutorias/{id}/asistencia", metodos.getValue("confirmarAsistencia").getAnnotation(retrofit2.http.POST::class.java)?.value)
+        assertEquals("tutor/materias", metodos.getValue("guardarMaterias").getAnnotation(retrofit2.http.PUT::class.java)?.value)
+    }
+
+    @Test
+    fun `foto anterior viene dentro de usuario`() {
+        val json = """{"data":[{"id":4,"foto_nueva_url":"/storage/nueva.jpg","usuario":{"id":8,"name":"Ana","foto_actual_url":"/storage/actual.jpg"}}],"meta":{"current_page":1,"last_page":2,"total":16}}"""
+        val res = gson.fromJson(json, com.example.tutoriamovil2.red.dto.ListaCambiosFotoRespuesta::class.java)
+        assertEquals("/storage/actual.jpg", res.data.single().fotoAnteriorUrl)
+        assertEquals("/storage/nueva.jpg", res.data.single().fotoNuevaUrl)
+        assertEquals(2, res.meta?.ultimaPagina)
+    }
+
+    @Test
+    fun `cada rol tiene actividad y destino de sesion`() {
+        val casos = listOf(
+            Triple("ADMIN", false, "admin" to "Administrador"),
+            Triple("VALIDADOR", false, "validador" to "Validador"),
+            Triple("ESTUDIANTE", true, "tutor" to "Tutor"),
+            Triple("ESTUDIANTE", false, "estudiante" to "Estudiante"),
+        )
+        for ((rol, tutor, esperado) in casos) {
+            val u = gson.fromJson("""{"id":8,"rol":"$rol","es_tutor_aprobado":$tutor}""", com.example.tutoriamovil2.red.dto.UsuarioDto::class.java)
+            assertEquals(esperado.first, u.destinoSesion())
+            assertEquals(esperado.second, u.actividadDeInicio().simpleName)
+        }
     }
 }

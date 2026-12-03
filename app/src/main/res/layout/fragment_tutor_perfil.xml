@@ -283,6 +283,15 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMisMaterias" style="@style/Widget.TutorU.ButtonSmall"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/materias_titulo" />
+                <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCambiarPassword" style="@style/Widget.TutorU.ButtonOutlined"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cambiar contraseña" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSolicitarEdicion" style="@style/Widget.TutorU.ButtonOutlined"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Solicitar cambio de datos" />
+            <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCerrarSesionTutor"
                     style="@style/Widget.TutorU.ButtonSmallDanger"
                     android:layout_width="match_parent"

@@ -24,6 +24,9 @@ class TutorPerfilFragment : BaseFragment<FragmentTutorPerfilBinding>(FragmentTut
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.btnCambiarPassword.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.cambiarPassword) }
+        binding.btnSolicitarEdicion.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.solicitarEdicion) }
+        binding.btnMisMaterias.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.misMaterias) }
         val sinDato = getString(R.string.perfil_tutor_sin_dato)
 
         binding.btnCerrarSesionTutor.setOnClickListener {

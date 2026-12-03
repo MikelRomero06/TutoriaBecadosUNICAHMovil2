@@ -25,7 +25,7 @@
             style="@style/TutorU.Encabezado.Subtitulo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Revisa fotos y postulaciones nuevas." />
+            android:text="@string/aprobaciones_subtitulo" />
     </LinearLayout>
 
     <!-- Pestañas en una tarjeta que sube sobre el encabezado -->
@@ -49,15 +49,22 @@
                 android:layout_height="wrap_content"
                 app:chipSpacingHorizontal="8dp"
                 app:selectionRequired="true"
-                app:singleLine="true"
+                app:singleLine="false"
                 app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCuentas"
+                    style="@style/Widget.TutorU.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/gestion_cuentas" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipFotos"
                     style="@style/Widget.TutorU.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checked="true"
                     android:text="@string/admin_tab_fotos" />
 
                 <com.google.android.material.chip.Chip
@@ -130,6 +137,10 @@
             android:text="@string/btn_reintentar_accion" />
     </LinearLayout>
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnMasCuentas" style="@style/Widget.TutorU.ButtonSmall"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center" android:text="@string/gestion_cargar_mas" android:visibility="gone" />
     <ProgressBar
         android:id="@+id/progress"
         android:layout_width="wrap_content"

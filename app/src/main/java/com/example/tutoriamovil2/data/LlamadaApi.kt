@@ -3,7 +3,6 @@ package com.example.tutoriamovil2.data
 import com.example.tutoriamovil2.red.EventosSesion
 import com.example.tutoriamovil2.red.Resultado
 import com.example.tutoriamovil2.red.dto.ErrorValidacionDto
-import com.example.tutoriamovil2.red.dto.EstadoCuenta
 import com.google.gson.Gson
 import kotlinx.coroutines.CancellationException
 import retrofit2.Response
@@ -49,12 +48,13 @@ object MensajesApi {
  * - 401 → [Resultado.NoAutorizado]
  * - 422 → [Resultado.ErrorValidacion] (mensaje + errores por campo)
  * - 409 → [Resultado.ErrorApi] con `esConflicto` (p. ej. bloque ya reservado)
- * - 403 con `estado_cuenta` PENDIENTE/RECHAZADA → [Resultado.ErrorApi] con `cuentaEnRevision` y aviso a [EventosSesion]
+ * - 403 con `codigo` CUENTA_PENDIENTE/CUENTA_RECHAZADA → [Resultado.ErrorApi] con `cuentaEnRevision` y aviso a [EventosSesion]
  * - 403, 404, 429, 5xx y demás → [Resultado.ErrorApi] con el mensaje del servidor o el de [MensajesApi]
  * - sin red / timeout → [Resultado.ErrorRed]
  */
 suspend fun <T, R> llamarApi(
     bloque: suspend () -> Response<T>,
+    emitirEventosSesion: Boolean = true,
     extraer: (T) -> R,
 ): Resultado<R> {
     return try {
@@ -70,9 +70,16 @@ suspend fun <T, R> llamarApi(
                 val mensaje = error?.message?.takeIf { it.isNotBlank() } ?: MensajesApi.porCodigo(codigo)
                 when {
                     codigo == 422 -> Resultado.ErrorValidacion(mensaje, error?.errors ?: emptyMap())
-                    codigo == 403 && EstadoCuenta.enRevision(error?.estadoCuenta) -> {
-                        EventosSesion.cuentaEnRevision()
+                    codigo == 403 && error?.codigo in setOf("CUENTA_PENDIENTE", "CUENTA_RECHAZADA") -> {
+                        if (emitirEventosSesion) EventosSesion.cuentaEnRevision()
                         Resultado.ErrorApi(codigo, mensaje, cuentaEnRevision = true)
+                    }
+                    codigo == 403 && error?.codigo == "CUENTA_SUSPENDIDA" -> {
+                        if (emitirEventosSesion) {
+                            com.example.tutoriamovil2.red.SesionStore.borrar()
+                            EventosSesion.suspender(mensaje)
+                        }
+                        Resultado.ErrorApi(codigo, mensaje)
                     }
                     else -> Resultado.ErrorApi(codigo, mensaje)
                 }

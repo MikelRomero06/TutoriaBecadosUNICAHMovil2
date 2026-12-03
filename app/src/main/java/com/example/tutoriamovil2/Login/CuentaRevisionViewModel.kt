@@ -42,18 +42,23 @@ class CuentaRevisionViewModel(app: Application) : AndroidViewModel(app) {
     private val _sesionCerrada = MutableLiveData(false)
     val sesionCerrada: LiveData<Boolean> = _sesionCerrada
 
+    val usuario = MutableLiveData<UsuarioDto>()
+
+    private fun publicar(datos: UsuarioDto) {
+        usuario.value = datos
+        _estado.value = when {
+            !datos.cuentaEnRevision -> EstadoRevision.Aprobada(datos)
+            datos.estadoCuenta == EstadoCuenta.RECHAZADA -> EstadoRevision.Rechazada(datos.motivoRechazo)
+            else -> EstadoRevision.Pendiente
+        }
+    }
+
     fun cargar() {
         _estado.value = EstadoRevision.Cargando
         viewModelScope.launch {
             when (val yo = auth.yo()) {
                 is Resultado.Exito -> {
-                    val usuario = yo.dato.usuario
-                    _estado.value = when {
-                        !usuario.cuentaEnRevision -> EstadoRevision.Aprobada(usuario)
-                        usuario.estadoCuenta.equals(EstadoCuenta.RECHAZADA, ignoreCase = true) ->
-                            EstadoRevision.Rechazada(usuario.motivoRechazo)
-                        else -> EstadoRevision.Pendiente
-                    }
+                    publicar(yo.dato.usuario)
                 }
                 is Resultado.NoAutorizado -> {
                     SesionStore.borrar()
@@ -77,17 +82,17 @@ class CuentaRevisionViewModel(app: Application) : AndroidViewModel(app) {
     fun reenviar(campusId: Long, numeroCuenta: String, foto: FotoElegida?) {
         val digitos = ReglasCuenta.soloDigitos(numeroCuenta)
         when {
-            campusId <= 0L -> return avisar("Elegí tu campus.")
+            campusId <= 0L -> return avisar(getApplication<Application>().getString(com.example.tutoriamovil2.R.string.cuenta_elegi_campus))
             !ReglasCuenta.numeroCuentaValido(digitos) ->
-                return avisar("El número de cuenta debe tener ${ReglasCuenta.DIGITOS_NUMERO_CUENTA} dígitos.")
+                return avisar(getApplication<Application>().getString(com.example.tutoriamovil2.R.string.cuenta_numero_digitos, ReglasCuenta.DIGITOS_NUMERO_CUENTA))
         }
         _enviando.value = true
         viewModelScope.launch {
             when (val r = cuenta.reenviarRevision(campusId, digitos, foto)) {
                 is Resultado.Exito -> {
                     _enviando.value = false
-                    _estado.value = EstadoRevision.Pendiente
-                    _aviso.value = r.dato.message ?: "Listo. Tu cuenta volvió a revisión."
+                    publicar(r.dato.usuario)
+                    _aviso.value = getApplication<Application>().getString(com.example.tutoriamovil2.R.string.cuenta_reenviada)
                 }
                 is Resultado.ErrorValidacion -> {
                     _enviando.value = false

@@ -81,6 +81,7 @@ class LoginFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+
         // El encabezado azul empieza bajo la barra de estado y el pie respeta la barra de navegación.
         val arribaBase = binding.bloqueMarca.paddingTop
         val abajoBase = binding.hoja.paddingBottom
@@ -112,6 +113,8 @@ class LoginFragment : Fragment() {
             conRedLocal { enviarLogin() }
         }
 
+        binding.btnOlvide.setOnClickListener { findNavController().navigate(R.id.recuperarCorreoFragment) }
+
         binding.btnRegistro.setOnClickListener {
             conRedLocal { findNavController().navigate(R.id.action_login_a_registroCorreo) }
         }
@@ -133,6 +136,19 @@ class LoginFragment : Fragment() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        mostrarMensajeSalida()
+    }
+
+    fun mostrarMensajeSalida() {
+        val vista = _binding ?: return
+        com.example.tutoriamovil2.red.EventosSesion.consumirMensaje()?.let {
+            vista.tvError.text = it
+            vista.tvError.visibility = View.VISIBLE
+        }
+    }
+
     private fun mostrarCargando(cargando: Boolean) {
         binding.progress.visibility = if (cargando) View.VISIBLE else View.GONE
         binding.btnIniciarSesion.isEnabled = !cargando
@@ -147,10 +163,11 @@ class LoginFragment : Fragment() {
 
         Toast.makeText(
             requireContext(),
-            "Sesión iniciada como ${usuario.name} · ${usuario.rol}",
+            "Sesión iniciada, ${usuario.name}.",
             Toast.LENGTH_SHORT,
         ).show()
 
+        com.example.tutoriamovil2.red.SesionStore.guardarDestino(usuario.destinoSesion())
         startActivity(Intent(requireContext(), usuario.actividadDeInicio()))
         requireActivity().finish()
     }

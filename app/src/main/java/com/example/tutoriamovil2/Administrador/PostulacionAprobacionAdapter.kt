@@ -71,8 +71,8 @@ class PostulacionAprobacionAdapter(
         holder.b.btnAprobar.setOnClickListener { onAprobar(postulacion) }
         holder.b.btnRechazar.setOnClickListener {
             val motivo = holder.b.etMotivo.text?.toString().orEmpty().trim()
-            if (motivo.isEmpty()) {
-                holder.b.tilMotivo.error = ctx.getString(R.string.admin_err_motivo)
+            if (motivo.length !in 10..500) {
+                holder.b.tilMotivo.error = ctx.getString(R.string.rechazo_longitud)
             } else {
                 onRechazar(postulacion, motivo)
             }

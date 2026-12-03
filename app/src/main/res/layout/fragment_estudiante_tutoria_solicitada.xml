@@ -151,6 +151,10 @@
             android:layout_weight="1" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnConfirmarAsistencia" style="@style/Widget.TutorU.Button.Sol"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/asistencia_confirmar" android:visibility="gone" />
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnVerTutorias"
             style="@style/Widget.TutorU.Button.Gradiente"
             android:layout_width="match_parent"

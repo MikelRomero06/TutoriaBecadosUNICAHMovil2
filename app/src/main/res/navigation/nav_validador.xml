@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/nav_validador" app:startDestination="@id/validadorCuentas">
+    <fragment android:id="@+id/validadorCuentas" android:name="com.example.tutoriamovil2.Administrador.AdminAprobaciones" android:label="@string/gestion_cuentas">
+        <argument android:name="modo" app:argType="string" android:defaultValue="cuentas" />
+    </fragment>
+    <fragment android:id="@+id/validadorFotos" android:name="com.example.tutoriamovil2.Administrador.AdminAprobaciones" android:label="@string/admin_tab_fotos">
+        <argument android:name="modo" app:argType="string" android:defaultValue="fotos" />
+    </fragment>
+    <fragment android:id="@+id/gestionPerfil" android:name="com.example.tutoriamovil2.Administrador.GestionPerfil" android:label="@string/gestion_perfil" />
+    <fragment android:id="@+id/cambiarPassword" android:name="com.example.tutoriamovil2.perfil.CambiarPasswordFragment" android:label="Cambiar contraseña" />
+</navigation>

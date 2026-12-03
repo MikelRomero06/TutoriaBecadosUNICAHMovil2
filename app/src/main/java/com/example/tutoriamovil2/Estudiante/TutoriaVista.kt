@@ -132,7 +132,17 @@ fun puedeReportar(tutoria: TutoriaDto, ahora: Long = System.currentTimeMillis())
 /** Realizada y todavía sin evaluación del estudiante: es cuando aparece el botón Calificar. */
 fun puedeCalificar(tutoria: TutoriaDto) = tutoria.estado == "COMPLETADA" && tutoria.calificada != true
 
+const val ARG_CONFIRMAR_ASISTENCIA = "confirmar_asistencia"
 fun NavController.irACalificar(tutoria: TutoriaDto) = navigate(R.id.calificarTutoria, tutoria.comoArgumentos())
+fun NavController.irAConfirmar(tutoria: TutoriaDto) = navigate(R.id.calificarTutoria,
+    tutoria.comoArgumentos().apply { putBoolean(ARG_CONFIRMAR_ASISTENCIA, true) })
+
+// Valor predeterminado de horas_para_confirmar; la API valida el plazo vigente.
+fun puedeConfirmarAsistencia(tutoria: TutoriaDto, ahora: Long = System.currentTimeMillis()): Boolean {
+    if (tutoria.estado != "CONFIRMADA") return false
+    val inicio = inicioEnMillis(tutoria) ?: return false
+    return ahora in inicio..(inicio + 25 * 3_600_000L)
+}
 
 /** Abre la pantalla de reporte; `esTutor` cambia los textos (a quién se reporta). */
 fun NavController.irAReportar(tutoriaId: Long, esTutor: Boolean) =
@@ -144,7 +154,6 @@ fun NavController.irAReportar(tutoriaId: Long, esTutor: Boolean) =
 /**
  * Llena una tarjeta `item_tutoria`. Antes de que empiece se puede cancelar; una vez empezada
  * aparece Reportar inasistencia (dentro del plazo); en las realizadas sin evaluar, Calificar.
- * Confirmar asistencia es solo del tutor.
  */
 fun ItemTutoriaBinding.mostrarTutoria(
     tutoria: TutoriaDto,
@@ -152,6 +161,7 @@ fun ItemTutoriaBinding.mostrarTutoria(
     onCancelar: ((TutoriaDto) -> Unit)? = null,
     onReportar: ((TutoriaDto) -> Unit)? = null,
     onCalificar: ((TutoriaDto) -> Unit)? = null,
+    onConfirmar: ((TutoriaDto) -> Unit)? = null,
     mostrarFoto: (ImageView, String?) -> Unit,
 ) {
     val contexto = root.context
@@ -182,7 +192,8 @@ fun ItemTutoriaBinding.mostrarTutoria(
 
     val cancelable = onCancelar != null && puedeCancelar(tutoria.estado) && !yaEmpezo(tutoria)
     val reportable = onReportar != null && puedeReportar(tutoria)
-    btnConfirmar.isVisible = false
+    btnConfirmar.isVisible = onConfirmar != null && puedeConfirmarAsistencia(tutoria)
+    btnConfirmar.setOnClickListener { onConfirmar?.invoke(tutoria) }
     btnReportar.isVisible = reportable
     btnReportar.setOnClickListener { onReportar?.invoke(tutoria) }
     btnCancelar.isVisible = cancelable

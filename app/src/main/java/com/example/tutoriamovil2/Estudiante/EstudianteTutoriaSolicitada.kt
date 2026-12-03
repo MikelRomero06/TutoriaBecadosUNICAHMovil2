@@ -14,6 +14,7 @@ import com.example.tutoriamovil2.databinding.FragmentEstudianteTutoriaSolicitada
 import com.example.tutoriamovil2.red.CargadorFotos
 import com.example.tutoriamovil2.red.dto.TutoriaDto
 import com.google.gson.Gson
+import kotlinx.coroutines.launch
 
 /** Detalle de una tutoría del estudiante (recibida como JSON en `ARG_TUTORIA`), con opción de cancelar o reportar. */
 class EstudianteTutoriaSolicitada : Fragment() {
@@ -30,7 +31,21 @@ class EstudianteTutoriaSolicitada : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         if (savedInstanceState == null) binding.iconoExito.entrarConRebote()
         val tutoria = Gson().fromJson(requireArguments().getString(ARG_TUTORIA), TutoriaDto::class.java)
+        pintar(tutoria)
+        binding.btnVolver.text = getString(R.string.detalle_volver)
+        binding.btnVolver.setOnClickListener { findNavController().popBackStack() }
+    }
 
+    override fun onResume() {
+        super.onResume()
+        val tutoria = Gson().fromJson(requireArguments().getString(ARG_TUTORIA), TutoriaDto::class.java)
+        viewLifecycleOwner.lifecycleScope.launch {
+            val res = com.example.tutoriamovil2.data.TutoriasRepositorio(com.example.tutoriamovil2.red.ApiCliente.tutorias(requireContext())).obtenerTutoria(tutoria.id)
+            if (res is com.example.tutoriamovil2.red.Resultado.Exito) pintar(res.dato)
+        }
+    }
+
+    private fun pintar(tutoria: TutoriaDto) {
         binding.tvTitulo.text = getString(R.string.detalle_titulo)
         binding.tvSubtitulo.text = estiloEstado(requireContext(), tutoria.estado).texto
         binding.tvTutor.text = tutoria.tutor?.name?.ifBlank { null } ?: getString(R.string.detalle_tutor)
@@ -47,7 +62,14 @@ class EstudianteTutoriaSolicitada : Fragment() {
         // El layout viene del flujo de reserva: aquí el botón principal es "Cancelar tutoría" antes de
         // que empiece, y "Reportar inasistencia" una vez empezada (dentro del plazo).
         val nav = findNavController()
+        binding.btnVerTutorias.isVisible = true
+        binding.btnConfirmarAsistencia.isVisible = puedeConfirmarAsistencia(tutoria)
+        binding.btnConfirmarAsistencia.setOnClickListener { nav.irAConfirmar(tutoria) }
         when {
+            puedeCalificar(tutoria) -> {
+                binding.btnVerTutorias.setText(R.string.btn_calificar)
+                binding.btnVerTutorias.setOnClickListener { nav.irACalificar(tutoria) }
+            }
             puedeCancelar(tutoria.estado) && !yaEmpezo(tutoria) -> {
                 binding.btnVerTutorias.text = getString(R.string.cancelar_titulo)
                 binding.btnVerTutorias.setOnClickListener { nav.irACancelar(tutoria.id) }

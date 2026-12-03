@@ -100,7 +100,7 @@ class LlamadaApiTest {
         EventosSesion.alCuentaEnRevision = { avisos++ }
         try {
             val resultado = llamar(
-                error(403, """{"message":"Tu cuenta está en revisión.","estado_cuenta":"PENDIENTE"}"""),
+                error(403, """{"message":"Tu cuenta está en revisión.","codigo":"CUENTA_PENDIENTE"}"""),
             ) as Resultado.ErrorApi
             assertTrue(resultado.cuentaEnRevision)
             assertEquals("Tu cuenta está en revisión.", resultado.mensaje)
@@ -112,5 +112,40 @@ class LlamadaApiTest {
         } finally {
             EventosSesion.alCuentaEnRevision = null
         }
+    }
+
+    @Test
+    fun `rechazada tambien abre la revision`() {
+        var avisada = false
+        EventosSesion.alCuentaEnRevision = { avisada = true }
+        try {
+            val resultado = llamar(error(403, """{"codigo":"CUENTA_RECHAZADA","message":"Corregí tus datos."}""")) as Resultado.ErrorApi
+            assertTrue(avisada)
+            assertTrue(resultado.cuentaEnRevision)
+        } finally { EventosSesion.alCuentaEnRevision = null }
+    }
+
+    @Test
+    fun `suspendida vuelve al login con el mensaje del servidor`() {
+        var caducada = false
+        EventosSesion.alCaducar = { caducada = true }
+        try {
+            val resultado = llamar(error(403, """{"codigo":"CUENTA_SUSPENDIDA","message":"Tu cuenta está suspendida."}""")) as Resultado.ErrorApi
+            assertTrue(caducada)
+            assertFalse(resultado.cuentaEnRevision)
+            assertEquals("Tu cuenta está suspendida.", EventosSesion.consumirMensaje())
+            assertEquals(null, EventosSesion.consumirMensaje())
+        } finally { EventosSesion.alCaducar = null }
+    }
+
+    @Test
+    fun `login suspendido muestra el error sin disparar navegacion de sesion`() = runBlocking {
+        var avisos = 0
+        EventosSesion.alCaducar = { avisos++ }
+        try {
+            val res = llamarApi({ error(403, """{"codigo":"CUENTA_SUSPENDIDA","message":"Cuenta suspendida."}""") }, emitirEventosSesion = false) { it }
+            assertEquals("Cuenta suspendida.", res.mensajeError())
+            assertEquals(0, avisos)
+        } finally { EventosSesion.alCaducar = null }
     }
 }

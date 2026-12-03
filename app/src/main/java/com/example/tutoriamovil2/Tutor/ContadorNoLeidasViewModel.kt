@@ -20,8 +20,8 @@ class ContadorNoLeidasViewModel(app: Application) : AndroidViewModel(app) {
 
     fun cargar() {
         viewModelScope.launch {
-            val res = repo.notificaciones()
-            if (res is Resultado.Exito) _sinLeer.value = res.dato.count { !it.leida }
+            val res = repo.noLeidas()
+            if (res is Resultado.Exito) _sinLeer.value = res.dato
         }
     }
 }

@@ -41,6 +41,7 @@ class MisTutoriasFragment : Fragment() {
             onCancelar = { findNavController().irACancelar(it.id) },
             onReportar = { findNavController().irAReportar(it.id, esTutor = false) },
             onCalificar = { findNavController().irACalificar(it) },
+            onConfirmar = { findNavController().irAConfirmar(it) },
         ) { imagen, url ->
             CargadorFotos.mostrar(viewLifecycleOwner.lifecycleScope, imagen, url)
         }

@@ -44,6 +44,12 @@ class CalificarTutoria : Fragment() {
             return
         }
 
+        val confirmar = arguments?.getBoolean(ARG_CONFIRMAR_ASISTENCIA) == true
+        if (confirmar) {
+            binding.tvTitulo.setText(R.string.asistencia_confirmar)
+            binding.btnEnviar.setText(R.string.asistencia_confirmar_calificar)
+            binding.etComentario.filters = arrayOf(android.text.InputFilter.LengthFilter(1000))
+        }
         binding.btnBack.setOnClickListener { findNavController().popBackStack() }
         binding.tvTutor.text = tutoria.tutor?.name?.ifBlank { null } ?: getString(R.string.detalle_tutor)
         binding.tvDetalle.text = listOfNotNull(tutoria.materia?.nombre, fechaCorta(requireContext(), tutoria.fecha).ifBlank { null })
@@ -68,7 +74,7 @@ class CalificarTutoria : Fragment() {
 
             when (estado) {
                 EstadoCalificacion.Inactivo, EstadoCalificacion.Enviando -> Unit
-                EstadoCalificacion.Exito -> terminar(R.string.calificar_exito)
+                EstadoCalificacion.Exito -> terminar(if (confirmar) R.string.asistencia_exito else R.string.calificar_exito)
                 EstadoCalificacion.YaCalificada -> terminar(R.string.calificar_ya_calificada)
                 is EstadoCalificacion.Error -> {
                     viewModel.consumir()
@@ -89,11 +95,12 @@ class CalificarTutoria : Fragment() {
             mostrarError(getString(R.string.calificar_err_puntaje))
             return
         }
-        if (comentario.length > COMENTARIO_MAX) {
-            binding.tilComentario.error = getString(R.string.calificar_err_comentario_largo, COMENTARIO_MAX)
+        val maximo = if (arguments?.getBoolean(ARG_CONFIRMAR_ASISTENCIA) == true) 1000 else COMENTARIO_MAX
+        if (comentario.length > maximo) {
+            binding.tilComentario.error = getString(R.string.calificar_err_comentario_largo, maximo)
             return
         }
-        viewModel.calificar(tutoriaId, puntaje, comentario.ifEmpty { null })
+        viewModel.calificar(tutoriaId, puntaje, comentario.ifEmpty { null }, arguments?.getBoolean(ARG_CONFIRMAR_ASISTENCIA) == true)
     }
 
     private fun mostrarError(texto: String) {

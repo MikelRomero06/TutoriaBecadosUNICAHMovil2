@@ -75,7 +75,7 @@ object CargadorFotos {
         val base = ApiConfig.BASE_URL.toHttpUrlOrNull() ?: return limpio
         val resuelta = base.resolve(limpio) ?: return null
         return if (resuelta.host == "localhost" || resuelta.host == "127.0.0.1") {
-            resuelta.newBuilder().host(ApiConfig.HOST).build().toString()
+            resuelta.newBuilder().scheme(base.scheme).host(base.host).port(base.port).build().toString()
         } else {
             resuelta.toString()
         }

@@ -20,7 +20,6 @@ object PushNavegacion {
     const val DESTINO_TUTOR = "tutor"
     const val DESTINO_ADMIN = "admin"
 
-    // PENDIENTE API: nombres de las claves del `data` del push (supuestos; confirmar con el backend).
     private const val CLAVE_TUTORIA = "tutoria_id"
     private const val CLAVE_CITACION = "citacion_id"
     private const val CLAVE_TIPO = "tipo"
@@ -51,6 +50,7 @@ object PushNavegacion {
             DESTINO_ESTUDIANTE -> Estudiante::class.java
             DESTINO_TUTOR -> Tutor::class.java
             DESTINO_ADMIN -> Administrador::class.java
+            "validador" -> com.example.tutoriamovil2.Validador.Validador::class.java
             else -> return null
         }
         return Intent(context, actividad).apply {
@@ -59,13 +59,6 @@ object PushNavegacion {
         }
     }
 
-    /** No hay `GET tutorias/{id}`: se busca en la primera página de próximas e historial. */
-    suspend fun buscarTutoria(context: Context, id: Long): TutoriaDto? {
-        val repo = TutoriasRepositorio(ApiCliente.tutorias(context))
-        for (tipo in listOf(MisTutoriasViewModel.PROXIMAS, MisTutoriasViewModel.HISTORIAL)) {
-            val encontrada = (repo.misTutorias(tipo) as? Resultado.Exito)?.dato?.data?.firstOrNull { it.id == id }
-            if (encontrada != null) return encontrada
-        }
-        return null
-    }
+    suspend fun buscarTutoria(context: Context, id: Long): TutoriaDto? =
+        (TutoriasRepositorio(ApiCliente.tutorias(context)).obtenerTutoria(id) as? Resultado.Exito)?.dato
 }

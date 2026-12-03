@@ -78,7 +78,7 @@
             style="@style/Widget.TutorU.Button.Sol"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Sí se dio la tutoría"
+            android:text="@string/asistencia_confirmar"
             android:layout_marginTop="12dp"
             android:visibility="gone" />
         <LinearLayout

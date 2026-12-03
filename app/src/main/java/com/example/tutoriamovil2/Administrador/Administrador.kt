@@ -31,7 +31,7 @@ class Administrador : AppCompatActivity() {
             .findFragmentById(R.id.nav_host_administrador) as NavHostFragment
         barraInferior.setupWithNavController(navHost.navController)
 
-        prepararNotificaciones(PushNavegacion.DESTINO_ADMIN)
+        com.example.tutoriamovil2.red.SesionStore.guardarDestino("admin")
     }
 
     override fun onResume() {

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/background" android:orientation="vertical">
+    <LinearLayout style="@style/TutorU.Encabezado" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:id="@+id/tvTitulo" style="@style/TutorU.Encabezado.Titulo" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <ProgressBar android:id="@+id/progress" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center" android:visibility="gone" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="20dp" android:orientation="vertical">
+            <ImageView android:id="@+id/ivEstado" android:layout_width="140dp" android:layout_height="140dp" android:layout_gravity="center" android:src="@drawable/magnuslibros" android:contentDescription="@null" android:visibility="gone" />
+            <TextView android:id="@+id/tvEstado" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/grey" android:textSize="16sp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnReintentar" style="@style/Widget.TutorU.ButtonSmall" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/btn_reintentar_accion" android:visibility="gone" />
+            <LinearLayout android:id="@+id/contenido" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnMas" style="@style/Widget.TutorU.ButtonSmall" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/gestion_cargar_mas" android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

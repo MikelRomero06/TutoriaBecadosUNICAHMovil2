@@ -20,6 +20,18 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface TutoriasApi {
+    @GET("tutorias/{id}")
+    suspend fun tutoria(@Path("id") id: Long): Response<TutoriaRespuesta>
+
+    @POST("tutorias/{id}/asistencia")
+    suspend fun confirmarAsistencia(@Path("id") id: Long, @Body datos: CalificacionPeticion): Response<TutoriaRespuesta>
+
+    @GET("tutor/materias")
+    suspend fun misMaterias(): Response<com.example.tutoriamovil2.red.dto.MateriasTutorRespuesta>
+
+    @retrofit2.http.PUT("tutor/materias")
+    suspend fun guardarMaterias(@Body datos: com.example.tutoriamovil2.red.dto.MateriasTutorPeticion): Response<com.example.tutoriamovil2.red.dto.MateriasTutorRespuesta>
+
 
     /** Tutores aprobados. `carrera_id` acepta un id o `todas`; sin él, el servidor usa la carrera del usuario. */
     @GET("tutores")
@@ -60,10 +72,9 @@ interface TutoriasApi {
     @POST("tutorias/{id}/inasistencia")
     suspend fun reportarInasistencia(@Path("id") id: Long, @Body peticion: InasistenciaPeticion): Response<TutoriaRespuesta>
 
-    // OJO: rutas supuestas (siguen el estilo de `cancelar` e `inasistencia`); confirmarlas con el servidor.
     /** Solo una tutoría COMPLETADA y todavía no calificada por el estudiante. */
     @POST("tutorias/{id}/calificar")
-    suspend fun calificar(@Path("id") id: Long, @Body peticion: CalificacionPeticion): Response<MensajeRespuesta>
+    suspend fun calificar(@Path("id") id: Long, @Body peticion: CalificacionPeticion): Response<com.example.tutoriamovil2.red.dto.EvaluacionRespuesta>
 
     @POST("postulaciones")
     suspend fun postularse(@Body peticion: PostulacionPeticion): Response<MensajeRespuesta>

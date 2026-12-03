@@ -29,19 +29,29 @@ data class PostulacionDto(
     val bio: String? = null,
 )
 
-data class ListaPostulacionesRespuesta(val data: List<PostulacionDto>)
+data class ListaPostulacionesRespuesta(val data: List<PostulacionDto>, val meta: MetaPaginacion? = null)
 
 /** Cambio de foto de perfil pendiente de revisión (`GET admin/fotos`). */
-data class CambioFotoDto(
+data class UsuarioFotoDto(
     val id: Long,
-    val usuario: EstudianteResumenDto?,
-    @SerializedName("foto_anterior_url") val fotoAnteriorUrl: String?,
-    @SerializedName("foto_nueva_url") val fotoNuevaUrl: String?,
+    val name: String?,
+    val email: String?,
+    @SerializedName("foto_actual_url") val fotoActualUrl: String?,
 )
 
-data class ListaCambiosFotoRespuesta(val data: List<CambioFotoDto>)
+data class CambioFotoDto(
+    val id: Long,
+    val usuario: UsuarioFotoDto?,
+    @SerializedName("foto_nueva_url") val fotoNuevaUrl: String?,
+) {
+    val fotoAnteriorUrl: String? get() = usuario?.fotoActualUrl
+}
 
-/** Rechazo de una postulación (motivo obligatorio) o de una foto (motivo opcional). */
+data class CambioFotoRespuesta(val data: CambioFotoDto)
+
+data class ListaCambiosFotoRespuesta(val data: List<CambioFotoDto>, val meta: MetaPaginacion?)
+
+/** Rechazo de una postulación (motivo obligatorio) o de una foto (motivo obligatorio). */
 data class RechazoPeticion(val motivo: String?)
 
 /** Persona mínima que devuelven los reportes y la bitácora (`id` y `name`). */
