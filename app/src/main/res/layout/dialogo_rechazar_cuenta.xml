@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+    <Spinner android:id="@+id/categoria" android:layout_width="match_parent" android:layout_height="48dp" android:contentDescription="@string/rechazo_categoria" />
+    <EditText android:id="@+id/motivo" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="96dp" android:inputType="textMultiLine|textCapSentences" android:gravity="top" android:maxLength="500" android:hint="@string/rechazo_motivo" />
+</LinearLayout>

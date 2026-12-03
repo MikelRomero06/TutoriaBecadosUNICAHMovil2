@@ -1,5 +1,6 @@
 package com.example.tutoriamovil2.data
 
+import com.example.tutoriamovil2.red.EventosSesion
 import com.example.tutoriamovil2.red.Resultado
 import com.example.tutoriamovil2.red.dto.ErrorValidacionDto
 import com.google.gson.Gson
@@ -25,6 +26,7 @@ object MensajesApi {
     const val CONFLICTO = "Ese horario ya no está disponible. Elegí otro bloque."
     const val DEMASIADAS_PETICIONES = "Demasiados intentos. Esperá un momento y volvé a probar."
     const val SERVIDOR = "El servidor tuvo un problema. Intentá más tarde."
+    const val CUENTA_EN_REVISION = "Tu cuenta todavía está en revisión."
 
     /** Mensaje por código HTTP cuando la respuesta de error no trae uno propio. */
     fun porCodigo(codigo: Int): String = when (codigo) {
@@ -46,11 +48,13 @@ object MensajesApi {
  * - 401 → [Resultado.NoAutorizado]
  * - 422 → [Resultado.ErrorValidacion] (mensaje + errores por campo)
  * - 409 → [Resultado.ErrorApi] con `esConflicto` (p. ej. bloque ya reservado)
+ * - 403 con `codigo` CUENTA_PENDIENTE/CUENTA_RECHAZADA → [Resultado.ErrorApi] con `cuentaEnRevision` y aviso a [EventosSesion]
  * - 403, 404, 429, 5xx y demás → [Resultado.ErrorApi] con el mensaje del servidor o el de [MensajesApi]
  * - sin red / timeout → [Resultado.ErrorRed]
  */
 suspend fun <T, R> llamarApi(
     bloque: suspend () -> Response<T>,
+    emitirEventosSesion: Boolean = true,
     extraer: (T) -> R,
 ): Resultado<R> {
     return try {
@@ -64,8 +68,21 @@ suspend fun <T, R> llamarApi(
                 val codigo = respuesta.code()
                 val error = leerError(respuesta.errorBody()?.string())
                 val mensaje = error?.message?.takeIf { it.isNotBlank() } ?: MensajesApi.porCodigo(codigo)
-                if (codigo == 422) Resultado.ErrorValidacion(mensaje, error?.errors ?: emptyMap())
-                else Resultado.ErrorApi(codigo, mensaje)
+                when {
+                    codigo == 422 -> Resultado.ErrorValidacion(mensaje, error?.errors ?: emptyMap())
+                    codigo == 403 && error?.codigo in setOf("CUENTA_PENDIENTE", "CUENTA_RECHAZADA") -> {
+                        if (emitirEventosSesion) EventosSesion.cuentaEnRevision()
+                        Resultado.ErrorApi(codigo, mensaje, cuentaEnRevision = true)
+                    }
+                    codigo == 403 && error?.codigo == "CUENTA_SUSPENDIDA" -> {
+                        if (emitirEventosSesion) {
+                            com.example.tutoriamovil2.red.SesionStore.borrar()
+                            EventosSesion.suspender(mensaje)
+                        }
+                        Resultado.ErrorApi(codigo, mensaje)
+                    }
+                    else -> Resultado.ErrorApi(codigo, mensaje)
+                }
             }
         }
     } catch (e: CancellationException) {

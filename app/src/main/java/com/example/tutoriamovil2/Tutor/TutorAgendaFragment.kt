@@ -5,25 +5,33 @@ import android.view.View
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.tutoriamovil2.Estudiante.EstadoMisTutorias
 import com.example.tutoriamovil2.Estudiante.MisTutoriasViewModel
+import com.example.tutoriamovil2.Estudiante.irAReportar
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.base.BaseFragment
 import com.example.tutoriamovil2.databinding.FragmentTutorAgendaBinding
+import com.example.tutoriamovil2.push.EventosPush
 import com.example.tutoriamovil2.red.CargadorFotos
 
-/** Agenda del tutor: próximas e historial (`GET mis-tutorias?tipo=`, mismo ViewModel que el estudiante). */
+/** Agenda del tutor con próximas e historial; desde aquí reporta si el estudiante no llegó. */
 class TutorAgendaFragment : BaseFragment<FragmentTutorAgendaBinding>(FragmentTutorAgendaBinding::inflate) {
 
     private val viewModel: MisTutoriasViewModel by viewModels()
+    private val contador: ContadorNoLeidasViewModel by viewModels()
     private lateinit var adapter: AgendaAdapter
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        adapter = AgendaAdapter { imagen, url ->
+        viewModel.usarAgendaTutor()
+
+        adapter = AgendaAdapter(
+            onReportar = { findNavController().irAReportar(it.id, esTutor = true) },
+        ) { imagen, url ->
             CargadorFotos.mostrar(viewLifecycleOwner.lifecycleScope, imagen, url)
         }
         binding.rvAgenda.adapter = adapter
@@ -47,6 +55,12 @@ class TutorAgendaFragment : BaseFragment<FragmentTutorAgendaBinding>(FragmentTut
             viewModel.elegirTipo(tipo)
         }
         binding.btnAccion.setOnClickListener { viewModel.cargar() }
+        binding.btnNotif.setOnClickListener { findNavController().navigate(R.id.notificaciones) }
+
+        contador.sinLeer.observe(viewLifecycleOwner) { total ->
+            binding.tvSinLeer.isVisible = total > 0
+            binding.tvSinLeer.text = if (total > 9) "9+" else total.toString()
+        }
 
         viewModel.estado.observe(viewLifecycleOwner) { estado ->
             val esHistorial = viewModel.tipo == MisTutoriasViewModel.HISTORIAL
@@ -64,17 +78,15 @@ class TutorAgendaFragment : BaseFragment<FragmentTutorAgendaBinding>(FragmentTut
                 is EstadoMisTutorias.Vacio -> {
                     adapter.submitList(emptyList())
                     binding.ivVacio.setImageResource(R.drawable.magnuslibros)
-                    binding.tvEstado.text = if (esHistorial) {
-                        "Todavía no tenés tutorías en el historial."
-                    } else {
-                        "No tenés tutorías próximas."
-                    }
+                    binding.tvEstado.setText(
+                        if (esHistorial) R.string.agenda_vacia_historial else R.string.agenda_vacia_proximas,
+                    )
                     binding.btnAccion.isVisible = false
                 }
                 is EstadoMisTutorias.Error -> {
                     binding.ivVacio.setImageResource(R.drawable.magnuspensando1)
                     binding.tvEstado.text = estado.mensaje
-                    binding.btnAccion.text = "Reintentar"
+                    binding.btnAccion.setText(R.string.btn_reintentar_accion)
                     binding.btnAccion.isVisible = true
                 }
                 EstadoMisTutorias.Cargando -> Unit
@@ -85,12 +97,22 @@ class TutorAgendaFragment : BaseFragment<FragmentTutorAgendaBinding>(FragmentTut
     override fun onResume() {
         super.onResume()
         viewModel.cargar()
+        contador.cargar()
+        // Si llega un push con la agenda a la vista, se actualizan la lista y el contador.
+        EventosPush.alLlegar = {
+            viewModel.cargar()
+            contador.cargar()
+        }
     }
 
-    private fun resumen(total: Int, historial: Boolean): String = when {
-        historial && total == 1 -> "1 tutoría en el historial"
-        historial -> "$total tutorías en el historial"
-        total == 1 -> "1 tutoría próxima"
-        else -> "$total tutorías próximas"
+    override fun onPause() {
+        super.onPause()
+        EventosPush.alLlegar = null
     }
+
+    private fun resumen(total: Int, historial: Boolean): String = resources.getQuantityString(
+        if (historial) R.plurals.agenda_resumen_historial else R.plurals.agenda_resumen_proximas,
+        total,
+        total,
+    )
 }

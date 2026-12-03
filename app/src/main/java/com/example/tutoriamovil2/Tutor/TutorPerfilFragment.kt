@@ -3,20 +3,31 @@ package com.example.tutoriamovil2.Tutor
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import com.example.tutoriamovil2.Estudiante.EstadoPerfil
 import com.example.tutoriamovil2.Login.Login
+import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.base.BaseFragment
 import com.example.tutoriamovil2.databinding.FragmentTutorPerfilBinding
+import com.example.tutoriamovil2.red.CargadorFotos
+import com.example.tutoriamovil2.red.dto.TutorDto
+import java.util.Locale
 
+/** Perfil del tutor: datos, materias, promedio y cierre de sesión. */
 class TutorPerfilFragment : BaseFragment<FragmentTutorPerfilBinding>(FragmentTutorPerfilBinding::inflate) {
 
     private val viewModel: TutorPerfilViewModel by viewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.btnCambiarPassword.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.cambiarPassword) }
+        binding.btnSolicitarEdicion.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.solicitarEdicion) }
+        binding.btnMisMaterias.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.misMaterias) }
+        val sinDato = getString(R.string.perfil_tutor_sin_dato)
 
         binding.btnCerrarSesionTutor.setOnClickListener {
             binding.btnCerrarSesionTutor.isEnabled = false
@@ -31,8 +42,16 @@ class TutorPerfilFragment : BaseFragment<FragmentTutorPerfilBinding>(FragmentTut
             binding.progressTutor.isVisible = estado is EstadoPerfil.Cargando
             when (estado) {
                 is EstadoPerfil.Exito -> {
-                    binding.tvNombreTutor.text = estado.usuario.name
-                    binding.tvCorreoTutor.text = estado.usuario.email
+                    val usuario = estado.usuario
+                    binding.tvNombreTutor.text = usuario.name
+                    binding.tvCorreoTutor.text = usuario.email
+                    binding.tvCarreraTutor.text = usuario.carrera?.nombre?.ifBlank { null } ?: sinDato
+                    binding.tvTelefonoTutor.text = usuario.telefono?.ifBlank { null } ?: sinDato
+                    if (!usuario.fotoUrl.isNullOrBlank()) {
+                        binding.ivFotoTutor.setPadding(0, 0, 0, 0)
+                        binding.ivFotoTutor.scaleType = ImageView.ScaleType.CENTER_CROP
+                        CargadorFotos.mostrar(viewLifecycleOwner.lifecycleScope, binding.ivFotoTutor, usuario.fotoUrl)
+                    }
                 }
                 is EstadoPerfil.Error ->
                     Toast.makeText(requireContext(), estado.mensaje, Toast.LENGTH_SHORT).show()
@@ -40,7 +59,22 @@ class TutorPerfilFragment : BaseFragment<FragmentTutorPerfilBinding>(FragmentTut
             }
         }
 
+        viewModel.datosTutor.observe(viewLifecycleOwner) { tutor ->
+            binding.tvMateriasTutor.text = tutor?.materias?.mapNotNull { it.nombre }?.joinToString()?.ifBlank { null } ?: sinDato
+            binding.tvPromedioTutor.text = promedioTexto(tutor)
+            binding.tvCumplidasTutor.text = (tutor?.totalCumplidas ?: 0).toString()
+        }
+
         viewModel.cargarPerfil()
+    }
+
+    private fun promedioTexto(tutor: TutorDto?): String {
+        val total = tutor?.totalCalificaciones ?: 0
+        val promedio = tutor?.promedio
+        if (promedio == null || total == 0) return getString(R.string.perfil_tutor_sin_calificaciones)
+        return resources.getQuantityString(
+            R.plurals.perfil_tutor_calificaciones, total, String.format(Locale.US, "%.1f", promedio), total,
+        )
     }
 
     private fun volverAlLogin() {

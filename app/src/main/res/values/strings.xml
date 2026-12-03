@@ -1,50 +1,6 @@
 <resources>
-    <string name="app_name">TutoriaMovil2</string>
+    <string name="app_name">Magnus Academy</string>
     <string name="action_settings">Settings</string>
-    <!-- Strings used for fragments for navigation -->
-    <string name="first_fragment_label">First Fragment</string>
-    <string name="second_fragment_label">Second Fragment</string>
-    <string name="next">Next</string>
-    <string name="previous">Previous</string>
-
-    <string name="lorem_ipsum">
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam in scelerisque sem. Mauris
-        volutpat, dolor id interdum ullamcorper, risus dolor egestas lectus, sit amet mattis purus
-        dui nec risus. Maecenas non sodales nisi, vel dictum dolor. Class aptent taciti sociosqu ad
-        litora torquent per conubia nostra, per inceptos himenaeos. Suspendisse blandit eleifend
-        diam, vel rutrum tellus vulputate quis. Aliquam eget libero aliquet, imperdiet nisl a,
-        ornare ex. Sed rhoncus est ut libero porta lobortis. Fusce in dictum tellus.\n\n
-        Suspendisse interdum ornare ante. Aliquam nec cursus lorem. Morbi id magna felis. Vivamus
-        egestas, est a condimentum egestas, turpis nisl iaculis ipsum, in dictum tellus dolor sed
-        neque. Morbi tellus erat, dapibus ut sem a, iaculis tincidunt dui. Interdum et malesuada
-        fames ac ante ipsum primis in faucibus. Curabitur et eros porttitor, ultricies urna vitae,
-        molestie nibh. Phasellus at commodo eros, non aliquet metus. Sed maximus nisl nec dolor
-        bibendum, vel congue leo egestas.\n\n
-        Sed interdum tortor nibh, in sagittis risus mollis quis. Curabitur mi odio, condimentum sit
-        amet auctor at, mollis non turpis. Nullam pretium libero vestibulum, finibus orci vel,
-        molestie quam. Fusce blandit tincidunt nulla, quis sollicitudin libero facilisis et. Integer
-        interdum nunc ligula, et fermentum metus hendrerit id. Vestibulum lectus felis, dictum at
-        lacinia sit amet, tristique id quam. Cras eu consequat dui. Suspendisse sodales nunc ligula,
-        in lobortis sem porta sed. Integer id ultrices magna, in luctus elit. Sed a pellentesque
-        est.\n\n
-        Aenean nunc velit, lacinia sed dolor sed, ultrices viverra nulla. Etiam a venenatis nibh.
-        Morbi laoreet, tortor sed facilisis varius, nibh orci rhoncus nulla, id elementum leo dui
-        non lorem. Nam mollis ipsum quis auctor varius. Quisque elementum eu libero sed commodo. In
-        eros nisl, imperdiet vel imperdiet et, scelerisque a mauris. Pellentesque varius ex nunc,
-        quis imperdiet eros placerat ac. Duis finibus orci et est auctor tincidunt. Sed non viverra
-        ipsum. Nunc quis augue egestas, cursus lorem at, molestie sem. Morbi a consectetur ipsum, a
-        placerat diam. Etiam vulputate dignissim convallis. Integer faucibus mauris sit amet finibus
-        convallis.\n\n
-        Phasellus in aliquet mi. Pellentesque habitant morbi tristique senectus et netus et
-        malesuada fames ac turpis egestas. In volutpat arcu ut felis sagittis, in finibus massa
-        gravida. Pellentesque id tellus orci. Integer dictum, lorem sed efficitur ullamcorper,
-        libero justo consectetur ipsum, in mollis nisl ex sed nisl. Donec maximus ullamcorper
-        sodales. Praesent bibendum rhoncus tellus nec feugiat. In a ornare nulla. Donec rhoncus
-        libero vel nunc consequat, quis tincidunt nisl eleifend. Cras bibendum enim a justo luctus
-        vestibulum. Fusce dictum libero quis erat maximus, vitae volutpat diam dignissim.
-    </string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
 
     <!-- ===== 5.6 Reservar tutoría (perfil del tutor, solicitud, confirmación) ===== -->
     <string name="cd_atras">Atrás</string>
@@ -112,7 +68,353 @@
 
     <!-- Confirmación -->
     <string name="confirmacion_titulo">¡Solicitud enviada!</string>
-    <string name="confirmacion_subtitulo">Tu solicitud fue registrada. Te avisaremos cuando el tutor responda.</string>
+    <string name="confirmacion_subtitulo">Tu tutoría quedó confirmada. Podés verla en Mis tutorías.</string>
     <string name="btn_ver_mis_tutorias">Ver en mis tutorías</string>
     <string name="btn_volver_inicio">Volver al inicio</string>
+
+    <!-- Agenda, detalle, cancelación y horarios -->
+    <string name="agenda_titulo">Agenda</string>
+    <string name="agenda_proximas">Próximas</string>
+    <string name="agenda_historial">Historial</string>
+    <string name="agenda_buscar_tutor">Buscar tutor</string>
+    <string name="agenda_vacia_historial">Todavía no tenés tutorías en el historial.</string>
+    <string name="agenda_vacia_proximas">No tenés tutorías próximas.</string>
+    <string name="btn_reintentar_accion">Reintentar</string>
+    <string name="agenda_estudiante">Estudiante</string>
+    <string name="agenda_nota">Nota: %1$s</string>
+    <string name="agenda_sin_nota">sin nota</string>
+    <string name="agenda_reportar">Reportar inasistencia</string>
+    <string name="agenda_cancelar">Cancelar</string>
+    <string name="cancelar_titulo">Cancelar tutoría</string>
+    <string name="cancelar_ayuda">Indica el motivo de la cancelación. Esta acción notificará al tutor y quedará registrada.</string>
+    <string name="cancelar_hint">  Ej. Surgió un inconveniente de última hora...</string>
+    <string name="cancelar_regresar">Regresar</string>
+    <string name="cancelar_confirmar">Confirmar cancelación</string>
+    <string name="cancelar_err_motivo">Escribí el motivo de la cancelación.</string>
+    <string name="cancelar_exito">Tutoría cancelada.</string>
+    <string name="reportar_ayuda_estudiante">Contanos qué pasó con el tutor. El motivo solo lo verá administración; al tutor le llega un aviso sin el motivo.</string>
+    <string name="reportar_ayuda_tutor">Contanos qué pasó con el estudiante. El motivo solo lo verá administración; al estudiante le llega un aviso sin el motivo.</string>
+    <string name="reportar_hint">  Ej. Esperé 20 minutos y no se presentó...</string>
+    <string name="reportar_enviar">Enviar reporte</string>
+    <string name="reportar_err_motivo">Escribí el motivo de la inasistencia.</string>
+    <string name="reportar_exito">Inasistencia reportada.</string>
+    <string name="detalle_titulo">Detalle de tutoría</string>
+    <string name="detalle_tutor">Tutor</string>
+    <string name="detalle_volver">Volver</string>
+    <string name="cd_confirmado">Confirmado</string>
+    <string name="cd_foto">Foto</string>
+    <string name="horarios_titulo">Mis horarios</string>
+    <string name="horarios_ayuda">Tocá una hora libre para publicarla, o una publicada para quitarla.</string>
+    <string name="horarios_modalidad">Modalidad</string>
+    <string name="horarios_presencial">Presencial</string>
+    <string name="horarios_virtual">Virtual</string>
+    <string name="horarios_hint_lugar">Aula o lugar (opcional)</string>
+    <string name="horarios_hint_enlace">Enlace de la reunión (opcional)</string>
+    <string name="horarios_ayuda_lugar">Si lo dejás vacío se usa el lugar de tu perfil.</string>
+    <string name="horarios_ayuda_enlace">Si lo dejás vacío se usa el enlace de tu perfil.</string>
+    <string name="horarios_rango">%1$s, %2$s a %3$s</string>
+    <string name="horarios_resumen">%1$s · %2$s</string>
+    <string name="horarios_sin_publicar">sin horarios publicados</string>
+    <string name="horarios_cancelar">Cancelar</string>
+    <string name="horarios_publicar">Publicar</string>
+    <string name="horarios_quitar">Quitar</string>
+    <string name="horarios_quitar_titulo">¿Quitar este horario?</string>
+    <string name="horarios_quitar_aviso">Los estudiantes ya no podrán reservar en este horario.</string>
+    <plurals name="agenda_resumen_historial">
+        <item quantity="one">%1$d tutoría en el historial</item>
+        <item quantity="many">%1$d tutorías en el historial</item>
+        <item quantity="other">%1$d tutorías en el historial</item>
+    </plurals>
+    <plurals name="agenda_resumen_proximas">
+        <item quantity="one">%1$d tutoría próxima</item>
+        <item quantity="many">%1$d tutorías próximas</item>
+        <item quantity="other">%1$d tutorías próximas</item>
+    </plurals>
+    <plurals name="horarios_publicados">
+        <item quantity="one">%1$d horario publicado</item>
+        <item quantity="many">%1$d horarios publicados</item>
+        <item quantity="other">%1$d horarios publicados</item>
+    </plurals>
+    <plurals name="horarios_dia_descripcion">
+        <item quantity="one">%1$s, %2$d horario</item>
+        <item quantity="many">%1$s, %2$d horarios</item>
+        <item quantity="other">%1$s, %2$d horarios</item>
+    </plurals>
+    <plurals name="mis_tutorias_resumen_confirmadas">
+        <item quantity="one">%1$d tutoría confirmada</item>
+        <item quantity="many">%1$d tutorías confirmadas</item>
+        <item quantity="other">%1$d tutorías confirmadas</item>
+    </plurals>
+    <string-array name="dias_semana">
+        <item>Lunes</item>
+        <item>Martes</item>
+        <item>Miércoles</item>
+        <item>Jueves</item>
+        <item>Viernes</item>
+        <item>Sábado</item>
+    </string-array>
+    <string name="horarios_libre">+ Libre</string>
+    <string name="mis_tutorias_vacio_historial">Todavía no tenés tutorías en el historial.</string>
+    <string name="mis_tutorias_vacio_proximas">No tenés tutorías próximas. Buscá un tutor y reservá un horario.</string>
+    <string name="fecha_hoy">Hoy</string>
+    <string name="fecha_manana">Mañana</string>
+    <string name="fecha_ayer">Ayer</string>
+    <string name="estado_confirmada">Confirmada</string>
+    <string name="estado_completada">Completada</string>
+    <string name="estado_sin_confirmar">Sin confirmar</string>
+    <string name="estado_no_asististe">No asististe</string>
+    <string name="estado_no_asistio_tutor">No asistió el tutor</string>
+    <string name="estado_no_asistio_estudiante">No asistió el estudiante</string>
+    <string name="estado_cancelada">Cancelada</string>
+    <string name="estado_cancelada_por_vos">Cancelada por vos</string>
+    <string name="estado_cancelada_tutor">Cancelada por el tutor</string>
+    <string name="estado_cancelada_estudiante">Cancelada por el estudiante</string>
+
+    <!-- ===== 5.14 Evaluación y postulación ===== -->
+    <string name="btn_calificar">Calificar tutoría</string>
+    <string name="cd_mascota_pensando">Mascota pensando</string>
+
+    <string name="calificar_titulo">Calificar tutoría</string>
+    <string name="calificar_pregunta">¿Cómo estuvo tu tutoría?</string>
+    <string name="label_comentario">Comentario</string>
+    <string name="calificar_hint">Contanos cómo te fue</string>
+    <string name="calificar_nota">El comentario solo lo ve Bienestar. Las estrellas son públicas.</string>
+    <string name="calificar_enviar">Enviar evaluación</string>
+    <string name="calificar_puntaje">%1$d de 5</string>
+    <string name="calificar_err_puntaje">Elegí cuántas estrellas le das al tutor.</string>
+    <string name="calificar_err_comentario_largo">El comentario puede tener hasta %1$d caracteres.</string>
+    <string name="calificar_exito">¡Gracias por tu evaluación!</string>
+    <string name="calificar_ya_calificada">Ya calificaste esta tutoría.</string>
+    <string name="calificar_no_disponible">No se pudo abrir la tutoría a calificar.</string>
+
+    <string name="perfil_postularme">Postularme como tutor</string>
+    <string name="marca_magnus">Magnus</string>
+    <string name="marca_academy">ACADEMY</string>
+    <string name="marca_lema">TUTORÍAS ENTRE BECADOS · UNICAH</string>
+    <string name="cd_logo_magnus">Logo de Magnus Academy</string>
+    <string name="cd_logo_unicah">Universidad Católica de Honduras</string>
+    <string name="marca_pie">Una plataforma de</string>
+    <string name="login_titulo">¡Hola de nuevo!</string>
+    <string name="login_subtitulo">Entra con tu correo institucional para seguir aprendiendo.</string>
+    <string name="login_hero">Aprende con tus compañeros.</string>
+    <string name="perfil_cambiar_foto">Cambiar foto de perfil</string>
+    <string name="perfil_foto_subiendo">Subiendo foto…</string>
+    <string name="perfil_foto_aplicada">Foto actualizada.</string>
+    <string name="perfil_foto_pendiente_toast">Listo. Tu nueva foto quedó en revisión; se verá cuando la aprueben.</string>
+    <string name="perfil_foto_en_revision">Foto nueva en revisión</string>
+    <string name="postulacion_carrera">Materias de %1$s</string>
+    <string name="postulacion_carrera_generica">Materias de tu carrera</string>
+    <plurals name="postulacion_elegidas">
+        <item quantity="one">%d materia elegida</item>
+        <item quantity="other">%d materias elegidas</item>
+    </plurals>
+    <string name="postulacion_ninguna_elegida">Tocá las materias que querés dar</string>
+    <string name="postulacion_titulo">Postularme como tutor</string>
+    <string name="postulacion_intro">Elegí las materias de tu carrera en las que querés dar tutoría. Un administrador verificará que seas becado antes de aprobar tu postulación.</string>
+    <string name="postulacion_label_materias">Materias</string>
+    <string name="postulacion_label_bio">Presentación (opcional)</string>
+    <string name="postulacion_hint_bio">Contales a los estudiantes cómo podés ayudarles</string>
+    <string name="postulacion_enviar">Enviar postulación</string>
+    <string name="postulacion_cargando_materias">Cargando materias…</string>
+    <string name="postulacion_error_materias">%1$s\nTocá para reintentar.</string>
+    <string name="postulacion_sin_materias">Todavía no hay materias disponibles para tu carrera.</string>
+    <string name="postulacion_sin_carrera">Tu perfil no tiene carrera asignada. Completalo antes de postularte.</string>
+    <string name="postulacion_err_materias">Elegí al menos una materia.</string>
+    <string name="postulacion_err_bio_larga">Máximo %1$d caracteres.</string>
+    <string name="postulacion_exito">Postulación enviada. Te avisaremos cuando la revisen.</string>
+    <string name="postulacion_ya_enviada">Ya tenés una postulación en revisión.</string>
+
+    <!-- ===== 5.16 Administrador: inicio y aprobaciones ===== -->
+    <string name="admin_nav_inicio">Inicio</string>
+    <string name="admin_nav_no_realizadas">No realizadas</string>
+    <string name="admin_nav_aprobaciones">Aprobaciones</string>
+    <string name="admin_nav_bitacora">Bitácora</string>
+
+    <string name="admin_saludo">Hola, Bienestar</string>
+    <string name="admin_resumen_fecha">%1$s · resumen del día</string>
+    <string name="admin_metrica_aprobaciones">Aprobaciones pendientes</string>
+    <string name="admin_metrica_no_realizadas">No realizadas sin revisar</string>
+    <string name="admin_metrica_eventos">Eventos (!) sin revisar</string>
+    <string name="admin_metrica_hoy">Tutorías de hoy</string>
+    <string name="admin_tutorias_hoy">Tutorías de hoy</string>
+    <string name="admin_hoy_vacio">No hay tutorías programadas para hoy.</string>
+    <string name="admin_tutor_a_estudiante">%1$s → %2$s</string>
+    <string name="admin_sin_nombre">Sin nombre</string>
+
+    <string name="admin_aprobaciones_titulo">Aprobaciones</string>
+    <string name="admin_tab_fotos">Fotos</string>
+    <string name="admin_tab_postulaciones">Postulaciones</string>
+    <string name="admin_fotos_vacio">No hay cambios de foto pendientes.</string>
+    <string name="admin_postulaciones_vacio">No hay postulaciones pendientes.</string>
+    <plurals name="admin_resumen_pendientes">
+        <item quantity="one">%d pendiente</item>
+        <item quantity="other">%d pendientes</item>
+    </plurals>
+
+    <string name="admin_foto_titulo">Cambio de foto · %1$s</string>
+    <string name="admin_foto_anterior">Anterior</string>
+    <string name="admin_foto_nueva">Nueva</string>
+    <string name="admin_cd_foto_anterior">Foto anterior</string>
+    <string name="admin_cd_foto_nueva">Foto nueva</string>
+    <string name="admin_cd_foto_postulante">Foto del postulante</string>
+
+    <string name="admin_postulacion_titulo">Postulación a tutor</string>
+    <string name="admin_postulacion_subtitulo">%1$s · %2$s</string>
+    <string name="admin_postulacion_materias">Materias: %1$s</string>
+    <string name="admin_postulacion_sin_materias">Sin materias indicadas</string>
+    <string name="admin_postulacion_aviso">Verificá que sea becado antes de aprobar.</string>
+    <string name="admin_motivo_hint">Motivo (obligatorio si rechazás)</string>
+    <string name="admin_aprobar">Aprobar</string>
+    <string name="admin_rechazar">Rechazar</string>
+    <string name="admin_err_motivo">Escribí el motivo del rechazo.</string>
+    <string name="admin_aprobado">Aprobado.</string>
+    <string name="admin_rechazado">Rechazado.</string>
+    <string name="admin_ya_resuelta">Otro administrador ya resolvió este caso. Se actualizó la lista.</string>
+
+    <!-- Push y perfil del tutor -->
+    <string name="push_canal_nombre">Avisos de tutorías</string>
+    <string name="push_canal_descripcion">Avisos sobre tus tutorías y citaciones de Bienestar.</string>
+    <string name="notificaciones_descripcion">Notificaciones</string>
+    <string name="perfil_tutor_datos_titulo">Mis datos</string>
+    <string name="perfil_tutor_carrera">Carrera</string>
+    <string name="perfil_tutor_telefono">Teléfono</string>
+    <string name="perfil_tutor_materias">Materias</string>
+    <string name="perfil_tutor_promedio">Calificación promedio</string>
+    <string name="perfil_tutor_cumplidas">Tutorías cumplidas</string>
+    <string name="perfil_tutor_sin_dato">—</string>
+    <string name="perfil_tutor_sin_calificaciones">Aún sin calificaciones</string>
+    <plurals name="perfil_tutor_calificaciones">
+        <item quantity="one">%1$s ★ · %2$d calificación</item>
+        <item quantity="other">%1$s ★ · %2$d calificaciones</item>
+    </plurals>
+
+    <!-- Admin: no realizadas, bitácora y citaciones -->
+    <string name="admin_nr_total">%1$d en total</string>
+    <string name="admin_nr_vacio">No hay tutorías no realizadas con este filtro.</string>
+    <string name="admin_bitacora_vacio">No hay eventos con este filtro.</string>
+    <string name="admin_nr_revisado">revisado</string>
+    <string name="admin_nr_sin_revisar">sin revisar</string>
+    <string name="admin_nr_tipo_cancelada_tutor">CANCELADA POR EL TUTOR</string>
+    <string name="admin_nr_tipo_cancelada_estudiante">CANCELADA POR EL ESTUDIANTE</string>
+    <string name="admin_nr_tipo_no_asistio_estudiante">EL ESTUDIANTE NO ASISTIÓ</string>
+    <string name="admin_nr_tipo_no_asistio_tutor">EL TUTOR NO ASISTIÓ</string>
+    <string name="admin_nr_tipo_sin_confirmar">SIN CONFIRMAR</string>
+    <string name="admin_nr_partes">Tutor: %1$s → Estudiante: %2$s</string>
+    <string name="admin_nr_categoria">Categoría: %1$s</string>
+    <string name="admin_nr_motivo_contraparte">Motivo para la otra persona:</string>
+    <string name="admin_nr_fecha_materia">%1$s · %2$s</string>
+    <string name="admin_bitacora_detalle">%1$s · %2$s</string>
+    <string name="admin_citar_contexto_tutoria">Tutoría: %1$s</string>
+    <string name="admin_citar_contexto_bitacora">Evento del %1$s</string>
+    <string name="admin_citar_contexto_libre">Citación de Bienestar</string>
+    <string name="admin_err_citar_motivo">Escribí al menos 10 caracteres.</string>
+    <string name="admin_err_citar_fecha_pasada">La fecha y la hora deben ser futuras.</string>
+    <string name="admin_err_citar_hora">Elegí también la hora.</string>
+    <string name="admin_err_citar_fecha">Elegí también la fecha.</string>
+    <string name="admin_err_citar_citado">Elegí a quién citar.</string>
+    <string name="admin_citar_lugar">Lugar: %1$s</string>
+    <string name="admin_citar_creada">Citación enviada.</string>
+    <string name="admin_err_citar_largo">El motivo y el lugar juntos pasan de 1000 caracteres.</string>
+    <string name="admin_citar_rb_tutor">Tutor: %1$s</string>
+    <string name="admin_citar_rb_estudiante">Estudiante: %1$s</string>
+    <string name="admin_citar_citado">Citado: %1$s</string>
+
+    <!-- ===== E.11 Registro con campus, número de cuenta y foto; cuenta en revisión ===== -->
+    <string name="registro_enviado_revision">Listo. Tu cuenta quedó en revisión.</string>
+    <string name="cuenta_titulo">Estado de tu cuenta</string>
+    <string name="cuenta_pendiente_titulo">Tu cuenta está en revisión</string>
+    <string name="cuenta_pendiente_detalle">Bienestar Estudiantil está validando tus datos y tu foto. Cuando la aprueben vas a poder entrar a la app.</string>
+    <string name="cuenta_actualizar">Actualizar estado</string>
+    <string name="cuenta_cerrar_sesion">Cerrar sesión</string>
+    <string name="cuenta_rechazada_titulo">Tu cuenta fue rechazada</string>
+    <string name="cuenta_rechazada_motivo_label">Motivo</string>
+    <string name="cuenta_motivo_no_indicado">Bienestar no indicó un motivo.</string>
+    <string name="cuenta_rechazada_detalle">Corregí tus datos y volvé a enviarlos para una nueva revisión.</string>
+    <string name="cuenta_label_campus">Campus</string>
+    <string name="cuenta_hint_campus">Elegí tu campus</string>
+    <string name="cuenta_label_numero">Número de cuenta</string>
+    <string name="cuenta_hint_numero">13 dígitos</string>
+    <string name="cuenta_foto_opcional">Foto nueva (opcional) · cámara o galería</string>
+    <string name="cuenta_reenviar">Corregir y reenviar</string>
+    <string name="cuenta_aprobada">¡Tu cuenta fue aprobada!</string>
+    <string name="cuenta_reintentar">Reintentar</string>
+    <string name="cuenta_reenviada">Listo. Tu cuenta volvió a revisión.</string>
+    <string name="foto_error_lectura">No se pudo leer la imagen. Probá con otra.</string>
+    <string name="foto_error_peso">La imagen no puede pesar más de 4 MB.</string>
+    <string name="categoria_foto">Foto</string>
+    <string name="categoria_numero">Número de cuenta</string>
+    <string name="categoria_campus">Campus</string>
+    <string name="categoria_datos">Datos personales</string>
+    <string name="categoria_otro">Otro</string>
+    <string name="gestion_cuentas">Cuentas</string>
+    <string name="gestion_perfil">Perfil</string>
+    <string name="gestion_mi_perfil">Mi perfil</string>
+    <string name="gestion_mas">Más</string>
+    <string name="gestion_validadores">Validadores</string>
+    <string name="gestion_administradores">Administradores</string>
+    <string name="gestion_cerrar_sesion">Cerrar sesión</string>
+    <string name="gestion_cancelar">Cancelar</string>
+    <string name="gestion_cerrar">Cerrar</string>
+    <string name="gestion_continuar">Continuar</string>
+    <string name="gestion_crear">Crear</string>
+    <string name="gestion_aprobar">Aprobar</string>
+    <string name="gestion_rechazar">Rechazar</string>
+    <string name="gestion_cargar_mas">Cargar más</string>
+    <string name="gestion_datos_perfil">%1$s\n%2$s\nCampus: %3$s</string>
+    <string name="gestion_persona">%1$s\n%2$s\nCampus: %3$s · %4$s</string>
+    <string name="gestion_activo">Activo</string>
+    <string name="gestion_inactivo">Inactivo</string>
+    <string name="gestion_desactivar">Desactivar</string>
+    <string name="gestion_activar">Activar</string>
+    <string name="gestion_restablecer">Restablecer clave</string>
+    <string name="gestion_restablecer_aviso">Se cerrarán las sesiones de este validador. Copiá la clave nueva al verla. Se muestra una sola vez.</string>
+    <string name="gestion_clave_nueva">Clave nueva · solo se muestra una vez</string>
+    <string name="gestion_copiar">Copiar</string>
+    <string name="gestion_nombre">Nombre</string>
+    <string name="gestion_correo">Correo</string>
+    <string name="gestion_clave">Contraseña</string>
+    <string name="gestion_confirmar_clave">Confirmá la contraseña</string>
+    <string name="gestion_requerido">Ingresá un nombre.</string>
+    <string name="gestion_correo_invalido">Ingresá un correo válido.</string>
+    <string name="gestion_clave_minima">Usá al menos 8 caracteres.</string>
+    <string name="gestion_claves_distintas">Las contraseñas no coinciden.</string>
+    <string name="gestion_campus_faltante">No se pudo cargar el campus. Cerrá el formulario e intentá de nuevo.</string>
+    <string name="cuenta_ya_revisada">Esta cuenta ya fue revisada. Actualizamos la lista.</string>
+    <string name="cuenta_no_disponible">La cuenta ya no está disponible para revisión.</string>
+    <string name="cuenta_sin_permiso">No tenés permiso para realizar esta acción.</string>
+    <string name="cuenta_datos">%1$s\nCampus: %2$s\nCarrera: %3$s\nNúmero de cuenta: %4$s\nFecha de solicitud: no disponible</string>
+    <string name="cuentas_vacio">No hay cuentas pendientes de revisión.</string>
+    <string name="personal_vacio">No hay personas registradas en esta lista.</string>
+    <string name="aprobaciones_subtitulo">Revisá cuentas, fotos y postulaciones.</string>
+    <string name="rechazo_categoria">Categoría del rechazo</string>
+    <string name="rechazo_motivo">Explicá el motivo (de 10 a 500 caracteres)</string>
+    <string name="rechazo_longitud">Escribí de 10 a 500 caracteres.</string>
+    <string name="asistencia_confirmar">Confirmar asistencia</string>
+    <string name="asistencia_confirmar_calificar">Confirmar y calificar</string>
+    <string name="asistencia_exito">Confirmaste tu asistencia y enviaste la calificación.</string>
+    <string name="materias_titulo">Mis materias</string>
+    <string name="materias_limite">Elegí de 1 a 10 materias de tu carrera.</string>
+    <string name="materias_guardar">Guardar materias</string>
+    <string name="materias_guardadas">Tus materias quedaron guardadas.</string>
+    <string name="cuenta_elegi_campus">Elegí tu campus.</string>
+    <string name="cuenta_numero_digitos">El número de cuenta debe tener %1$d dígitos.</string>
+    <string name="gestion_ediciones">Ediciones de perfil</string>
+    <string name="gestion_evaluaciones">Evaluaciones</string>
+    <string name="admin_cd_foto_estudiante">Foto del estudiante</string>
+    <string name="admin_ediciones_vacio">No hay solicitudes de edición pendientes.</string>
+    <string name="admin_ediciones_cambio">%1$s: %2$s → %3$s</string>
+    <string name="admin_ediciones_motivo">Motivo: %1$s</string>
+    <string name="admin_ediciones_subtitulo">%1$s · %2$s</string>
+    <string name="admin_campo_name">Nombre</string>
+    <string name="admin_campo_numero_cuenta">Número de cuenta</string>
+    <string name="admin_campo_carrera_id">Carrera (id)</string>
+    <string name="admin_campo_campus_id">Campus (id)</string>
+    <string name="admin_valor_vacio">sin dato</string>
+    <string name="admin_evaluaciones_vacio">Todavía no hay evaluaciones.</string>
+    <string name="admin_evaluaciones_resumen">Resumen por tutor</string>
+    <string name="admin_evaluaciones_lista">Evaluaciones</string>
+    <string name="admin_evaluaciones_detalle_tutor">%1$s · %2$d evaluaciones</string>
+    <string name="admin_evaluaciones_puntos">%1$d / 5</string>
+    <string name="admin_evaluaciones_sub">Estudiante: %1$s · %2$s</string>
+    <string name="admin_evaluaciones_sin_comentario">Sin comentario.</string>
 </resources>

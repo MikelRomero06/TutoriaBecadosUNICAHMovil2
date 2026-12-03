@@ -22,12 +22,19 @@ object ApiCliente {
 
     @Volatile
     private var tutoriasApi: TutoriasApi? = null
+    private var adminApi: AdminApi? = null
 
     @Volatile
     private var notificacionesApi: NotificacionesApi? = null
 
     @Volatile
     private var disponibilidadApi: DisponibilidadApi? = null
+
+    @Volatile
+    private var perfilApi: PerfilApi? = null
+
+    @Volatile
+    private var cuentaApi: CuentaApi? = null
 
     @Volatile
     private var httpClient: OkHttpClient? = null
@@ -63,6 +70,12 @@ object ApiCliente {
         }
     }
 
+    fun admin(context: Context): AdminApi {
+        return adminApi ?: synchronized(this) {
+            adminApi ?: retrofit(context).create(AdminApi::class.java).also { adminApi = it }
+        }
+    }
+
     fun notificaciones(context: Context): NotificacionesApi {
         return notificacionesApi ?: synchronized(this) {
             notificacionesApi ?: retrofit(context).create(NotificacionesApi::class.java).also { notificacionesApi = it }
@@ -72,6 +85,18 @@ object ApiCliente {
     fun disponibilidad(context: Context): DisponibilidadApi {
         return disponibilidadApi ?: synchronized(this) {
             disponibilidadApi ?: retrofit(context).create(DisponibilidadApi::class.java).also { disponibilidadApi = it }
+        }
+    }
+
+    fun perfil(context: Context): PerfilApi {
+        return perfilApi ?: synchronized(this) {
+            perfilApi ?: retrofit(context).create(PerfilApi::class.java).also { perfilApi = it }
+        }
+    }
+
+    fun cuenta(context: Context): CuentaApi {
+        return cuentaApi ?: synchronized(this) {
+            cuentaApi ?: retrofit(context).create(CuentaApi::class.java).also { cuentaApi = it }
         }
     }
 

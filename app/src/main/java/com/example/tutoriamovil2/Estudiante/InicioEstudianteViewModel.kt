@@ -52,7 +52,7 @@ class InicioEstudianteViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val yo = async { auth.yo() }
             val citaciones = async { avisos.citaciones() }
-            val notificaciones = async { avisos.notificaciones() }
+            val notificaciones = async { avisos.noLeidas() }
             val proximas = async { tutorias.misTutorias("proximas", 1) }
             // Sin carrera en el filtro: el servidor usa la del usuario.
             val tutores = async { tutorias.obtenerTutores(FiltroTutores(), 1, deMiCarrera = true) }
@@ -74,10 +74,10 @@ class InicioEstudianteViewModel(app: Application) : AndroidViewModel(app) {
                 DatosInicio(
                     nombre = usuario?.name?.trim()?.substringBefore(' ')?.ifBlank { null },
                     carrera = usuario?.carrera?.nombre,
-                    citaciones = (resCitaciones as? Resultado.Exito)?.dato.orEmpty()
+                    citaciones = (resCitaciones as? Resultado.Exito)?.dato?.data.orEmpty()
                         .filter { !it.enterado }
                         .map(::avisoDesdeCitacion),
-                    sinLeer = (resNotificaciones as? Resultado.Exito)?.dato.orEmpty().count { !it.leida },
+                    sinLeer = (resNotificaciones as? Resultado.Exito)?.dato ?: 0,
                     proxima = (resProximas as? Resultado.Exito)?.dato?.data?.firstOrNull(),
                     proximaError = errorSeccion(resProximas),
                     tutores = (resTutores as? Resultado.Exito)?.dato?.data.orEmpty().take(3),

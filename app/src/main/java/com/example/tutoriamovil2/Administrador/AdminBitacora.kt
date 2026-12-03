@@ -1,60 +1,95 @@
 package com.example.tutoriamovil2.Administrador
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.core.os.bundleOf
+import androidx.core.view.isVisible
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.databinding.FragmentAdminBitacoraBinding
+import com.example.tutoriamovil2.red.dto.BitacoraDto
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
-
-/**
- * A simple [Fragment] subclass.
- * Use the [AdminBitacora.newInstance] factory method to
- * create an instance of this fragment.
- */
+/** Bitácora de eventos de las tutorías, con filtro de los que requieren atención. */
 class AdminBitacora : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
+    private var _binding: FragmentAdminBitacoraBinding? = null
+    private val binding get() = _binding!!
+
+    private val viewModel: AdminBitacoraViewModel by viewModels()
+    private lateinit var adapter: BitacoraAdapter
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentAdminBitacoraBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        adapter = BitacoraAdapter(onCitar = ::citar)
+        binding.rvBitacora.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvBitacora.adapter = adapter
+        binding.rvBitacora.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
+                val lm = rv.layoutManager as LinearLayoutManager
+                if (dy > 0 && lm.findLastVisibleItemPosition() >= adapter.itemCount - 2) viewModel.cargarMas()
+            }
+        })
+
+        binding.btnBack.setOnClickListener { findNavController().navigateUp() }
+        binding.btnReintentar.setOnClickListener { viewModel.recargar() }
+        // "Requiere Atención" es el único filtro que tiene la API; "Fecha" y "Usuario" no se pueden aplicar.
+        binding.button2.setOnClickListener { viewModel.alternarAtencion() }
+        binding.button3.isVisible = false
+        binding.button.isVisible = false
+
+        viewModel.soloAtencion.observe(viewLifecycleOwner) { binding.button2.marcarFiltro(it) }
+        viewModel.estado.observe(viewLifecycleOwner) { estado ->
+            binding.progress.isVisible = estado is EstadoLista.Cargando
+            binding.rvBitacora.isVisible = estado is EstadoLista.Exito
+            binding.tvVacio.isVisible = estado is EstadoLista.Vacio
+            binding.layoutError.isVisible = estado is EstadoLista.Error
+            when (estado) {
+                is EstadoLista.Exito -> adapter.submitList(estado.items)
+                is EstadoLista.Error -> binding.tvError.text = estado.mensaje
+                EstadoLista.Vacio -> {
+                    adapter.submitList(emptyList())
+                    binding.tvVacio.setText(R.string.admin_bitacora_vacio)
+                }
+                EstadoLista.Cargando -> Unit
+            }
+        }
+        viewModel.mensaje.observe(viewLifecycleOwner) { texto ->
+            if (texto != null) {
+                Toast.makeText(requireContext(), texto, Toast.LENGTH_SHORT).show()
+                viewModel.consumirMensaje()
+            }
         }
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_admin_bitacora, container, false)
+    /** Cita a la persona que generó el evento. */
+    private fun citar(item: BitacoraDto) {
+        val actor = item.actor ?: return
+        findNavController().navigate(
+            R.id.action_adminBitacora_to_adminCitar,
+            bundleOf(
+                AdminCitar.ARG_BITACORA_ID to item.id,
+                AdminCitar.ARG_CONTEXTO to getString(R.string.admin_citar_contexto_bitacora, fechaHoraIso(item.creadaEn)),
+                AdminCitar.ARG_CITADO_ID to actor.id,
+                AdminCitar.ARG_CITADO_NOMBRE to actor.name,
+            ),
+        )
     }
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment AdminBitacora.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            AdminBitacora().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
-                }
-            }
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

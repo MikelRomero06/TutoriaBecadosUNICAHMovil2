@@ -10,8 +10,11 @@ import com.example.tutoriamovil2.data.RegistroRepositorio
 import com.example.tutoriamovil2.red.ApiCliente
 import com.example.tutoriamovil2.red.Resultado
 import com.example.tutoriamovil2.red.SesionStore
+import com.example.tutoriamovil2.data.FotoElegida
+import com.example.tutoriamovil2.red.dto.CampusDto
 import com.example.tutoriamovil2.red.dto.CarreraDto
 import com.example.tutoriamovil2.red.dto.CompletarRegistroPeticion
+import com.example.tutoriamovil2.red.dto.UsuarioDto
 import kotlinx.coroutines.launch
 
 /**
@@ -32,12 +35,15 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
     var carreras: List<CarreraDto> = emptyList()
         private set
 
-    /** Segundos a esperar antes de poder reenviar el código (lo informa el servidor). */
-    var reenviarEnSegundos: Int = 0
+    var campus: List<CampusDto> = emptyList()
         private set
 
-    /** Queda en true cuando la cuenta ya se creó, para que un reintento solo suba la foto. */
-    var cuentaCreada: Boolean = false
+    /** Usuario que devolvió el servidor al crear la cuenta (queda en revisión). */
+    var usuarioCreado: UsuarioDto? = null
+        private set
+
+    /** Segundos a esperar antes de poder reenviar el código (lo informa el servidor). */
+    var reenviarEnSegundos: Int = 0
         private set
 
     private val _correoEstado = MutableLiveData<PasoRegistro>(PasoRegistro.Inicial)
@@ -48,6 +54,9 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _carrerasEstado = MutableLiveData<PasoRegistro>(PasoRegistro.Inicial)
     val carrerasEstado: LiveData<PasoRegistro> = _carrerasEstado
+
+    private val _campusEstado = MutableLiveData<PasoRegistro>(PasoRegistro.Inicial)
+    val campusEstado: LiveData<PasoRegistro> = _campusEstado
 
     private val _completarEstado = MutableLiveData<PasoRegistro>(PasoRegistro.Inicial)
     val completarEstado: LiveData<PasoRegistro> = _completarEstado
@@ -113,7 +122,7 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
         _codigoEstado.value = PasoRegistro.Inicial
     }
 
-    // ---------- Paso 3: carreras + completar + foto ----------
+    // ---------- Paso 3: carreras + campus + completar (con foto) ----------
 
     fun cargarCarreras() {
         if (carreras.isNotEmpty()) {
@@ -132,56 +141,70 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun cargarCampus() {
+        if (campus.isNotEmpty()) {
+            _campusEstado.value = PasoRegistro.Ok
+            return
+        }
+        _campusEstado.value = PasoRegistro.Cargando
+        viewModelScope.launch {
+            when (val r = repo.campus()) {
+                is Resultado.Exito -> {
+                    campus = r.dato.data
+                    _campusEstado.value = PasoRegistro.Ok
+                }
+                else -> _campusEstado.value = PasoRegistro.Error(mensajeDe(r))
+            }
+        }
+    }
+
     fun crearCuenta(
         nombre: String,
         carreraId: Long,
+        campusId: Long,
+        numeroCuenta: String,
         telefono: String,
         password: String,
         confirmar: String,
-        fotoBytes: ByteArray?,
-        fotoNombre: String,
-        fotoMime: String,
+        foto: FotoElegida?,
     ) {
         val nombreLimpio = nombre.trim()
         val telefonoDigitos = telefono.filter { it.isDigit() }
+        val cuentaDigitos = ReglasCuenta.soloDigitos(numeroCuenta)
         when {
             nombreLimpio.isEmpty() -> return error("El nombre es obligatorio.")
             carreraId <= 0L -> return error("Elegí tu carrera.")
+            campusId <= 0L -> return error("Elegí tu campus.")
+            !ReglasCuenta.numeroCuentaValido(cuentaDigitos) ->
+                return error("El número de cuenta debe tener ${ReglasCuenta.DIGITOS_NUMERO_CUENTA} dígitos.")
             telefonoDigitos.length != 8 -> return error("El teléfono debe tener 8 dígitos.")
             password.isEmpty() -> return error("La contraseña es obligatoria.")
             password != confirmar -> return error("Las contraseñas no coinciden.")
-            fotoBytes == null && !cuentaCreada -> return error("La foto es obligatoria.")
-            fotoBytes == null -> return error("Elegí una foto para terminar.")
+            foto == null -> return error("La foto es obligatoria.")
         }
 
         _completarEstado.value = PasoRegistro.Cargando
         viewModelScope.launch {
-            if (!cuentaCreada) {
-                val r = repo.completar(
-                    CompletarRegistroPeticion(
-                        registroToken = registroToken,
-                        name = nombreLimpio,
-                        carreraId = carreraId,
-                        telefono = telefonoDigitos,
-                        password = password,
-                        passwordConfirmation = confirmar,
-                        deviceName = dispositivo,
-                    ),
-                )
-                if (r is Resultado.Exito) {
-                    SesionStore.guardarToken(r.dato.token)
-                    cuentaCreada = true
-                } else {
-                    _completarEstado.value = PasoRegistro.Error(mensajeDe(r))
-                    return@launch
-                }
-            }
-
-            when (repo.subirFoto(fotoBytes!!, fotoNombre, fotoMime)) {
-                is Resultado.Exito -> _completarEstado.value = PasoRegistro.Ok
-                else -> _completarEstado.value = PasoRegistro.Error(
-                    "Tu cuenta se creó, pero la foto no se pudo subir. Probá de nuevo.",
-                )
+            val r = repo.completar(
+                CompletarRegistroPeticion(
+                    registroToken = registroToken,
+                    name = nombreLimpio,
+                    carreraId = carreraId,
+                    campusId = campusId,
+                    numeroCuenta = cuentaDigitos,
+                    telefono = telefonoDigitos,
+                    password = password,
+                    passwordConfirmation = confirmar,
+                    deviceName = dispositivo,
+                ),
+                foto!!,
+            )
+            if (r is Resultado.Exito) {
+                SesionStore.guardarToken(r.dato.token)
+                usuarioCreado = r.dato.usuario
+                _completarEstado.value = PasoRegistro.Ok
+            } else {
+                _completarEstado.value = PasoRegistro.Error(mensajeDe(r))
             }
         }
     }
@@ -199,11 +222,13 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
         correo = ""
         registroToken = ""
         carreras = emptyList()
+        campus = emptyList()
+        usuarioCreado = null
         reenviarEnSegundos = 0
-        cuentaCreada = false
         _correoEstado.value = PasoRegistro.Inicial
         _codigoEstado.value = PasoRegistro.Inicial
         _carrerasEstado.value = PasoRegistro.Inicial
+        _campusEstado.value = PasoRegistro.Inicial
         _completarEstado.value = PasoRegistro.Inicial
     }
 

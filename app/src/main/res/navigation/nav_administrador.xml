@@ -13,7 +13,11 @@
         android:id="@+id/adminNoRealizadas"
         android:name="com.example.tutoriamovil2.Administrador.AdminNoRealizadas"
         android:label="AdminNoRealizadas"
-        tools:layout="@layout/fragment_admin_no_realizadas" />
+        tools:layout="@layout/fragment_admin_no_realizadas">
+        <action
+            android:id="@+id/action_adminNoRealizadas_to_adminCitar"
+            app:destination="@id/adminCitar" />
+    </fragment>
     <fragment
         android:id="@+id/adminAprobaciones"
         android:name="com.example.tutoriamovil2.Administrador.AdminAprobaciones"
@@ -28,5 +32,22 @@
         android:id="@+id/adminBitacora"
         android:name="com.example.tutoriamovil2.Administrador.AdminBitacora"
         android:label="AdminBitacora"
-        tools:layout="@layout/fragment_admin_bitacora"/>
+        tools:layout="@layout/fragment_admin_bitacora">
+        <action
+            android:id="@+id/action_adminBitacora_to_adminCitar"
+            app:destination="@id/adminCitar" />
+    </fragment>
+    <fragment
+        android:id="@+id/adminCitar"
+        android:name="com.example.tutoriamovil2.Administrador.AdminCitar"
+        android:label="AdminCitar"
+        tools:layout="@layout/fragment_admin_citar" />
+    <fragment android:id="@+id/adminMas" android:name="com.example.tutoriamovil2.Administrador.AdminMas" android:label="@string/gestion_mas" />
+    <fragment android:id="@+id/gestionPerfil" android:name="com.example.tutoriamovil2.Administrador.GestionPerfil" android:label="@string/gestion_perfil" />
+    <fragment android:id="@+id/gestionPersonal" android:name="com.example.tutoriamovil2.Administrador.GestionPersonal" android:label="@string/gestion_validadores">
+        <argument android:name="admins" app:argType="boolean" android:defaultValue="false" />
+    </fragment>
+    <fragment android:id="@+id/adminEdiciones" android:name="com.example.tutoriamovil2.Administrador.AdminEdiciones" android:label="@string/gestion_ediciones" />
+    <fragment android:id="@+id/adminEvaluaciones" android:name="com.example.tutoriamovil2.Administrador.AdminEvaluaciones" android:label="@string/gestion_evaluaciones" />
+    <fragment android:id="@+id/cambiarPassword" android:name="com.example.tutoriamovil2.perfil.CambiarPasswordFragment" android:label="Cambiar contraseña" />
 </navigation>

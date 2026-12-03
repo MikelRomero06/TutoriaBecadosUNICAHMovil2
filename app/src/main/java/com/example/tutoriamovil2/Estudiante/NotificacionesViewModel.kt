@@ -32,8 +32,8 @@ class NotificacionesViewModel(app: Application) : AndroidViewModel(app) {
     fun cargar() {
         if (_estado.value !is EstadoAvisos.Exito) _estado.value = EstadoAvisos.Cargando
         viewModelScope.launch {
-            val citaciones = async { repo.citaciones() }
-            val notificaciones = async { repo.notificaciones() }
+            val citaciones = async { repo.todasCitaciones() }
+            val notificaciones = async { repo.todasNotificaciones() }
             val resCitaciones = citaciones.await()
             val resNotificaciones = notificaciones.await()
 

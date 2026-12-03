@@ -16,7 +16,7 @@ import okhttp3.Request
 
 /**
  * Descarga fotos de la API con el mismo cliente OkHttp (token incluido) y las guarda en memoria.
- * En el emulador, `localhost` y `127.0.0.1` se cambian por `10.0.2.2`.
+ * `localhost` y `127.0.0.1` se cambian por el host de [ApiConfig] (10.0.2.2 en el emulador).
  */
 object CargadorFotos {
 
@@ -75,7 +75,7 @@ object CargadorFotos {
         val base = ApiConfig.BASE_URL.toHttpUrlOrNull() ?: return limpio
         val resuelta = base.resolve(limpio) ?: return null
         return if (resuelta.host == "localhost" || resuelta.host == "127.0.0.1") {
-            resuelta.newBuilder().host("10.0.2.2").build().toString()
+            resuelta.newBuilder().scheme(base.scheme).host(base.host).port(base.port).build().toString()
         } else {
             resuelta.toString()
         }
