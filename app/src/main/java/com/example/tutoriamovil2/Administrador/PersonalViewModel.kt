@@ -19,7 +19,8 @@ class PersonalViewModel(app: Application) : AndroidViewModel(app) {
     val procesando = MutableLiveData(false)
     val cargando = MutableLiveData(false)
     val mensaje = MutableLiveData<String?>()
-    val clave = MutableLiveData<String?>()
+    val claveCambiada = MutableLiveData<String?>()
+    val erroresClave = MutableLiveData<Map<String, List<String>>?>()
     val principal = MutableLiveData(false)
     val campus = MutableLiveData<List<CampusDto>>(emptyList())
     val hayMas = MutableLiveData(false)
@@ -84,9 +85,10 @@ class PersonalViewModel(app: Application) : AndroidViewModel(app) {
         }) { it }
         if (res is Resultado.Exito) cargar() else mensaje.value = res.mensajeError()
     }
-    fun restablecer(id: Long) = accion {
-        when (val res = llamarApi({ api.restablecerClave(id) }) { it }) {
-            is Resultado.Exito -> clave.value = res.dato.password
+    fun restablecer(id: Long, clave: String, confirmacion: String) = accion {
+        when (val res = llamarApi({ api.restablecerClave(id, RestablecerClavePeticion(clave, confirmacion)) }) { it }) {
+            is Resultado.Exito -> claveCambiada.value = res.dato.message ?: getApplication<Application>().getString(com.example.tutoriamovil2.R.string.gestion_clave_cambiada)
+            is Resultado.ErrorValidacion -> erroresClave.value = res.errores
             else -> mensaje.value = res.mensajeError()
         }
     }

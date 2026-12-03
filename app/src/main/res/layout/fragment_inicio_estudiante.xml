@@ -122,7 +122,7 @@
                         android:background="@drawable/bg_pill_sol"
                         android:paddingHorizontal="12dp"
                         android:paddingVertical="5dp"
-                        android:text="¿Qué quieres aprender hoy?"
+                        android:text="¿Qué desea aprender hoy?"
                         android:textColor="@color/ink"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -236,7 +236,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Tu próxima tutoría"
+                        android:text="Su próxima tutoría"
                         android:textSize="17sp" />
 
                     <TextView
@@ -287,7 +287,7 @@
                                 android:id="@+id/tvSinProxima"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="No tenés tutorías próximas."
+                                android:text="No tiene tutorías próximas."
                                 android:textColor="@color/ink"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
@@ -333,7 +333,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Tutores de tu carrera"
+                        android:text="Tutores de su carrera"
                         android:textSize="17sp" />
 
                     <TextView
@@ -364,7 +364,7 @@
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_card"
                     android:padding="16dp"
-                    android:text="Todavía no hay tutores aprobados en tu carrera."
+                    android:text="Todavía no hay tutores aprobados en su carrera."
                     android:textColor="@color/grey"
                     android:textSize="14sp"
                     android:visibility="gone" />

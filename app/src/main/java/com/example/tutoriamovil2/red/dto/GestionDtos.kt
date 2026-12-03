@@ -13,8 +13,12 @@ data class CrearPersonalPeticion(
     @SerializedName("password_confirmation") val confirmacion: String,
     @SerializedName("campus_id") val campusId: Long? = null,
     val rol: String? = null,
+    @SerializedName("es_admin_principal") val esAdminPrincipal: Boolean? = null,
 )
-data class ClaveRespuesta(val password: String, val message: String?)
+data class RestablecerClavePeticion(
+    val password: String,
+    @SerializedName("password_confirmation") val confirmacion: String,
+)
 data class MateriaSeleccionDto(val id: Long, val nombre: String, val seleccionada: Boolean = false)
 data class MateriasTutorRespuesta(val materias: List<MateriaSeleccionDto>, val seleccionadas: List<Long>)
 data class MateriasTutorPeticion(val materias: List<Long>)

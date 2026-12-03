@@ -268,7 +268,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:lineSpacingExtra="2dp"
-                            android:text="Gracias por compartir lo que sabes con otros becados."
+                            android:text="Gracias por compartir lo que sabe con otros becados."
                             android:textColor="@color/ink"
                             android:textSize="14sp" />
 

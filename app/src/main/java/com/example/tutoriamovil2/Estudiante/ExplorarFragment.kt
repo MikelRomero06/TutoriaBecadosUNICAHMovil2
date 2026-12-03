@@ -164,7 +164,7 @@ class ExplorarFragment : Fragment() {
                     binding.tvResumen.text = resumen(0)
                     binding.ivVacio.setImageResource(R.drawable.magnuspensando1)
                     binding.tvEstado.text =
-                        "No encontramos tutores con esos filtros.\nProbá con otra materia o con todas las carreras."
+                        "No encontramos tutores con esos filtros.\nPruebe con otra materia o con todas las carreras."
                     binding.btnReintentar.isVisible = false
                 }
 

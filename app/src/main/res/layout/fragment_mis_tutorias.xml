@@ -25,7 +25,7 @@
             style="@style/TutorU.Encabezado.Subtitulo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Tus sesiones con otros becados." />
+            android:text="Sus sesiones con otros becados." />
     </LinearLayout>
 
     <!-- Pestañas en una tarjeta que sube sobre el encabezado -->
@@ -118,7 +118,7 @@
             android:gravity="center"
             android:textColor="@color/grey"
             android:textSize="14sp"
-            tools:text="No tenés tutorías próximas." />
+            tools:text="No tiene tutorías próximas." />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAccion"

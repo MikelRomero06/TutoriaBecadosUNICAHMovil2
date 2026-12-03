@@ -43,9 +43,9 @@ class SolicitarEdicionFragment : Fragment(R.layout.fragment_solicitar_edicion) {
             val pendiente = solicitudes.firstOrNull { it.estado == "PENDIENTE" }
             val rechazada = solicitudes.firstOrNull { it.estado == "RECHAZADA" }
             b.tvEstadoEdicion.text = listOfNotNull(
-                pendiente?.let { "Solicitud pendiente de revisión. Podés enviar otra cuando se resuelva." },
+                pendiente?.let { "Solicitud pendiente de revisión. Puede enviar otra cuando se resuelva." },
                 rechazada?.let { "Última solicitud rechazada: ${it.motivoRechazo.orEmpty()}" },
-                if (solicitudes.isEmpty()) "Todavía no tenés solicitudes de cambio de datos." else null,
+                if (solicitudes.isEmpty()) "Todavía no tiene solicitudes de cambio de datos." else null,
             ).joinToString("\n\n")
         }
         modelo.pendiente.observe(viewLifecycleOwner) { habilitar() }
@@ -66,17 +66,17 @@ class SolicitarEdicionFragment : Fragment(R.layout.fragment_solicitar_edicion) {
             b.etNombreEdicion.error = null; b.etCuentaEdicion.error = null; b.etMotivoEdicion.error = null
             b.tvErrorFormulario.isVisible = false
             when {
-                nombre.isBlank() -> b.etNombreEdicion.error = "Ingresá tu nombre."
-                !cuenta.matches(Regex("[0-9]{13}")) -> b.etCuentaEdicion.error = "Ingresá los 13 dígitos de tu cuenta."
+                nombre.isBlank() -> b.etNombreEdicion.error = "Ingrese su nombre."
+                !cuenta.matches(Regex("[0-9]{13}")) -> b.etCuentaEdicion.error = "Ingrese los 13 dígitos de su cuenta."
                 motivo.length !in 10..500 -> b.etMotivoEdicion.error = "El motivo debe tener entre 10 y 500 caracteres."
-                carrera == null || campus == null -> { b.tvErrorFormulario.text = "Seleccioná carrera y campus."; b.tvErrorFormulario.isVisible = true }
+                carrera == null || campus == null -> { b.tvErrorFormulario.text = "Seleccione carrera y campus."; b.tvErrorFormulario.isVisible = true }
                 else -> modelo.enviar(EdicionPerfilPeticion(nombre, cuenta, carrera.id, campus.id, motivo))
             }
         }
         modelo.resultado.observe(viewLifecycleOwner) { res ->
             if (res == null) return@observe
             modelo.resultado.value = null
-            if (res is Resultado.Exito) Toast.makeText(requireContext(), "Tu solicitud quedó pendiente de revisión.", Toast.LENGTH_LONG).show()
+            if (res is Resultado.Exito) Toast.makeText(requireContext(), "Su solicitud quedó pendiente de revisión.", Toast.LENGTH_LONG).show()
             else {
                 b.tvErrorFormulario.text = if (res is Resultado.ErrorValidacion) res.errores.values.flatten().joinToString("\n") else res.mensajeError()
                 b.tvErrorFormulario.isVisible = true

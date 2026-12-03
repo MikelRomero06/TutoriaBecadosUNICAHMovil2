@@ -39,8 +39,8 @@ class RecuperarCodigoFragment : Fragment(R.layout.fragment_recuperar_codigo) {
             password.error = null
             confirmacion.error = null
             when {
-                !codigo.matches(Regex("[0-9]{6}")) -> { b.tvIntentos.text = "Ingresá los 6 dígitos del código."; b.tvIntentos.isVisible = true }
-                password.text.isEmpty() -> password.error = "Ingresá la nueva contraseña."
+                !codigo.matches(Regex("[0-9]{6}")) -> { b.tvIntentos.text = "Ingrese los 6 dígitos del código."; b.tvIntentos.isVisible = true }
+                password.text.isEmpty() -> password.error = "Ingrese la nueva contraseña."
                 password.text.toString() != confirmacion.text.toString() -> confirmacion.error = "Las contraseñas no coinciden."
                 else -> modelo.restablecer(codigo, password.text.toString(), confirmacion.text.toString())
             }
@@ -50,7 +50,7 @@ class RecuperarCodigoFragment : Fragment(R.layout.fragment_recuperar_codigo) {
             if (res == null) return@observe
             modelo.resultado.value = null
             if (res is Resultado.Exito) {
-                Toast.makeText(requireContext(), "Tu contraseña fue actualizada. Iniciá sesión de nuevo.", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), "Su contraseña fue actualizada. Inicie sesión de nuevo.", Toast.LENGTH_LONG).show()
                 findNavController().popBackStack(R.id.loginFragment, false)
             } else {
                 b.tvIntentos.text = res.mensajeError()

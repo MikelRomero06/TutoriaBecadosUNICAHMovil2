@@ -41,7 +41,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:text="Verifica tu correo"
+                    android:text="Verifique su correo"
                     android:textSize="22sp" />
 
                 <TextView
@@ -74,7 +74,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="4dp"
-            android:text="Escribe el código"
+            android:text="Escriba el código"
             android:textColor="@color/ink"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -84,7 +84,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp"
-            android:text="Lo enviamos a tu correo. Vence en 15 min."
+            android:text="Lo enviamos a su correo. Vence en 15 min."
             android:textColor="@color/grey"
             android:textSize="14sp" />
 
@@ -96,7 +96,6 @@
             android:gravity="center"
             android:orientation="horizontal">
 
-            <!-- Puedes replicar este EditText 6 veces o usar un componente OTP dedicado -->
             <EditText
                 android:id="@+id/digito1"
                 android:layout_width="48dp"

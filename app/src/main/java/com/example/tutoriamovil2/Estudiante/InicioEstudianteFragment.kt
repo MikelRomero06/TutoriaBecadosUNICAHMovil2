@@ -111,13 +111,13 @@ class InicioEstudianteFragment : Fragment() {
                 CargadorFotos.mostrar(viewLifecycleOwner.lifecycleScope, imagen, url)
             }
         } else {
-            binding.tvSinProxima.text = datos.proximaError ?: "No tenés tutorías próximas."
+            binding.tvSinProxima.text = datos.proximaError ?: "No tiene tutorías próximas."
         }
 
         tutores.submitList(datos.tutores)
         binding.rvTutores.isVisible = datos.tutores.isNotEmpty()
         binding.tvSinTutores.isVisible = datos.tutores.isEmpty()
-        binding.tvSinTutores.text = datos.tutoresError ?: "Todavía no hay tutores aprobados en tu carrera."
+        binding.tvSinTutores.text = datos.tutoresError ?: "Todavía no hay tutores aprobados en su carrera."
     }
 
     /** Cambia de pestaña en la barra inferior, igual que si la persona la tocara. */

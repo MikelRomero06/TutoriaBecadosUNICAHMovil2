@@ -52,7 +52,7 @@ class Notificaciones : Fragment() {
                 is EstadoAvisos.Exito -> adapter.submitList(estado.avisos)
                 is EstadoAvisos.Vacio -> {
                     adapter.submitList(emptyList())
-                    binding.tvEstado.text = "No tenés notificaciones por ahora."
+                    binding.tvEstado.text = "No tiene notificaciones por ahora."
                 }
                 is EstadoAvisos.Error -> binding.tvEstado.text = estado.mensaje
                 EstadoAvisos.Cargando -> Unit

@@ -55,7 +55,7 @@
             style="@style/TutorU.Encabezado.Subtitulo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Encuentra a alguien que te explique." />
+            android:text="Encuentre a alguien que le explique." />
     </LinearLayout>
 
     <!-- Buscador montado sobre el encabezado -->

@@ -162,7 +162,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Verifica que sea becada antes de aprobar."
+                        android:text="Verifique que sea becada antes de aprobar."
                         android:textSize="14sp" />
 
                     <EditText
@@ -171,7 +171,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:hint="Motivo (obligatorio si rechazas)"
+                        android:hint="Motivo (obligatorio si rechaza)"
                         android:inputType="textCapSentences"
                         android:textSize="14sp" />
 
@@ -276,7 +276,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Verifica que sea becada antes de aprobar."
+                        android:text="Verifique que sea becada antes de aprobar."
                         android:textSize="14sp" />
 
                     <EditText
@@ -285,7 +285,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:hint="Motivo (obligatorio si rechazas)"
+                        android:hint="Motivo (obligatorio si rechaza)"
                         android:inputType="textCapSentences"
                         android:textSize="14sp" />
 

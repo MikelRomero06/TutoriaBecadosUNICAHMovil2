@@ -23,7 +23,7 @@ class LoginViewModel(app: Application) : AndroidViewModel(app) {
     fun iniciarSesion(email: String, password: String) {
         val correo = email.trim()
         if (correo.isEmpty() || password.isEmpty()) {
-            _estado.value = EstadoLogin.Error("Ingresá tu correo y contraseña.")
+            _estado.value = EstadoLogin.Error("Ingrese su correo y contraseña.")
             return
         }
 
@@ -48,7 +48,7 @@ class LoginViewModel(app: Application) : AndroidViewModel(app) {
             is Resultado.Exito -> _estado.value = EstadoLogin.Autenticado(yo.dato.usuario)
             is Resultado.NoAutorizado -> {
                 SesionStore.borrar()
-                _estado.value = EstadoLogin.Error("La sesión no pudo iniciarse. Intentá de nuevo.")
+                _estado.value = EstadoLogin.Error("La sesión no pudo iniciarse. Intente de nuevo.")
             }
             is Resultado.ErrorValidacion -> _estado.value = EstadoLogin.Error(yo.mensaje)
             is Resultado.ErrorApi -> _estado.value = EstadoLogin.Error(yo.mensaje)

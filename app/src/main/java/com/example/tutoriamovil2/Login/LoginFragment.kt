@@ -41,7 +41,7 @@ class LoginFragment : Fragment() {
         } else {
             accionPendiente = null
             _binding?.let {
-                it.tvError.text = "Necesitamos acceso a la red local para conectar con el servidor de la universidad. Si no aparece el aviso, activalo en Ajustes."
+                it.tvError.text = "Necesitamos acceso a la red local para conectar con el servidor de la universidad. Si no aparece el aviso, actívelo en Ajustes."
                 it.tvError.visibility = View.VISIBLE
             }
         }

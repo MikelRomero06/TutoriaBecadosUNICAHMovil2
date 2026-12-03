@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/gestion_restablecer_aviso" android:paddingBottom="8dp" />
+    <EditText android:id="@+id/claveNueva" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/gestion_clave_nueva" android:inputType="textPassword" android:saveEnabled="false" />
+    <EditText android:id="@+id/claveConfirmacion" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/gestion_confirmar_clave" android:inputType="textPassword" android:saveEnabled="false" />
+</LinearLayout>

@@ -34,7 +34,7 @@
                 style="@style/TutorU.Encabezado.Subtitulo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Completa los datos de la reunión"/>
+                android:text="Complete los datos de la reunión"/>
         </LinearLayout>
     </LinearLayout>
     <androidx.core.widget.NestedScrollView
@@ -114,7 +114,7 @@
                             android:id="@+id/etMotivo"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="Escribe el motivo de la citación"
+                            android:hint="Escriba el motivo de la citación"
                             android:inputType="textMultiLine|textCapSentences"
                             android:minLines="3"
                             android:gravity="top|start"/>

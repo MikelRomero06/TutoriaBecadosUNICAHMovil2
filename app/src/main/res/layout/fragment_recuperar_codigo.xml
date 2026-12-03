@@ -74,7 +74,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="4dp"
-            android:text="Ingresá el código"
+            android:text="Ingrese el código"
             android:textColor="@color/ink"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -84,7 +84,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp"
-            android:text="Lo enviamos a tu correo. Vence en 15 min."
+            android:text="Lo enviamos a su correo. Vence en 15 min."
             android:textColor="@color/grey"
             android:textSize="14sp" />
 

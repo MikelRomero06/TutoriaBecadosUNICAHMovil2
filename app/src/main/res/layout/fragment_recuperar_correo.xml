@@ -74,7 +74,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="4dp"
-            android:text="Usá tu correo institucional"
+            android:text="Use su correo institucional"
             android:textColor="@color/ink"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -139,7 +139,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:layout_marginBottom="24dp"
-            android:text="Te enviaremos un código de 6 dígitos a este correo."
+            android:text="Le enviaremos un código de 6 dígitos a este correo."
             android:textColor="@color/grey"
             android:textSize="13sp" />
 

@@ -152,7 +152,7 @@ class CompletarPerfilFragment : Fragment() {
     }
 
     private fun entrar(usuario: com.example.tutoriamovil2.red.dto.UsuarioDto) {
-        Toast.makeText(requireContext(), "¡Tu cuenta quedó lista!", Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), "¡Su cuenta quedó lista!", Toast.LENGTH_SHORT).show()
         startActivity(Intent(requireContext(), usuario.actividadDeInicio()))
         requireActivity().finish()
     }

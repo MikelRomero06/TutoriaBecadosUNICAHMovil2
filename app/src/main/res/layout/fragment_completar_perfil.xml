@@ -40,7 +40,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:text="Completa tu perfil"
+                    android:text="Complete su perfil"
                     android:textSize="22sp" />
 
                 <TextView
@@ -152,7 +152,7 @@
                 android:paddingVertical="14dp"
                 android:textColor="@color/ink"
                 android:textColorHint="@color/grey"
-                android:hint="Elegí tu carrera"
+                android:hint="Elija su carrera"
                 android:inputType="none"
                 android:textSize="16sp" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -181,7 +181,7 @@
                 android:paddingVertical="14dp"
                 android:textColor="@color/ink"
                 android:textColorHint="@color/grey"
-                android:hint="Elegí tu campus"
+                android:hint="Elija su campus"
                 android:inputType="none"
                 android:textSize="16sp" />
         </com.google.android.material.textfield.TextInputLayout>

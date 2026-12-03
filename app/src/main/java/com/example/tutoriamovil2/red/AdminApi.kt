@@ -58,7 +58,7 @@ interface AdminApi {
     suspend fun activarAdministrador(@Path("id") id: Long): Response<MensajeRespuesta>
 
     @POST("admin/validadores/{id}/restablecer-clave")
-    suspend fun restablecerClave(@Path("id") id: Long): Response<com.example.tutoriamovil2.red.dto.ClaveRespuesta>
+    suspend fun restablecerClave(@Path("id") id: Long, @Body datos: com.example.tutoriamovil2.red.dto.RestablecerClavePeticion): Response<MensajeRespuesta>
 
     @GET("admin/campus")
     suspend fun campus(): Response<com.example.tutoriamovil2.red.dto.CampusRespuesta>

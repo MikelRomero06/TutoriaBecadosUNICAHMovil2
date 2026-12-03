@@ -17,7 +17,7 @@ import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.data.FotoElegida
 import com.example.tutoriamovil2.databinding.FragmentCuentaRevisionBinding
 
-/** Cuenta pendiente ("Tu cuenta está en revisión") o rechazada (motivo + corregir y reenviar). */
+/** Cuenta pendiente ("Su cuenta está en revisión") o rechazada (motivo + corregir y reenviar). */
 class CuentaRevisionFragment : Fragment() {
 
     private var _binding: FragmentCuentaRevisionBinding? = null

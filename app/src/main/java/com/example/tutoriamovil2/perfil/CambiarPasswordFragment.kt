@@ -25,8 +25,8 @@ class CambiarPasswordFragment : Fragment(R.layout.fragment_cambiar_password) {
             campos.values.forEach { it.error = null }
             b.tvErrorFormulario.isVisible = false
             when {
-                b.etPasswordActual.text.isNullOrEmpty() -> b.etPasswordActual.error = "Ingresá tu contraseña actual."
-                nueva.text.isEmpty() -> nueva.error = "Ingresá la nueva contraseña."
+                b.etPasswordActual.text.isNullOrEmpty() -> b.etPasswordActual.error = "Ingrese su contraseña actual."
+                nueva.text.isEmpty() -> nueva.error = "Ingrese la nueva contraseña."
                 nueva.text.toString() != confirmacion.text.toString() -> confirmacion.error = "Las contraseñas no coinciden."
                 else -> modelo.guardar(b.etPasswordActual.text.toString(), nueva.text.toString(), confirmacion.text.toString())
             }

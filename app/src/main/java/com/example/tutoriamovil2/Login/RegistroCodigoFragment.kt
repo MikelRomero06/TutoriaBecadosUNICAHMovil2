@@ -73,7 +73,7 @@ class RegistroCodigoFragment : Fragment() {
                 }
                 is PasoRegistro.Reenviado -> {
                     mostrarCargando(false)
-                    Toast.makeText(requireContext(), "Te enviamos un código nuevo.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Le enviamos un código nuevo.", Toast.LENGTH_SHORT).show()
                     iniciarContador()
                 }
                 is PasoRegistro.Ok -> {

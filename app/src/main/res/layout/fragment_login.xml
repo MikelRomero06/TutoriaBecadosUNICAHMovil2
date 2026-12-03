@@ -167,7 +167,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:autofillHints="password"
-                    android:hint="Tu contraseña"
+                    android:hint="Su contraseña"
                     android:imeOptions="actionDone"
                     android:inputType="textPassword"
                     android:minHeight="52dp"
@@ -185,7 +185,7 @@
                 android:minHeight="48dp"
                 android:gravity="center_vertical"
                 android:paddingHorizontal="4dp"
-                android:text="¿Olvidaste tu contraseña?"
+                android:text="¿Olvidó su contraseña?"
                 android:textColor="@color/primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -242,7 +242,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="12dp"
-                    android:text="¿No tienes cuenta?"
+                    android:text="¿No tiene cuenta?"
                     android:textColor="@color/grey"
                     android:textSize="13sp" />
 
@@ -263,7 +263,7 @@
                 android:minHeight="52dp"
                 android:padding="12dp"
                 android:stateListAnimator="@animator/presion_suave"
-                android:text="Regístrate con tu correo @unicah.edu"
+                android:text="Regístrese con su correo @unicah.edu"
                 android:textColor="@color/primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />

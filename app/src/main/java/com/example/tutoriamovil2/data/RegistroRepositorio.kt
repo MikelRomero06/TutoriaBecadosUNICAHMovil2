@@ -77,7 +77,7 @@ class RegistroRepositorio(private val api: RegistroApi) {
             422 -> {
                 val error = parsear(cuerpo)
                 Resultado.ErrorValidacion(
-                    mensaje = error?.message ?: "Revisá los datos ingresados.",
+                    mensaje = error?.message ?: "Revise los datos ingresados.",
                     errores = error?.errors ?: emptyMap(),
                 )
             }

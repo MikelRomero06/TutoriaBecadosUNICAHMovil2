@@ -36,7 +36,7 @@
             android:id="@+id/tvMensaje"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Preséntate el lunes a las 10:00 por tu cancelación del 30/10."
+            android:text="Preséntese el lunes a las 10:00 por su cancelación del 30/10."
             android:textSize="13sp"
             android:textColor="@color/grey"
             android:layout_marginTop="10dp" />

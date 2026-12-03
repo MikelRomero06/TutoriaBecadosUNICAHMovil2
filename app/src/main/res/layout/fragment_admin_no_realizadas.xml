@@ -39,7 +39,7 @@
                     style="@style/TutorU.Encabezado.Subtitulo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Revisa y da seguimiento"/>
+                    android:text="Revise y dé seguimiento"/>
             </LinearLayout>
         </LinearLayout>
         <com.google.android.material.card.MaterialCardView

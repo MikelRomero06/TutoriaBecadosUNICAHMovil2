@@ -6,5 +6,6 @@
     <EditText android:id="@+id/clave" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/gestion_clave" android:inputType="textPassword" android:saveEnabled="false" />
     <EditText android:id="@+id/confirmacion" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/gestion_confirmar_clave" android:inputType="textPassword" android:saveEnabled="false" />
     <Spinner android:id="@+id/campus" android:layout_width="match_parent" android:layout_height="48dp" android:contentDescription="@string/categoria_campus" />
+    <androidx.appcompat.widget.SwitchCompat android:id="@+id/adminPrincipal" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/gestion_admin_principal" android:visibility="gone" />
 </LinearLayout>
 </ScrollView>

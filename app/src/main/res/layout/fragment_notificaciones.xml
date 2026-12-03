@@ -87,7 +87,7 @@
                 android:gravity="center"
                 android:textColor="@color/grey"
                 android:textSize="14sp"
-                tools:text="No tenés notificaciones por ahora." />
+                tools:text="No tiene notificaciones por ahora." />
         </LinearLayout>
 
         <ProgressBar

@@ -19,7 +19,7 @@ class PerfilRepositorio(private val api: PerfilApi, private val context: Context
 
     suspend fun subirFoto(uri: Uri): Resultado<SubirFotoRespuesta> {
         val bytes = withContext(Dispatchers.IO) { comprimir(uri) }
-            ?: return Resultado.ErrorApi(0, "No se pudo leer la imagen. Probá con otra.")
+            ?: return Resultado.ErrorApi(0, "No se pudo leer la imagen. Pruebe con otra.")
         val parte = MultipartBody.Part.createFormData(
             "foto", "foto.jpg", bytes.toRequestBody("image/jpeg".toMediaType()),
         )
