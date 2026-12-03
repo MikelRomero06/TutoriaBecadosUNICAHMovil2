@@ -45,7 +45,7 @@ class Estudiante : AppCompatActivity() {
         abrirDesdePush(intent)
     }
 
-    /** Toque de una notificación: la citación va a Notificaciones; la tutoría, a su detalle. */
+    /** Toque de una notificación: la citación va a Notificaciones; la respuesta del buzón, al buzón; la tutoría, a su detalle. */
     private fun abrirDesdePush(intent: Intent) {
         if (!PushNavegacion.esPush(intent.extras)) return
         val datos = PushNavegacion.datos(intent.extras)
@@ -53,6 +53,10 @@ class Estudiante : AppCompatActivity() {
         val nav = (supportFragmentManager.findFragmentById(R.id.nav_host_estudiante) as NavHostFragment).navController
         findViewById<View>(R.id.nav_host_estudiante).post {
             val tutoriaId = datos.tutoriaId
+            if (datos.esSugerencia) {
+                nav.navigate(R.id.buzon)
+                return@post
+            }
             if (tutoriaId == null || datos.esCitacion) {
                 nav.navigate(R.id.notificaciones)
                 return@post

@@ -11,6 +11,7 @@ data class AvisoInicio(
     val esCitacion: Boolean,
     val citacionId: Long? = null,
     val pendiente: Boolean = false,
+    val abreBuzon: Boolean = false,
 )
 
 fun avisoDesdeCitacion(c: CitacionDto) = AvisoInicio(
@@ -34,6 +35,7 @@ fun avisoDesdeNotificacion(n: NotificacionDto): AvisoInicio {
         mensaje = (datos["mensaje"] as? String).orEmpty(),
         esCitacion = false,
         pendiente = !n.leida,
+        abreBuzon = datos["tipo"] == "sugerencia_respondida",
     )
 }
 

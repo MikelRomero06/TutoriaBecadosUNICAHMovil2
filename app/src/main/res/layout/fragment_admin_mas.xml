@@ -243,6 +243,53 @@
                         android:background="@color/line" />
 
                     <LinearLayout
+                        android:id="@+id/filaBuzon"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="16dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:background="?attr/selectableItemBackground">
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/ic_correo"
+                            android:importantForAccessibility="no"
+                            app:tint="@color/primary" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="12dp"
+                            android:text="@string/buzon_admin_fila"
+                            android:textSize="15sp"
+                            android:textColor="@color/ink" />
+
+                        <TextView
+                            android:id="@+id/tvBuzonPendientes"
+                            style="@style/Tu.Badge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:visibility="gone" />
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_chevron"
+                            android:importantForAccessibility="no"
+                            app:tint="@color/grey" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/line" />
+
+                    <LinearLayout
                         android:id="@+id/filaPerfil"
                         android:layout_width="match_parent"
                         android:layout_height="56dp"

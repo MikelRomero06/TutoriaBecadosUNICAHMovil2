@@ -23,14 +23,16 @@ object PushNavegacion {
     private const val CLAVE_TUTORIA = "tutoria_id"
     private const val CLAVE_CITACION = "citacion_id"
     private const val CLAVE_TIPO = "tipo"
+    private const val CLAVE_SUGERENCIA = "sugerencia_id"
+    private const val TIPO_SUGERENCIA_RESPONDIDA = "sugerencia_respondida"
 
     /** Con la app cerrada, FCM abre el launcher con estas claves en los extras del Intent. */
     private const val CLAVE_FCM = "google.message_id"
 
-    data class Datos(val tutoriaId: Long?, val citacionId: Long?, val esCitacion: Boolean)
+    data class Datos(val tutoriaId: Long?, val citacionId: Long?, val esCitacion: Boolean, val esSugerencia: Boolean = false)
 
     fun esPush(extras: Bundle?): Boolean =
-        extras != null && listOf(CLAVE_FCM, CLAVE_TUTORIA, CLAVE_CITACION).any { extras.containsKey(it) }
+        extras != null && listOf(CLAVE_FCM, CLAVE_TUTORIA, CLAVE_CITACION, CLAVE_SUGERENCIA).any { extras.containsKey(it) }
 
     fun datos(extras: Bundle?): Datos {
         val citacionId = extras?.getString(CLAVE_CITACION)?.toLongOrNull()
@@ -39,6 +41,7 @@ object PushNavegacion {
             tutoriaId = extras?.getString(CLAVE_TUTORIA)?.toLongOrNull(),
             citacionId = citacionId,
             esCitacion = citacionId != null || tipo?.contains("citacion", ignoreCase = true) == true,
+            esSugerencia = tipo == TIPO_SUGERENCIA_RESPONDIDA || extras?.containsKey(CLAVE_SUGERENCIA) == true,
         )
     }
 

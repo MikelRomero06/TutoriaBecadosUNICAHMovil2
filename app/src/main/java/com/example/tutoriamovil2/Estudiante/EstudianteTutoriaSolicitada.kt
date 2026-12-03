@@ -67,6 +67,7 @@ class EstudianteTutoriaSolicitada : Fragment() {
         binding.btnVerTutorias.isVisible = true
         binding.btnConfirmarAsistencia.isVisible = puedeConfirmarAsistencia(tutoria)
         binding.btnConfirmarAsistencia.setOnClickListener { nav.irAConfirmar(tutoria) }
+        binding.btnQuejaTutoria.setOnClickListener { nav.irAQuejaTutoria(requireContext(), tutoria) }
         when {
             puedeCalificar(tutoria) -> {
                 binding.btnVerTutorias.setText(R.string.btn_calificar)

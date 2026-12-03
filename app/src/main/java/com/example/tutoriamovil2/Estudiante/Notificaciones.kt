@@ -39,7 +39,10 @@ class Notificaciones : Fragment() {
             viewModel.leerTodas()
         }
 
-        adapter = AvisoInicioAdapter { id -> viewModel.marcarEnterado(id) }
+        adapter = AvisoInicioAdapter(
+            alMarcarEnterado = { id -> viewModel.marcarEnterado(id) },
+            alAbrirBuzon = { findNavController().navigate(R.id.buzon) },
+        )
         binding.rvAvisos.layoutManager = LinearLayoutManager(requireContext())
         binding.rvAvisos.adapter = adapter
 

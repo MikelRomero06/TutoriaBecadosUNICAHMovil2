@@ -38,7 +38,7 @@ class InicioEstudianteFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        citaciones = AvisoInicioAdapter { id -> viewModel.marcarEnterado(id) }
+        citaciones = AvisoInicioAdapter(alMarcarEnterado = { id -> viewModel.marcarEnterado(id) })
         binding.rvCitaciones.layoutManager = LinearLayoutManager(requireContext())
         binding.rvCitaciones.adapter = citaciones
 

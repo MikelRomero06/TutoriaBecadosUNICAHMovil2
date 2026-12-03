@@ -61,6 +61,7 @@ class GestionPerfil : BaseFragment<FragmentCuentaPerfilBinding>(FragmentCuentaPe
 
 class AdminMas : BaseFragment<FragmentAdminMasBinding>(FragmentAdminMasBinding::inflate) {
     private val modelo: GestionPerfilViewModel by viewModels()
+    private val buzon: BuzonContadorViewModel by viewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -72,6 +73,11 @@ class AdminMas : BaseFragment<FragmentAdminMasBinding>(FragmentAdminMasBinding::
         binding.filaAdministradores.isVisible = false
         binding.filaEdiciones.setOnClickListener { findNavController().navigate(R.id.adminEdiciones) }
         binding.filaEvaluaciones.setOnClickListener { findNavController().navigate(R.id.adminEvaluaciones) }
+        binding.filaBuzon.setOnClickListener { findNavController().navigate(R.id.adminBuzon) }
+        buzon.sinResponder.observe(viewLifecycleOwner) { total ->
+            binding.tvBuzonPendientes.isVisible = total > 0
+            binding.tvBuzonPendientes.text = total.toString()
+        }
         binding.filaPerfil.setOnClickListener { findNavController().navigate(R.id.gestionPerfil) }
         binding.btnCerrarSesion.setOnClickListener { confirmarCerrarSesion(this) { modelo.cerrar() } }
         binding.estadoVacio.btnReintentar.setOnClickListener { modelo.cargar() }
@@ -99,5 +105,10 @@ class AdminMas : BaseFragment<FragmentAdminMasBinding>(FragmentAdminMasBinding::
             }
         }
         modelo.cargar()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        buzon.cargar()
     }
 }

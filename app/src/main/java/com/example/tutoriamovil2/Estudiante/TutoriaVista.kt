@@ -10,8 +10,11 @@ import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.navigation.NavController
+import com.example.tutoriamovil2.Administrador.fechaHoraTutoria
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.databinding.ItemTutoriaBinding
+import com.example.tutoriamovil2.perfil.BuzonFragment
+import com.example.tutoriamovil2.perfil.TIPO_QUEJA
 import com.example.tutoriamovil2.red.dto.TutoriaDto
 import com.google.gson.Gson
 import java.text.SimpleDateFormat
@@ -96,6 +99,19 @@ fun puedeCancelar(estado: String?) = estado == "CONFIRMADA"
 
 fun NavController.irACancelar(tutoriaId: Long) =
     navigate(R.id.cancelarTutoria, Bundle().apply { putLong(CancelarTutoria.ARG_TUTORIA_ID, tutoriaId) })
+
+/** Abre el buzón con una queja ya ligada a esta tutoría. */
+fun NavController.irAQuejaTutoria(ctx: Context, tutoria: TutoriaDto) {
+    val materia = tutoria.materia?.nombre?.ifBlank { null } ?: ctx.getString(R.string.buzon_tutoria_sin_materia)
+    navigate(
+        R.id.buzon,
+        Bundle().apply {
+            putString(BuzonFragment.ARG_TIPO, TIPO_QUEJA)
+            putLong(BuzonFragment.ARG_TUTORIA_ID, tutoria.id)
+            putString(BuzonFragment.ARG_TUTORIA_ETIQUETA, ctx.getString(R.string.buzon_opcion_tutoria, materia, fechaHoraTutoria(tutoria)))
+        },
+    )
+}
 
 // Las horas de las tutorías vienen en hora de Honduras, igual que en el servidor (config/app.php).
 private val ZONA_SERVIDOR: TimeZone = TimeZone.getTimeZone("America/Tegucigalpa")

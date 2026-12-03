@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.tutoriamovil2.Estudiante.EstadoMisTutorias
 import com.example.tutoriamovil2.Estudiante.MisTutoriasViewModel
+import com.example.tutoriamovil2.Estudiante.irAQuejaTutoria
 import com.example.tutoriamovil2.Estudiante.irAReportar
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.base.BaseFragment
@@ -31,6 +32,7 @@ class TutorAgendaFragment : BaseFragment<FragmentTutorAgendaBinding>(FragmentTut
 
         adapter = AgendaAdapter(
             onReportar = { findNavController().irAReportar(it.id, esTutor = true) },
+            onQueja = { findNavController().irAQuejaTutoria(requireContext(), it) },
         ) { imagen, url ->
             CargadorFotos.mostrar(viewLifecycleOwner.lifecycleScope, imagen, url)
         }

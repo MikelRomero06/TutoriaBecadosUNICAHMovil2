@@ -35,4 +35,8 @@
     <fragment android:id="@+id/misMaterias" android:name="com.example.tutoriamovil2.Tutor.MisMaterias" android:label="@string/materias_titulo" />
     <fragment android:id="@+id/cambiarPassword" android:name="com.example.tutoriamovil2.perfil.CambiarPasswordFragment" android:label="Cambiar contraseña" />
     <fragment android:id="@+id/solicitarEdicion" android:name="com.example.tutoriamovil2.perfil.SolicitarEdicionFragment" android:label="Solicitar cambio de datos" />
+    <fragment
+        android:id="@+id/buzon"
+        android:name="com.example.tutoriamovil2.perfil.BuzonFragment"
+        android:label="@string/buzon_titulo" />
 </navigation>
