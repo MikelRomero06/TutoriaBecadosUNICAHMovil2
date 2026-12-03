@@ -15,7 +15,7 @@ sealed class EstadoCancelacion {
     data object Inactivo : EstadoCancelacion()
     data object Enviando : EstadoCancelacion()
     data object Exito : EstadoCancelacion()
-    data class Error(val mensaje: String) : EstadoCancelacion()
+    data class Error(val mensaje: String, val errores: Map<String, List<String>> = emptyMap()) : EstadoCancelacion()
 }
 
 class CancelarTutoriaViewModel(app: Application) : AndroidViewModel(app) {
@@ -31,6 +31,7 @@ class CancelarTutoriaViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _estado.value = when (val res = repo.cancelarTutoria(tutoriaId, motivo)) {
                 is Resultado.Exito -> EstadoCancelacion.Exito
+                is Resultado.ErrorValidacion -> EstadoCancelacion.Error(res.mensajeError(), res.errores)
                 else -> EstadoCancelacion.Error(res.mensajeError())
             }
         }

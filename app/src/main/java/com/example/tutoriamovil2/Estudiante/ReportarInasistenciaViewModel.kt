@@ -15,7 +15,7 @@ sealed class EstadoReporte {
     data object Inactivo : EstadoReporte()
     data object Enviando : EstadoReporte()
     data object Exito : EstadoReporte()
-    data class Error(val mensaje: String) : EstadoReporte()
+    data class Error(val mensaje: String, val errores: Map<String, List<String>> = emptyMap()) : EstadoReporte()
 }
 
 /** Envía el reporte de inasistencia. Lo usan tanto el estudiante como el tutor. */
@@ -33,6 +33,7 @@ class ReportarInasistenciaViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _estado.value = when (val res = repo.reportarInasistencia(tutoriaId, motivo)) {
                 is Resultado.Exito -> EstadoReporte.Exito
+                is Resultado.ErrorValidacion -> EstadoReporte.Error(res.mensajeError(), res.errores)
                 else -> EstadoReporte.Error(res.mensajeError())
             }
         }

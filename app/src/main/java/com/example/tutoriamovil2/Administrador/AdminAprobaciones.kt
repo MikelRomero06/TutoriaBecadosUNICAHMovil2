@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -14,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.databinding.FragmentAdminAprobacionesBinding
 import com.example.tutoriamovil2.red.CargadorFotos
+import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.base.entrarDesdeAbajo
 import com.example.tutoriamovil2.base.entrarConRebote
 
@@ -58,8 +60,9 @@ class AdminAprobaciones : Fragment() {
         cuentaAdapter = CuentaPendienteAdapter({ cuentas.revisar(it.id) }, { rechazarCuenta(it.id) }, mostrarFoto)
         if (soloFotos) viewModel.elegirTab(TabAprobaciones.FOTOS)
         if (soloCuentas) viewModel.elegirTab(TabAprobaciones.CUENTAS)
-        binding.grupoTab.isVisible = !soloFotos && !soloCuentas
-        binding.tvTitulo.setText(if (soloFotos) R.string.admin_tab_fotos else if (soloCuentas) R.string.gestion_cuentas else R.string.admin_aprobaciones_titulo)
+        binding.tarjetaTabs.isVisible = !soloFotos && !soloCuentas
+        configurarEncabezado(binding.encabezado, if (soloFotos) R.string.admin_tab_fotos else if (soloCuentas) R.string.gestion_cuentas else R.string.admin_aprobaciones_titulo,
+            if (soloFotos) R.string.admin_fotos_subtitulo else if (soloCuentas) R.string.admin_cuentas_subtitulo else R.string.aprobaciones_subtitulo)
         binding.grupoTab.check(when (viewModel.tab.value) {
             TabAprobaciones.FOTOS -> R.id.chipFotos
             TabAprobaciones.POSTULACIONES -> R.id.chipPostulaciones
@@ -72,7 +75,7 @@ class AdminAprobaciones : Fragment() {
                 else -> TabAprobaciones.CUENTAS
             })
         }
-        binding.btnAccion.setOnClickListener {
+        binding.estadoVacio.btnReintentar.setOnClickListener {
             if (viewModel.tab.value == TabAprobaciones.CUENTAS) cuentas.cargar() else viewModel.recargarActual()
         }
         binding.btnMasCuentas.setOnClickListener {
@@ -179,7 +182,7 @@ class AdminAprobaciones : Fragment() {
         binding.progress.isVisible = estado is EstadoLista.Cargando
         binding.rvAprobaciones.isVisible = estado is EstadoLista.Exito
         binding.tvResumen.isVisible = estado is EstadoLista.Exito
-        binding.grupoVacio.isVisible = estado is EstadoLista.Vacio || estado is EstadoLista.Error
+        binding.estadoVacio.root.isVisible = estado is EstadoLista.Vacio || estado is EstadoLista.Error
 
         when (estado) {
             EstadoLista.Cargando -> Unit
@@ -190,15 +193,12 @@ class AdminAprobaciones : Fragment() {
             }
             EstadoLista.Vacio -> {
                 entregar(emptyList())
-                binding.ivVacio.setImageResource(R.drawable.magnuslibros)
-                binding.ivVacio.entrarConRebote()
-                binding.tvEstado.setText(vacio)
-                binding.btnAccion.isVisible = false
+                binding.estadoVacio.tvMensaje.setText(vacio)
+                binding.estadoVacio.btnReintentar.isVisible = false
             }
             is EstadoLista.Error -> {
-                binding.ivVacio.setImageResource(R.drawable.magnuspensando1)
-                binding.tvEstado.text = estado.mensaje
-                binding.btnAccion.isVisible = true
+                binding.estadoVacio.tvMensaje.text = estado.mensaje
+                binding.estadoVacio.btnReintentar.isVisible = true
             }
         }
     }
@@ -207,6 +207,8 @@ class AdminAprobaciones : Fragment() {
         val contenido = layoutInflater.inflate(R.layout.dialogo_rechazar_cuenta, null)
         val categoria = contenido.findViewById<android.widget.Spinner>(R.id.categoria)
         val motivo = contenido.findViewById<android.widget.EditText>(R.id.motivo)
+        val campoMotivo = contenido.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilMotivo)
+        motivo.doAfterTextChanged { campoMotivo.error = null }
         categoria.isVisible = !esFoto
         val codigos = com.example.tutoriamovil2.red.dto.categoriasRechazo
         categoria.adapter = android.widget.ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item,
@@ -218,13 +220,19 @@ class AdminAprobaciones : Fragment() {
         dialogo.setOnShowListener {
             dialogo.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
                 val texto = motivo.text.toString().trim()
-                if (texto.length !in 10..500) motivo.error = getString(R.string.rechazo_longitud)
+                if (texto.length !in 10..500) campoMotivo.error = getString(R.string.rechazo_longitud)
                 else {
                     if (esFoto) viewModel.rechazarFoto(id, texto)
                     else cuentas.revisar(id, codigos[categoria.selectedItemPosition], texto)
                     dialogo.dismiss()
                 }
             }
+        }
+        motivo.setOnEditorActionListener { _, accion, _ ->
+            if (accion == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
+                dialogo.getButton(android.content.DialogInterface.BUTTON_POSITIVE)?.performClick()
+                true
+            } else false
         }
         dialogo.show()
     }

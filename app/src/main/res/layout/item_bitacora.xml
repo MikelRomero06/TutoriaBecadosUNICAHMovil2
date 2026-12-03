@@ -3,11 +3,10 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    style="@style/Widget.TutorU.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    style="@style/Widget.TutorU.Card"
     android:layout_marginBottom="12dp">
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -15,13 +14,23 @@
         <View
             android:layout_width="6dp"
             android:layout_height="match_parent"
-            android:background="@color/primary"/>
+            android:background="@color/primary" />
+
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical"
             android:padding="16dp">
+            <TextView
+                android:id="@+id/tvEvento"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@color/ink" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -33,23 +42,25 @@
                     android:layout_weight="1">
                     <TextView
                         android:id="@+id/tvFecha"
-                        style="@style/Tu.Badge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        style="@style/Tu.Badge"
                         android:background="@drawable/bg_pill_blue"
                         android:textColor="@color/primary"
-                        tools:text="29/10 16:20"/>
+                        tools:text="29/10 16:20" />
                 </LinearLayout>
-                <TextView
+
+                <com.google.android.material.chip.Chip
                     android:id="@+id/tvAtencion"
-                    style="@style/Tu.Badge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_badge_red"
+                    style="@style/Widget.TutorU.Chip"
                     android:textColor="@color/error"
-                    android:text="(!)"
-                    android:contentDescription="Requiere atención"/>
+                    android:text="@string/admin_requiere_atencion"
+                    app:chipBackgroundColor="@color/error_container"
+                    app:chipStrokeWidth="0dp" />
             </LinearLayout>
+
             <TextView
                 android:id="@+id/tvDetalle"
                 android:layout_width="match_parent"
@@ -58,33 +69,36 @@
                 android:textSize="15sp"
                 android:layout_marginTop="10dp"
                 android:lineSpacingExtra="2dp"
-                tools:text="Nueva postulación a tutor: María López"/>
+                tools:text="Nueva postulación a tutor: María López" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginTop="12dp">
+                android:layout_marginTop="12dp"
+                android:gravity="end">
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnRevisado"
-                    style="@style/Widget.TutorU.ButtonSmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    style="@style/Widget.TutorU.ButtonSmall"
                     android:minHeight="48dp"
-                    android:text="Marcar revisado"
+                    android:text="@string/admin_marcar_revisado"
                     android:layout_marginEnd="8dp"
                     android:paddingHorizontal="16dp"
                     android:visibility="gone"
-                    tools:visibility="visible"/>
+                    tools:visibility="visible" />
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCitar"
-                    style="@style/Widget.TutorU.ButtonSmallOutlined"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    style="@style/Widget.TutorU.ButtonSmallOutlined"
                     android:minHeight="48dp"
-                    android:text="Citar"
+                    android:text="@string/admin_citar_accion"
                     android:paddingHorizontal="20dp"
                     android:visibility="gone"
-                    tools:visibility="visible"/>
+                    tools:visibility="visible" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

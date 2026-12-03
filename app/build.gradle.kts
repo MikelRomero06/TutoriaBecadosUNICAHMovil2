@@ -27,6 +27,7 @@ android {
     buildTypes {
         create("servidor") {
             initWith(getByName("debug"))
+            isDebuggable = false
             applicationIdSuffix = ".servidor"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("debug")

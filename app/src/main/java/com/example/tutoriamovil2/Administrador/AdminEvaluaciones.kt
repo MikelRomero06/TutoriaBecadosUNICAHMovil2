@@ -8,6 +8,7 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.base.BaseFragment
 import com.example.tutoriamovil2.base.entrarDesdeAbajo
 import com.example.tutoriamovil2.databinding.FragmentAdminListaBinding
@@ -20,10 +21,10 @@ class AdminEvaluaciones : BaseFragment<FragmentAdminListaBinding>(FragmentAdminL
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.tvTitulo.setText(R.string.gestion_evaluaciones)
+        configurarEncabezado(binding.encabezado, R.string.gestion_evaluaciones, R.string.admin_evaluaciones_subtitulo, volver = true)
         binding.rvLista.layoutManager = LinearLayoutManager(requireContext())
         binding.rvLista.adapter = adapter
-        binding.btnReintentar.setOnClickListener { modelo.cargar(forzarCarga = true) }
+        binding.estadoVacio.btnReintentar.setOnClickListener { modelo.cargar(forzarCarga = true) }
         binding.btnMas.setOnClickListener { modelo.cargar(mas = true) }
         binding.rvLista.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = cargarAlFinal()
@@ -55,7 +56,7 @@ class AdminEvaluaciones : BaseFragment<FragmentAdminListaBinding>(FragmentAdminL
         val estado = modelo.estado.value ?: return
         binding.progress.isVisible = estado is EstadoLista.Cargando
         binding.rvLista.isVisible = estado is EstadoLista.Exito
-        binding.grupoVacio.isVisible = estado is EstadoLista.Vacio || estado is EstadoLista.Error
+        binding.estadoVacio.root.isVisible = estado is EstadoLista.Vacio || estado is EstadoLista.Error
         binding.btnMas.isVisible = modelo.hayMas.value == true && estado is EstadoLista.Exito
         when (estado) {
             EstadoLista.Cargando -> Unit
@@ -64,14 +65,12 @@ class AdminEvaluaciones : BaseFragment<FragmentAdminListaBinding>(FragmentAdminL
                 view?.post { cargarAlFinal() }
             }
             EstadoLista.Vacio -> {
-                binding.ivVacio.setImageResource(R.drawable.magnuslibros)
-                binding.tvEstado.setText(R.string.admin_evaluaciones_vacio)
-                binding.btnReintentar.isVisible = false
+                binding.estadoVacio.tvMensaje.setText(R.string.admin_evaluaciones_vacio)
+                binding.estadoVacio.btnReintentar.isVisible = false
             }
             is EstadoLista.Error -> {
-                binding.ivVacio.setImageResource(R.drawable.magnuspensando1)
-                binding.tvEstado.text = estado.mensaje
-                binding.btnReintentar.isVisible = true
+                binding.estadoVacio.tvMensaje.text = estado.mensaje
+                binding.estadoVacio.btnReintentar.isVisible = true
             }
         }
     }

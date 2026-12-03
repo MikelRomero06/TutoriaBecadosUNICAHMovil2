@@ -19,7 +19,10 @@ class PersonalViewModel(app: Application) : AndroidViewModel(app) {
     val procesando = MutableLiveData(false)
     val cargando = MutableLiveData(false)
     val mensaje = MutableLiveData<String?>()
-    val clave = MutableLiveData<String?>()
+    val claveCambiada = MutableLiveData<String?>()
+    val erroresClave = MutableLiveData<Map<String, List<String>>?>()
+    val creado = MutableLiveData<Boolean?>()
+    val erroresCrear = MutableLiveData<Map<String, List<String>>?>()
     val principal = MutableLiveData(false)
     val campus = MutableLiveData<List<CampusDto>>(emptyList())
     val hayMas = MutableLiveData(false)
@@ -68,8 +71,9 @@ class PersonalViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun crear(datos: CrearPersonalPeticion) = accion {
         when (val res = llamarApi({ if (admins) api.crearAdministrador(datos) else api.crearValidador(datos) }) { it }) {
-            is Resultado.Exito -> cargar()
-            is Resultado.ErrorValidacion -> mensaje.value = res.errores.values.flatten().joinToString("\n")
+            is Resultado.Exito -> { creado.value = true; cargar() }
+            is Resultado.ErrorValidacion ->
+                if (res.errores.isEmpty()) mensaje.value = res.mensajeError() else erroresCrear.value = res.errores
             else -> mensaje.value = res.mensajeError()
         }
     }
@@ -84,9 +88,11 @@ class PersonalViewModel(app: Application) : AndroidViewModel(app) {
         }) { it }
         if (res is Resultado.Exito) cargar() else mensaje.value = res.mensajeError()
     }
-    fun restablecer(id: Long) = accion {
-        when (val res = llamarApi({ api.restablecerClave(id) }) { it }) {
-            is Resultado.Exito -> clave.value = res.dato.password
+    fun restablecer(id: Long, clave: String, confirmacion: String) = accion {
+        when (val res = llamarApi({ api.restablecerClave(id, RestablecerClavePeticion(clave, confirmacion)) }) { it }) {
+            is Resultado.Exito -> claveCambiada.value = res.dato.message ?: getApplication<Application>().getString(com.example.tutoriamovil2.R.string.gestion_clave_cambiada)
+            is Resultado.ErrorValidacion ->
+                if (res.errores.isEmpty()) mensaje.value = res.mensajeError() else erroresClave.value = res.errores
             else -> mensaje.value = res.mensajeError()
         }
     }

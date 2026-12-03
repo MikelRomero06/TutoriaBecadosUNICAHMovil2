@@ -19,7 +19,7 @@
         <ImageView
             android:id="@+id/btnBack"
             style="@style/TutorU.BotonVidrio"
-            android:contentDescription="Regresar"
+            android:contentDescription="@string/volver"
             android:src="@drawable/ic_back" />
 
         <TextView
@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:text="Notificaciones"
+            android:text="@string/notificaciones_descripcion"
             android:textSize="22sp" />
 
         <TextView
@@ -39,7 +39,7 @@
             android:gravity="center"
             android:minHeight="36dp"
             android:paddingHorizontal="12dp"
-            android:text="Marcar leídas"
+            android:text="@string/fragment_notificaciones_texto_2"
             android:textColor="@color/accent"
             android:textSize="13sp"
             android:textStyle="bold"
@@ -87,7 +87,7 @@
                 android:gravity="center"
                 android:textColor="@color/grey"
                 android:textSize="14sp"
-                tools:text="No tenés notificaciones por ahora." />
+                tools:text="No tiene notificaciones por ahora." />
         </LinearLayout>
 
         <ProgressBar

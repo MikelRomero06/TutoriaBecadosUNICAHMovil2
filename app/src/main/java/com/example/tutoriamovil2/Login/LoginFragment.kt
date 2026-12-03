@@ -1,5 +1,7 @@
 package com.example.tutoriamovil2.Login
 
+import com.example.tutoriamovil2.base.prepararCampos
+import com.example.tutoriamovil2.base.mostrarErrorCampo
 import android.content.Intent
 import android.os.Bundle
 import android.os.Build
@@ -41,7 +43,7 @@ class LoginFragment : Fragment() {
         } else {
             accionPendiente = null
             _binding?.let {
-                it.tvError.text = "Necesitamos acceso a la red local para conectar con el servidor de la universidad. Si no aparece el aviso, activalo en Ajustes."
+                it.tvError.setText(R.string.auth_red_local)
                 it.tvError.visibility = View.VISIBLE
             }
         }
@@ -63,7 +65,18 @@ class LoginFragment : Fragment() {
 
     private fun enviarLogin() {
         val vista = _binding ?: return
+        if (!vista.btnIniciarSesion.isEnabled) return
         vista.tvError.visibility = View.GONE
+        vista.etCorreo.mostrarErrorCampo(null)
+        vista.etPassword.mostrarErrorCampo(null)
+        when {
+            !android.util.Patterns.EMAIL_ADDRESS.matcher(vista.etCorreo.text.toString().trim()).matches() -> {
+                vista.etCorreo.mostrarErrorCampo(getString(R.string.auth_correo_invalido)); return
+            }
+            vista.etPassword.text.isNullOrEmpty() -> {
+                vista.etPassword.mostrarErrorCampo(getString(R.string.auth_password_requerida)); return
+            }
+        }
         viewModel.iniciarSesion(
             vista.etCorreo.text?.toString().orEmpty(),
             vista.etPassword.text?.toString().orEmpty(),
@@ -102,6 +115,7 @@ class LoginFragment : Fragment() {
             _binding?.let { mascotaFlotando = it.imgMascota.flotar() }
         }, if (savedInstanceState == null) 700L else 0L)
 
+        prepararCampos(listOf(binding.etCorreo, binding.etPassword), binding.btnIniciarSesion, binding.tvError)
         binding.etPassword.setOnEditorActionListener { _, accion, _ ->
             if (accion == EditorInfo.IME_ACTION_DONE) {
                 binding.btnIniciarSesion.performClick()
@@ -125,10 +139,14 @@ class LoginFragment : Fragment() {
                 is EstadoLogin.Cargando -> mostrarCargando(true)
                 is EstadoLogin.Error -> {
                     mostrarCargando(false)
+                    val campos = mapOf("email" to binding.etCorreo, "correo" to binding.etCorreo, "password" to binding.etPassword)
+                    estado.campos.forEach { (nombre, errores) -> campos[nombre]?.mostrarErrorCampo(errores.firstOrNull()) }
                     binding.tvError.text = estado.mensaje
-                    binding.tvError.visibility = View.VISIBLE
+                    binding.tvError.visibility = if (estado.campos.keys.any { it in campos }) View.GONE else View.VISIBLE
                 }
                 is EstadoLogin.Autenticado -> {
+                    // Se consume aquí; si no, al volver al login se repetiría la navegación.
+                    viewModel.estadoAtendido()
                     mostrarCargando(false)
                     entrar(estado.usuario)
                 }
@@ -163,7 +181,7 @@ class LoginFragment : Fragment() {
 
         Toast.makeText(
             requireContext(),
-            "Sesión iniciada, ${usuario.name}.",
+            getString(R.string.auth_sesion_iniciada, usuario.name),
             Toast.LENGTH_SHORT,
         ).show()
 
@@ -178,4 +196,5 @@ class LoginFragment : Fragment() {
         mascotaFlotando = null
         _binding = null
     }
+
 }

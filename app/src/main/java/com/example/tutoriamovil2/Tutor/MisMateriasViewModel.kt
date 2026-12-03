@@ -28,7 +28,8 @@ class MisMateriasViewModel(app: Application) : AndroidViewModel(app) {
                 is Resultado.Exito -> {
                     seleccionadas.clear()
                     seleccionadas.addAll(res.dato.seleccionadas)
-                    materias.value = res.dato.materias
+                    // Las que ya da van primero; el resto sigue en orden alfabético.
+                    materias.value = res.dato.materias.sortedByDescending { it.id in seleccionadas }
                 }
                 else -> error.value = res.mensajeError()
             }

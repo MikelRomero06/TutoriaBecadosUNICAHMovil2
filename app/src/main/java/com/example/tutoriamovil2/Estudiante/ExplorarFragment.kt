@@ -115,22 +115,22 @@ class ExplorarFragment : Fragment() {
             binding.chipMateria.isEnabled = true
             when {
                 res is Resultado.Exito && res.dato.isNotEmpty() -> mostrarDialogoMaterias(res.dato)
-                res is Resultado.Exito -> aviso("No hay materias cargadas para esta carrera.")
+                res is Resultado.Exito -> aviso(getString(R.string.explorar_sin_materias))
                 else -> aviso(res.mensajeError())
             }
         }
     }
 
     private fun mostrarDialogoMaterias(materias: List<MateriaDto>) {
-        val nombres = (listOf("Todas las materias") + materias.map { it.nombre.orEmpty() }).toTypedArray()
+        val nombres = (listOf(getString(R.string.explorar_todas_materias)) + materias.map { it.nombre.orEmpty() }).toTypedArray()
         val actual = materias.indexOfFirst { it.id == filtros?.materia?.id } + 1
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Filtrar por materia")
+            .setTitle(R.string.explorar_filtrar_materia)
             .setSingleChoiceItems(nombres, actual) { dialogo, posicion ->
                 viewModel.elegirMateria(if (posicion == 0) null else materias[posicion - 1])
                 dialogo.dismiss()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(R.string.cancelar_comun, null)
             .show()
     }
 
@@ -141,7 +141,7 @@ class ExplorarFragment : Fragment() {
             val idCarrera = if (f.soloMiCarrera) R.id.chipCarrera else R.id.chipTodas
             if (binding.grupoCarrera.checkedChipId != idCarrera) binding.grupoCarrera.check(idCarrera)
 
-            binding.chipMateria.text = f.materia?.nombre ?: "Materia"
+            binding.chipMateria.text = f.materia?.nombre ?: getString(R.string.label_materia)
             binding.chipMateria.isChecked = f.materia != null
             binding.chipMateria.isCloseIconVisible = f.materia != null
         }
@@ -163,8 +163,7 @@ class ExplorarFragment : Fragment() {
                     tutorAdapter.submitList(emptyList())
                     binding.tvResumen.text = resumen(0)
                     binding.ivVacio.setImageResource(R.drawable.magnuspensando1)
-                    binding.tvEstado.text =
-                        "No encontramos tutores con esos filtros.\nProbá con otra materia o con todas las carreras."
+                    binding.tvEstado.setText(R.string.explorar_vacio_mensaje)
                     binding.btnReintentar.isVisible = false
                 }
 
@@ -179,8 +178,8 @@ class ExplorarFragment : Fragment() {
     }
 
     private fun resumen(cantidad: Int): String {
-        val donde = filtros?.let { if (it.soloMiCarrera) it.miCarrera?.nombre else "Todas las carreras" }
-        val cuantos = if (cantidad == 1) "1 tutor" else "$cantidad tutores"
+        val donde = filtros?.let { if (it.soloMiCarrera) it.miCarrera?.nombre else getString(R.string.explorar_todas_carreras) }
+        val cuantos = resources.getQuantityString(R.plurals.explorar_cantidad_tutores, cantidad, cantidad)
         return listOfNotNull(donde, cuantos).joinToString(" · ")
     }
 

@@ -54,6 +54,7 @@ class EstudianteSolicitarTutoria : Fragment() {
         }
         binding.etTema.doAfterChange { binding.tilTema.error = null }
         binding.etDescripcion.doAfterChange { binding.tilDescripcion.error = null }
+        com.example.tutoriamovil2.base.prepararFormulario(binding.btnConfirmar, binding.etTema, binding.etDescripcion, aviso = binding.tvError)
         binding.btnConfirmar.setOnClickListener { enviar() }
 
         viewModel.materias.observe(viewLifecycleOwner) { lista ->

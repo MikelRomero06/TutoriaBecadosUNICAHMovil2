@@ -9,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.base.BaseFragment
 import com.example.tutoriamovil2.base.entrarDesdeAbajo
 import com.example.tutoriamovil2.databinding.FragmentAdminListaBinding
@@ -22,7 +23,7 @@ class AdminEdiciones : BaseFragment<FragmentAdminListaBinding>(FragmentAdminList
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.tvTitulo.setText(R.string.gestion_ediciones)
+        configurarEncabezado(binding.encabezado, R.string.gestion_ediciones, R.string.admin_ediciones_encabezado, volver = true)
         adapter = EdicionPerfilAdapter(
             onAprobar = { modelo.aprobar(it.id) },
             onRechazar = { solicitud, motivo -> modelo.rechazar(solicitud.id, motivo) },
@@ -30,7 +31,7 @@ class AdminEdiciones : BaseFragment<FragmentAdminListaBinding>(FragmentAdminList
         )
         binding.rvLista.layoutManager = LinearLayoutManager(requireContext())
         binding.rvLista.adapter = adapter
-        binding.btnReintentar.setOnClickListener { modelo.cargar(forzarCarga = true) }
+        binding.estadoVacio.btnReintentar.setOnClickListener { modelo.cargar(forzarCarga = true) }
         binding.btnMas.setOnClickListener { modelo.cargar(mas = true) }
         binding.rvLista.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = cargarAlFinal()
@@ -64,21 +65,19 @@ class AdminEdiciones : BaseFragment<FragmentAdminListaBinding>(FragmentAdminList
         val estado = modelo.estado.value ?: return
         binding.progress.isVisible = estado is EstadoLista.Cargando
         binding.rvLista.isVisible = estado is EstadoLista.Exito
-        binding.grupoVacio.isVisible = estado is EstadoLista.Vacio || estado is EstadoLista.Error
+        binding.estadoVacio.root.isVisible = estado is EstadoLista.Vacio || estado is EstadoLista.Error
         binding.btnMas.isVisible = modelo.hayMas.value == true && estado is EstadoLista.Exito
         when (estado) {
             EstadoLista.Cargando -> Unit
             is EstadoLista.Exito -> adapter.submitList(estado.items) { view?.post { cargarAlFinal() } }
             EstadoLista.Vacio -> {
                 adapter.submitList(emptyList())
-                binding.ivVacio.setImageResource(R.drawable.magnuslibros)
-                binding.tvEstado.setText(R.string.admin_ediciones_vacio)
-                binding.btnReintentar.isVisible = false
+                binding.estadoVacio.tvMensaje.setText(R.string.admin_ediciones_vacio)
+                binding.estadoVacio.btnReintentar.isVisible = false
             }
             is EstadoLista.Error -> {
-                binding.ivVacio.setImageResource(R.drawable.magnuspensando1)
-                binding.tvEstado.text = estado.mensaje
-                binding.btnReintentar.isVisible = true
+                binding.estadoVacio.tvMensaje.text = estado.mensaje
+                binding.estadoVacio.btnReintentar.isVisible = true
             }
         }
     }

@@ -1,5 +1,8 @@
 package com.example.tutoriamovil2.Login
 
+import com.example.tutoriamovil2.base.configurarEncabezado
+import com.example.tutoriamovil2.base.prepararCampos
+import com.example.tutoriamovil2.base.mostrarErrorCampo
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -28,9 +31,13 @@ class RegistroCorreoFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.btnBack.setOnClickListener { findNavController().navigateUp() }
+        configurarEncabezado(binding.encabezado, R.string.auth_titulo_registro, volver = true)
+        binding.encabezado.tvPaso.apply { setText(R.string.auth_paso_uno_tres); visibility = View.VISIBLE }
 
+        prepararCampos(listOf(binding.etUsuarioCorreo), binding.btnEnviarCodigo, binding.tvError)
         binding.btnEnviarCodigo.setOnClickListener {
+            if (!binding.btnEnviarCodigo.isEnabled) return@setOnClickListener
+            binding.etUsuarioCorreo.mostrarErrorCampo(null)
             binding.tvError.visibility = View.GONE
             viewModel.enviarCodigo(binding.etUsuarioCorreo.text?.toString().orEmpty())
         }
@@ -41,8 +48,7 @@ class RegistroCorreoFragment : Fragment() {
                 is PasoRegistro.Cargando -> mostrarCargando(true)
                 is PasoRegistro.Error -> {
                     mostrarCargando(false)
-                    binding.tvError.text = estado.mensaje
-                    binding.tvError.visibility = View.VISIBLE
+                    binding.etUsuarioCorreo.mostrarErrorCampo(estado.mensaje)
                 }
                 is PasoRegistro.Ok -> {
                     mostrarCargando(false)

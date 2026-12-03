@@ -26,7 +26,7 @@
                 android:id="@+id/tvTitulo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Citación de Bienestar"
+                tools:text="Citación de Bienestar"
                 android:textSize="15sp"
                 android:textColor="@color/ink"
                 android:textStyle="bold"
@@ -36,7 +36,7 @@
             android:id="@+id/tvMensaje"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Preséntate el lunes a las 10:00 por tu cancelación del 30/10."
+            tools:text="Preséntese el lunes a las 10:00 por su cancelación del 30/10."
             android:textSize="13sp"
             android:textColor="@color/grey"
             android:layout_marginTop="10dp" />
@@ -45,7 +45,7 @@
             style="@style/Widget.TutorU.ButtonSmall"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Enterado"
+            android:text="@string/aviso_enterado"
             android:layout_marginTop="12dp"
             android:minWidth="120dp"
             android:visibility="gone" />

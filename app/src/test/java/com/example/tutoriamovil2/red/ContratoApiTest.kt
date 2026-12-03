@@ -168,6 +168,14 @@ class ContratoApiTest {
     }
 
     @Test
+    fun `restablecer clave manda password y confirmacion`() {
+        val json = JsonParser.parseString(gson.toJson(com.example.tutoriamovil2.red.dto.RestablecerClavePeticion("12345678", "12345678"))).asJsonObject
+        assertEquals(setOf("password", "password_confirmation"), json.keySet())
+        val admin = JsonParser.parseString(gson.toJson(com.example.tutoriamovil2.red.dto.CrearPersonalPeticion("Ana", "a@unicah.edu", "12345678", "12345678", 2, "ADMIN", true))).asJsonObject
+        assertEquals(true, admin["es_admin_principal"].asBoolean)
+    }
+
+    @Test
     fun `cuentas y personal leen paginacion`() {
         val json = """{"data":[{"id":8,"name":"Ana","campus":{"id":2,"nombre":"San Pedro Sula"}}],"meta":{"current_page":2,"last_page":3,"total":40}}"""
         val res = gson.fromJson(json, com.example.tutoriamovil2.red.dto.ListaUsuariosRespuesta::class.java)

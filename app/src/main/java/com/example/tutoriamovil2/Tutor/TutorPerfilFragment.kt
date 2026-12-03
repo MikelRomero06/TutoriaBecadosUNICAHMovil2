@@ -30,8 +30,10 @@ class TutorPerfilFragment : BaseFragment<FragmentTutorPerfilBinding>(FragmentTut
         val sinDato = getString(R.string.perfil_tutor_sin_dato)
 
         binding.btnCerrarSesionTutor.setOnClickListener {
-            binding.btnCerrarSesionTutor.isEnabled = false
-            viewModel.cerrarSesion()
+            com.example.tutoriamovil2.base.confirmarCerrarSesion(this) {
+                binding.btnCerrarSesionTutor.isEnabled = false
+                viewModel.cerrarSesion()
+            }
         }
 
         viewModel.sesionCerrada.observe(viewLifecycleOwner) { cerrada ->

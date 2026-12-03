@@ -114,6 +114,13 @@ private fun inicioEnMillis(tutoria: TutoriaDto): Long? {
     }.timeInMillis
 }
 
+fun esperaConfirmacion(tutoria: TutoriaDto, ahora: Long = System.currentTimeMillis()): Boolean {
+    if (tutoria.estado != "CONFIRMADA") return false
+    val inicio = inicioEnMillis(tutoria) ?: return false
+    val duracion = ((tutoria.horaFin ?: ((tutoria.horaInicio ?: return false) + 1)) - (tutoria.horaInicio ?: return false)).coerceAtLeast(1)
+    return ahora > inicio + duracion * 3_600_000L
+}
+
 /** True si la tutoría ya empezó; desde ese momento ya no se cancela, se reporta. */
 fun yaEmpezo(tutoria: TutoriaDto, ahora: Long = System.currentTimeMillis()): Boolean =
     inicioEnMillis(tutoria)?.let { ahora >= it } ?: false
@@ -173,10 +180,17 @@ fun ItemTutoriaBinding.mostrarTutoria(
         .joinToString(" ")
     tvDetalle.text = listOfNotNull(materia, cuando.ifBlank { null }).joinToString(" · ")
 
-    val estilo = estiloEstado(contexto, tutoria.estado)
-    tvEstado.text = estilo.texto
-    tvEstado.setBackgroundResource(estilo.fondo)
-    tvEstado.setTextColor(ContextCompat.getColor(contexto, estilo.color))
+    // Si ya terminó y falta confirmar la asistencia, se avisa igual en Inicio y en Mis tutorías.
+    if (esperaConfirmacion(tutoria)) {
+        tvEstado.setText(R.string.inicio_por_confirmar_estado)
+        tvEstado.setBackgroundResource(R.drawable.bg_pill_yellow)
+        tvEstado.setTextColor(ContextCompat.getColor(contexto, R.color.warning_text))
+    } else {
+        val estilo = estiloEstado(contexto, tutoria.estado)
+        tvEstado.text = estilo.texto
+        tvEstado.setBackgroundResource(estilo.fondo)
+        tvEstado.setTextColor(ContextCompat.getColor(contexto, estilo.color))
+    }
 
     val partes = listOfNotNull(
         textoModalidad(contexto, tutoria.modalidad).ifBlank { null },

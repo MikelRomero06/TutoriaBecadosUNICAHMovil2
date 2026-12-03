@@ -58,7 +58,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/jakarta_titulo"
                     android:includeFontPadding="false"
-                    android:text="Academy"
+                    android:text="@string/auth_login_text_1"
                     android:textColor="@color/accent"
                     android:textSize="34sp" />
 
@@ -120,7 +120,7 @@
                 android:layout_marginTop="22dp"
                 android:layout_marginBottom="6dp"
                 android:labelFor="@+id/etCorreo"
-                android:text="Correo"
+                android:text="@string/auth_login_text_2"
                 android:textColor="@color/ink"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -136,7 +136,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:autofillHints="emailAddress"
-                    android:hint="usuario@unicah.edu"
+                    android:hint="@string/auth_login_hint_1"
                     android:imeOptions="actionNext"
                     android:inputType="textEmailAddress"
                     android:minHeight="52dp"
@@ -150,7 +150,7 @@
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="6dp"
                 android:labelFor="@+id/etPassword"
-                android:text="Contraseña"
+                android:text="@string/auth_login_text_3"
                 android:textColor="@color/ink"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -167,7 +167,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:autofillHints="password"
-                    android:hint="Tu contraseña"
+                    android:hint="@string/auth_login_hint_2"
                     android:imeOptions="actionDone"
                     android:inputType="textPassword"
                     android:minHeight="52dp"
@@ -185,7 +185,7 @@
                 android:minHeight="48dp"
                 android:gravity="center_vertical"
                 android:paddingHorizontal="4dp"
-                android:text="¿Olvidaste tu contraseña?"
+                android:text="@string/auth_login_text_4"
                 android:textColor="@color/primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -199,7 +199,7 @@
                 android:background="@drawable/bg_aviso_error"
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="10dp"
-                android:text=""
+                android:text="@string/auth_login_text_5"
                 android:textColor="@color/error"
                 android:textSize="14sp"
                 android:visibility="gone" />
@@ -213,7 +213,7 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minHeight="54dp"
-                android:text="Iniciar sesión" />
+                android:text="@string/auth_login_text_6" />
 
             <ProgressBar
                 android:id="@+id/progress"
@@ -242,7 +242,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="12dp"
-                    android:text="¿No tienes cuenta?"
+                    android:text="@string/auth_login_text_7"
                     android:textColor="@color/grey"
                     android:textSize="13sp" />
 
@@ -263,7 +263,7 @@
                 android:minHeight="52dp"
                 android:padding="12dp"
                 android:stateListAnimator="@animator/presion_suave"
-                android:text="Regístrate con tu correo @unicah.edu"
+                android:text="@string/auth_login_text_8"
                 android:textColor="@color/primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />

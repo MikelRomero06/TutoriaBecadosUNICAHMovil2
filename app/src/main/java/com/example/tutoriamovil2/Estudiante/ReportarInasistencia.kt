@@ -8,6 +8,8 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import com.example.tutoriamovil2.base.prepararFormulario
+import com.example.tutoriamovil2.base.confirmarAccion
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.databinding.FragmentReportarInasistenciaBinding
 
@@ -38,6 +40,7 @@ class ReportarInasistencia : Fragment() {
         )
 
         binding.btnCancelarReporte.setOnClickListener { findNavController().popBackStack() }
+        prepararFormulario(binding.btnEnviarReporte, binding.etMotivoInasistencia)
         binding.btnEnviarReporte.setOnClickListener {
             val motivo = binding.etMotivoInasistencia.text?.toString().orEmpty().trim()
             if (motivo.isEmpty()) {
@@ -45,12 +48,14 @@ class ReportarInasistencia : Fragment() {
                 return@setOnClickListener
             }
             binding.tilMotivoInasistencia.error = null
-            viewModel.reportar(tutoriaId, motivo)
+            confirmarAccion(this, R.string.confirmar_reporte_titulo, R.string.confirmar_reporte_mensaje,
+                R.string.confirmar_reporte_accion) { viewModel.reportar(tutoriaId, motivo) }
         }
 
         viewModel.estado.observe(viewLifecycleOwner) { estado ->
             val enviando = estado is EstadoReporte.Enviando
             binding.btnEnviarReporte.isEnabled = !enviando
+            binding.btnEnviarReporte.setText(if (enviando) R.string.enviando_comun else R.string.reportar_enviar)
             binding.btnCancelarReporte.isEnabled = !enviando
             when (estado) {
                 EstadoReporte.Exito -> {
@@ -61,7 +66,8 @@ class ReportarInasistencia : Fragment() {
                 }
                 is EstadoReporte.Error -> {
                     viewModel.consumir()
-                    Toast.makeText(requireContext(), estado.mensaje, Toast.LENGTH_LONG).show()
+                    binding.tilMotivoInasistencia.error = estado.errores["motivo"]?.firstOrNull()
+                    if (binding.tilMotivoInasistencia.error == null) Toast.makeText(requireContext(), estado.mensaje, Toast.LENGTH_LONG).show()
                 }
                 else -> Unit
             }

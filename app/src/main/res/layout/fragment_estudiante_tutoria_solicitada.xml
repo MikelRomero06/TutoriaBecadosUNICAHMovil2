@@ -57,7 +57,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            tools:text="Tu reserva ha sido confirmada con éxito."
+            tools:text="Su reserva ha sido confirmada con éxito."
             android:textColor="@color/grey"
             android:textSize="14sp" />
 
@@ -67,7 +67,7 @@
             android:layout_marginTop="8dp"
             android:adjustViewBounds="true"
             android:contentDescription="@string/cd_mascota"
-            android:src="@drawable/mascota_festejo" />
+            android:src="@drawable/magnuspulgararriba" />
 
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.TutorU.Card"
@@ -159,7 +159,18 @@
             style="@style/Widget.TutorU.Button.Gradiente"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             tools:text="Ver en mis tutorías" />
+
+        <!-- Cancelar o reportar: acciones que no se deshacen, con borde rojo. -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAccionPeligro"
+            style="@style/Widget.TutorU.ButtonOutlined.Peligro"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:visibility="gone"
+            tools:text="Cancelar tutoría" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnVolver"

@@ -25,9 +25,7 @@
 
     <!-- Brillos translúcidos para los encabezados azules -->
     <color name="brillo_blanco">#26FFFFFF</color>
-    <color name="brillo_blanco_suave">#12FFFFFF</color>
     <color name="brillo_amarillo">#59FFC21F</color>
-    <color name="sombra_azul">#1F1240B5</color>
     <color name="texto_sobre_azul">#D9E3FF</color>
 
     <color name="estado_rojo">#DC2626</color>
@@ -42,8 +40,8 @@
     <color name="primary_container">@color/unicah_azul_claro</color>
     <color name="accent">@color/unicah_amarillo</color>
     <color name="accent_container">@color/unicah_amarillo_claro</color>
+    <color name="accent_container_stroke">#33FF9F1C</color>
     <color name="accent_warm">@color/unicah_ambar</color>
-    <color name="primary_vivid">@color/unicah_azul_vivo</color>
     <color name="primary_night">@color/unicah_azul_noche</color>
 
     <color name="ink">@color/neutro_tinta</color>
@@ -58,7 +56,6 @@
     <color name="btn_primary_bg">@color/primary</color>
     <color name="line">@color/neutro_linea</color>
     <color name="input_stroke">@color/neutro_borde</color>
-    <color name="chip_bg">@color/white</color>
     <color name="chip_text">@color/ink</color>
     <color name="chip_stroke">@color/neutro_borde</color>
 
@@ -73,7 +70,4 @@
     <color name="date_text_dim">@color/grey</color>
 
     <!-- Pantallas de administración -->
-    <color name="tu_text">@color/ink</color>
-    <color name="tu_red">@color/error</color>
-    <color name="tu_amber_text">@color/warning_text</color>
 </resources>

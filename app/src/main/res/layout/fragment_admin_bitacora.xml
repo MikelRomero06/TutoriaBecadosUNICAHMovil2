@@ -1,155 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     android:background="@color/background">
-    <com.google.android.material.appbar.AppBarLayout
+    <include
+        android:id="@+id/encabezado"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/background"
-        app:elevation="0dp">
-        <LinearLayout
-            app:layout_scrollFlags="scroll"
-            android:layout_marginBottom="-24dp"
-            style="@style/TutorU.Encabezado"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingStart="12dp">
-            <ImageButton
-                android:id="@+id/btnBack"
-                style="@style/TutorU.BotonVidrio"
-                android:contentDescription="Volver"
-                android:src="@drawable/ic_back"/>
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="12dp">
-                <TextView
-                    style="@style/TutorU.Encabezado.Titulo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Bitácora"
-                    android:textSize="22sp"/>
-                <TextView
-                    style="@style/TutorU.Encabezado.Subtitulo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Lo que pasa en las tutorías"/>
-            </LinearLayout>
-        </LinearLayout>
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.TutorU.Card.Flotante"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginBottom="8dp">
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:clipToPadding="false"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="12dp"
-                android:scrollbars="none">
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/button2"
-                        style="@style/Widget.TutorU.ButtonSmall"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:text="Requiere Atención"
-                        android:layout_marginEnd="8dp"
-                        android:paddingHorizontal="16dp"/>
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/button3"
-                        style="@style/Widget.TutorU.ButtonSmallOutlined"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:text="Fecha"
-                        android:layout_marginEnd="8dp"
-                        android:paddingHorizontal="16dp"/>
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/button"
-                        style="@style/Widget.TutorU.ButtonSmallOutlined"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:text="Usuario"
-                        android:layout_marginEnd="8dp"
-                        android:paddingHorizontal="16dp"/>
-                </LinearLayout>
-            </HorizontalScrollView>
-        </com.google.android.material.card.MaterialCardView>
-    </com.google.android.material.appbar.AppBarLayout>
-    <FrameLayout
+        layout="@layout/encabezado_seccion" />
+
+    <HorizontalScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior">
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvBitacora"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="24dp"
-            android:visibility="gone"/>
-        <ProgressBar
-            android:id="@+id/progress"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="-24dp"
+        android:paddingHorizontal="20dp"
+        android:scrollbars="none">
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/grupoFiltros"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="32dp"
-            android:visibility="gone"/>
-        <TextView
-            android:id="@+id/tvVacio"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@color/ink"
-            android:textSize="14sp"
-            android:layout_gravity="center_horizontal"
-            android:layout_margin="32dp"
-            android:background="@drawable/bg_info_suave"
-            android:gravity="center"
-            android:padding="24dp"
-            android:text="Todavía no hay eventos registrados."
-            android:visibility="gone"/>
-        <LinearLayout
-            android:id="@+id/layoutError"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_gravity="center_horizontal"
-            android:gravity="center_horizontal"
-            android:padding="32dp"
-            android:visibility="gone">
-            <TextView
-                android:id="@+id/tvError"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="@color/ink"
-                android:textSize="14sp"
-                android:gravity="center"
-                tools:text="No se pudo cargar la información."/>
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnReintentar"
-                style="@style/Widget.TutorU.ButtonSmall"
+            app:singleLine="true"
+            app:singleSelection="true"
+            app:selectionRequired="false">
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipAtencion"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minHeight="44dp"
-                android:text="Reintentar"
-                android:layout_marginTop="12dp"
-                android:paddingHorizontal="24dp"/>
-        </LinearLayout>
-    </FrameLayout>
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+                android:layout_height="48dp"
+                style="@style/Widget.TutorU.Chip"
+                android:text="@string/admin_requiere_atencion"
+                android:checkable="true" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+    <ProgressBar
+        android:id="@+id/progress"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="center"
+        android:visibility="gone" />
+
+    <include
+        android:id="@+id/estadoVacio"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        layout="@layout/estado_vacio"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvBitacora"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="24dp"
+        android:clipToPadding="false"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        android:visibility="gone" />
+</LinearLayout>

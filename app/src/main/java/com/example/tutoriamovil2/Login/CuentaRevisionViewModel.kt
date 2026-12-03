@@ -39,6 +39,9 @@ class CuentaRevisionViewModel(app: Application) : AndroidViewModel(app) {
     private val _enviando = MutableLiveData(false)
     val enviando: LiveData<Boolean> = _enviando
 
+    private val _erroresCampos = MutableLiveData<Map<String, List<String>>>(emptyMap())
+    val erroresCampos: LiveData<Map<String, List<String>>> = _erroresCampos
+
     private val _sesionCerrada = MutableLiveData(false)
     val sesionCerrada: LiveData<Boolean> = _sesionCerrada
 
@@ -80,11 +83,18 @@ class CuentaRevisionViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun reenviar(campusId: Long, numeroCuenta: String, foto: FotoElegida?) {
+        if (_enviando.value == true) return
+        _erroresCampos.value = emptyMap()
         val digitos = ReglasCuenta.soloDigitos(numeroCuenta)
         when {
-            campusId <= 0L -> return avisar(getApplication<Application>().getString(com.example.tutoriamovil2.R.string.cuenta_elegi_campus))
-            !ReglasCuenta.numeroCuentaValido(digitos) ->
-                return avisar(getApplication<Application>().getString(com.example.tutoriamovil2.R.string.cuenta_numero_digitos, ReglasCuenta.DIGITOS_NUMERO_CUENTA))
+            campusId <= 0L -> {
+                _erroresCampos.value = mapOf("campus_id" to listOf(getApplication<Application>().getString(com.example.tutoriamovil2.R.string.cuenta_elegi_campus)))
+                return
+            }
+            !ReglasCuenta.numeroCuentaValido(digitos) -> {
+                _erroresCampos.value = mapOf("numero_cuenta" to listOf(getApplication<Application>().getString(com.example.tutoriamovil2.R.string.cuenta_numero_digitos, ReglasCuenta.DIGITOS_NUMERO_CUENTA)))
+                return
+            }
         }
         _enviando.value = true
         viewModelScope.launch {
@@ -96,7 +106,9 @@ class CuentaRevisionViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 is Resultado.ErrorValidacion -> {
                     _enviando.value = false
-                    _aviso.value = r.errores.values.firstOrNull()?.firstOrNull() ?: r.mensaje
+                    _erroresCampos.value = r.errores
+                    val restantes = r.errores.filterKeys { it != "campus_id" && it != "numero_cuenta" }
+                    if (restantes.isNotEmpty() || r.errores.isEmpty()) _aviso.value = restantes.values.firstOrNull()?.firstOrNull() ?: r.mensaje
                 }
                 else -> {
                     _enviando.value = false
@@ -118,9 +130,6 @@ class CuentaRevisionViewModel(app: Application) : AndroidViewModel(app) {
         _aviso.value = null
     }
 
-    private fun avisar(mensaje: String) {
-        _aviso.value = mensaje
-    }
 }
 
 sealed class EstadoRevision {

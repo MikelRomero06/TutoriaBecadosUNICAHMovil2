@@ -3,13 +3,13 @@
     <item
         android:id="@+id/tutorAgendaFragment"
         android:icon="@drawable/sel_nav_tutorias"
-        android:title="Agenda" />
+        android:title="@string/agenda_titulo" />
     <item
         android:id="@+id/tutorHorariosFragment"
         android:icon="@drawable/sel_nav_horarios"
-        android:title="Horarios" />
+        android:title="@string/perfil_horarios" />
     <item
         android:id="@+id/tutorPerfilFragment"
         android:icon="@drawable/sel_nav_perfil"
-        android:title="Perfil" />
+        android:title="@string/gestion_perfil" />
 </menu>

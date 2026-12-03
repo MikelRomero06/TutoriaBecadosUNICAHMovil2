@@ -66,7 +66,7 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
     fun enviarCodigo(usuario: String) {
         val limpio = usuario.trim().lowercase()
         if (limpio.isEmpty()) {
-            _correoEstado.value = PasoRegistro.Error("Escribí tu usuario de correo.")
+            _correoEstado.value = PasoRegistro.Error("Escriba su usuario de correo.")
             return
         }
         correo = "$limpio@unicah.edu"
@@ -77,7 +77,7 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
                     reenviarEnSegundos = r.dato.reenviarEnSegundos ?: 60
                     _correoEstado.value = PasoRegistro.Ok
                 }
-                else -> _correoEstado.value = PasoRegistro.Error(mensajeDe(r))
+                else -> _correoEstado.value = PasoRegistro.Error(mensajeDe(r), (r as? Resultado.ErrorValidacion)?.errores.orEmpty())
             }
         }
     }
@@ -90,7 +90,7 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
 
     fun verificarCodigo(codigo: String) {
         if (codigo.length != 6) {
-            _codigoEstado.value = PasoRegistro.Error("Escribí los 6 dígitos del código.")
+            _codigoEstado.value = PasoRegistro.Error("Escriba los 6 dígitos del código.")
             return
         }
         _codigoEstado.value = PasoRegistro.Cargando
@@ -100,7 +100,7 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
                     registroToken = r.dato.registroToken
                     _codigoEstado.value = PasoRegistro.Ok
                 }
-                else -> _codigoEstado.value = PasoRegistro.Error(mensajeDe(r))
+                else -> _codigoEstado.value = PasoRegistro.Error(mensajeDe(r), (r as? Resultado.ErrorValidacion)?.errores.orEmpty())
             }
         }
     }
@@ -113,7 +113,7 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
                     reenviarEnSegundos = r.dato.reenviarEnSegundos ?: 60
                     _codigoEstado.value = PasoRegistro.Reenviado
                 }
-                else -> _codigoEstado.value = PasoRegistro.Error(mensajeDe(r))
+                else -> _codigoEstado.value = PasoRegistro.Error(mensajeDe(r), (r as? Resultado.ErrorValidacion)?.errores.orEmpty())
             }
         }
     }
@@ -136,7 +136,7 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
                     carreras = r.dato.data
                     _carrerasEstado.value = PasoRegistro.Ok
                 }
-                else -> _carrerasEstado.value = PasoRegistro.Error(mensajeDe(r))
+                else -> _carrerasEstado.value = PasoRegistro.Error(mensajeDe(r), (r as? Resultado.ErrorValidacion)?.errores.orEmpty())
             }
         }
     }
@@ -153,7 +153,7 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
                     campus = r.dato.data
                     _campusEstado.value = PasoRegistro.Ok
                 }
-                else -> _campusEstado.value = PasoRegistro.Error(mensajeDe(r))
+                else -> _campusEstado.value = PasoRegistro.Error(mensajeDe(r), (r as? Resultado.ErrorValidacion)?.errores.orEmpty())
             }
         }
     }
@@ -173,8 +173,8 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
         val cuentaDigitos = ReglasCuenta.soloDigitos(numeroCuenta)
         when {
             nombreLimpio.isEmpty() -> return error("El nombre es obligatorio.")
-            carreraId <= 0L -> return error("Elegí tu carrera.")
-            campusId <= 0L -> return error("Elegí tu campus.")
+            carreraId <= 0L -> return error("Elija su carrera.")
+            campusId <= 0L -> return error("Elija su campus.")
             !ReglasCuenta.numeroCuentaValido(cuentaDigitos) ->
                 return error("El número de cuenta debe tener ${ReglasCuenta.DIGITOS_NUMERO_CUENTA} dígitos.")
             telefonoDigitos.length != 8 -> return error("El teléfono debe tener 8 dígitos.")
@@ -204,7 +204,7 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
                 usuarioCreado = r.dato.usuario
                 _completarEstado.value = PasoRegistro.Ok
             } else {
-                _completarEstado.value = PasoRegistro.Error(mensajeDe(r))
+                _completarEstado.value = PasoRegistro.Error(mensajeDe(r), (r as? Resultado.ErrorValidacion)?.errores.orEmpty())
             }
         }
     }
@@ -239,7 +239,7 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
     private fun mensajeDe(resultado: Resultado<*>): String = when (resultado) {
         is Resultado.ErrorValidacion ->
             resultado.errores.values.firstOrNull()?.firstOrNull() ?: resultado.mensaje
-        is Resultado.NoAutorizado -> "No autorizado. Pedí un código nuevo."
+        is Resultado.NoAutorizado -> "No autorizado. Pida un código nuevo."
         is Resultado.ErrorApi -> resultado.mensaje
         is Resultado.ErrorRed -> resultado.mensaje
         is Resultado.Exito -> ""
@@ -251,5 +251,5 @@ sealed class PasoRegistro {
     data object Cargando : PasoRegistro()
     data object Ok : PasoRegistro()
     data object Reenviado : PasoRegistro()
-    data class Error(val mensaje: String) : PasoRegistro()
+    data class Error(val mensaje: String, val campos: Map<String, List<String>> = emptyMap()) : PasoRegistro()
 }

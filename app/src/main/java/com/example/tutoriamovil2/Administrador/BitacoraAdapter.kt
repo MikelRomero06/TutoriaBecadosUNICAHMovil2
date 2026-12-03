@@ -25,11 +25,15 @@ class BitacoraAdapter(
         val ctx = holder.itemView.context
         val b = holder.b
 
+        b.tvEvento.text = nombreEvento(ctx, item.tipoEvento)
         b.tvFecha.text = fechaHoraIso(item.creadaEn)
         b.tvAtencion.isVisible = item.requiereAtencion && !item.revisado
 
         val actor = item.actor?.name?.ifBlank { null }
-        val detalle = item.detalle?.ifBlank { null }.orEmpty()
+        // Algunos eventos guardan el mismo código como detalle; no se repite bajo el título.
+        val detalle = item.detalle?.ifBlank { null }
+            ?.takeUnless { it.equals(item.tipoEvento, ignoreCase = true) }
+            .orEmpty()
         b.tvDetalle.text =
             if (actor == null) detalle
             else if (detalle.isEmpty()) actor

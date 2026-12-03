@@ -13,6 +13,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.databinding.FragmentAdminNoRealizadasBinding
 import com.example.tutoriamovil2.red.dto.NoRealizadaDto
 
@@ -43,20 +44,18 @@ class AdminNoRealizadas : Fragment() {
             }
         })
 
-        binding.btnBack.setOnClickListener { findNavController().navigateUp() }
-        binding.btnReintentar.setOnClickListener { viewModel.recargar() }
+        configurarEncabezado(binding.encabezado, R.string.admin_nr_titulo, R.string.admin_nr_subtitulo)
+        binding.estadoVacio.btnReintentar.setOnClickListener { viewModel.recargar() }
         binding.btnTodas.setOnClickListener { viewModel.elegirFiltro(FiltroNoRealizada.TODAS) }
         binding.btnTutor.setOnClickListener { viewModel.elegirFiltro(FiltroNoRealizada.TUTOR) }
         binding.btnEstudiante.setOnClickListener { viewModel.elegirFiltro(FiltroNoRealizada.ESTUDIANTE) }
         binding.btnInasistencias.setOnClickListener { viewModel.elegirFiltro(FiltroNoRealizada.INASISTENCIAS) }
-        // No hay desglose en la API, solo el total.
-        binding.tvPeriodBreakdown.isVisible = false
 
         viewModel.filtro.observe(viewLifecycleOwner) { filtro ->
-            binding.btnTodas.marcarFiltro(filtro == FiltroNoRealizada.TODAS)
-            binding.btnTutor.marcarFiltro(filtro == FiltroNoRealizada.TUTOR)
-            binding.btnEstudiante.marcarFiltro(filtro == FiltroNoRealizada.ESTUDIANTE)
-            binding.btnInasistencias.marcarFiltro(filtro == FiltroNoRealizada.INASISTENCIAS)
+            binding.btnTodas.isChecked = filtro == FiltroNoRealizada.TODAS
+            binding.btnTutor.isChecked = filtro == FiltroNoRealizada.TUTOR
+            binding.btnEstudiante.isChecked = filtro == FiltroNoRealizada.ESTUDIANTE
+            binding.btnInasistencias.isChecked = filtro == FiltroNoRealizada.INASISTENCIAS
         }
         viewModel.total.observe(viewLifecycleOwner) {
             binding.tvPeriodTotal.text = getString(R.string.admin_nr_total, it)
@@ -64,14 +63,14 @@ class AdminNoRealizadas : Fragment() {
         viewModel.estado.observe(viewLifecycleOwner) { estado ->
             binding.progress.isVisible = estado is EstadoLista.Cargando
             binding.rvNoRealizadas.isVisible = estado is EstadoLista.Exito
-            binding.tvVacio.isVisible = estado is EstadoLista.Vacio
-            binding.layoutError.isVisible = estado is EstadoLista.Error
+            binding.estadoVacio.root.isVisible = estado is EstadoLista.Vacio || estado is EstadoLista.Error
+            binding.estadoVacio.btnReintentar.isVisible = estado is EstadoLista.Error
             when (estado) {
                 is EstadoLista.Exito -> adapter.submitList(estado.items)
-                is EstadoLista.Error -> binding.tvError.text = estado.mensaje
+                is EstadoLista.Error -> binding.estadoVacio.tvMensaje.text = estado.mensaje
                 EstadoLista.Vacio -> {
                     adapter.submitList(emptyList())
-                    binding.tvVacio.setText(R.string.admin_nr_vacio)
+                    binding.estadoVacio.tvMensaje.setText(R.string.admin_nr_vacio)
                 }
                 EstadoLista.Cargando -> Unit
             }

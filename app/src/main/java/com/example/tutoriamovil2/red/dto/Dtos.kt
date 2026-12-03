@@ -37,6 +37,7 @@ data class UsuarioDto(
     @SerializedName("numero_cuenta") val numeroCuenta: String? = null,
     @SerializedName("es_validador") val esValidador: Boolean = false,
     @SerializedName("es_admin_principal") val esAdminPrincipal: Boolean = false,
+    @SerializedName("revision_solicitada_at") val revisionSolicitadaEn: String? = null,
 )
 
 /** Valores de `estado_cuenta`: mientras esté en uno de los dos primeros el usuario no puede usar la app. */

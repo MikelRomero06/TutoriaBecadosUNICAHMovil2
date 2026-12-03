@@ -1,5 +1,9 @@
 package com.example.tutoriamovil2.Login
 
+import com.example.tutoriamovil2.base.prepararCampos
+import com.example.tutoriamovil2.base.mostrarErrorCampo
+import androidx.core.widget.doAfterTextChanged
+import com.example.tutoriamovil2.base.confirmarCerrarSesion
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -17,7 +21,7 @@ import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.data.FotoElegida
 import com.example.tutoriamovil2.databinding.FragmentCuentaRevisionBinding
 
-/** Cuenta pendiente ("Tu cuenta está en revisión") o rechazada (motivo + corregir y reenviar). */
+/** Cuenta pendiente ("Su cuenta está en revisión") o rechazada (motivo + corregir y reenviar). */
 class CuentaRevisionFragment : Fragment() {
 
     private var _binding: FragmentCuentaRevisionBinding? = null
@@ -53,10 +57,16 @@ class CuentaRevisionFragment : Fragment() {
 
         binding.btnActualizar.setOnClickListener { viewModel.cargar() }
         binding.btnReintentar.setOnClickListener { viewModel.cargar() }
-        binding.btnCerrarSesion.setOnClickListener { viewModel.cerrarSesion() }
-        binding.btnCerrarSesionRechazada.setOnClickListener { viewModel.cerrarSesion() }
+        binding.btnCerrarSesion.setOnClickListener { confirmarCerrarSesion(this) { viewModel.cerrarSesion() } }
+        binding.btnCerrarSesionRechazada.setOnClickListener { confirmarCerrarSesion(this) { viewModel.cerrarSesion() } }
         binding.btnAgregarFoto.setOnClickListener { elegirFoto.launch("image/*") }
+        prepararCampos(listOf(binding.etNumeroCuenta), binding.btnReenviar, binding.tvError)
+        binding.spinnerCampus.doAfterTextChanged {
+            binding.spinnerCampus.mostrarErrorCampo(null)
+            binding.tvError.visibility = View.GONE
+        }
         binding.btnReenviar.setOnClickListener {
+            if (!binding.btnReenviar.isEnabled) return@setOnClickListener
             binding.tvError.visibility = View.GONE
             viewModel.reenviar(
                 campusId = campusId,
@@ -71,6 +81,10 @@ class CuentaRevisionFragment : Fragment() {
             campusId = usuario.campus?.id ?: 0L
             binding.etNumeroCuenta.setText(usuario.numeroCuenta.orEmpty())
             llenarCampus()
+        }
+        viewModel.erroresCampos.observe(viewLifecycleOwner) { errores ->
+            binding.spinnerCampus.mostrarErrorCampo(errores["campus_id"]?.firstOrNull())
+            binding.etNumeroCuenta.mostrarErrorCampo(errores["numero_cuenta"]?.firstOrNull())
         }
         viewModel.enviando.observe(viewLifecycleOwner) { enviando ->
             binding.progress.visibility = if (enviando) View.VISIBLE else View.GONE

@@ -63,8 +63,10 @@ class PerfilEstudianteFragment : Fragment() {
         viewModel.estadoFoto.observe(viewLifecycleOwner) { pintarEstadoFoto(it) }
 
         binding.btnCerrarSesion.setOnClickListener {
-            binding.btnCerrarSesion.isEnabled = false
-            viewModel.cerrarSesion()
+            com.example.tutoriamovil2.base.confirmarCerrarSesion(this) {
+                binding.btnCerrarSesion.isEnabled = false
+                viewModel.cerrarSesion()
+            }
         }
 
         viewModel.sesionCerrada.observe(viewLifecycleOwner) { cerrada ->

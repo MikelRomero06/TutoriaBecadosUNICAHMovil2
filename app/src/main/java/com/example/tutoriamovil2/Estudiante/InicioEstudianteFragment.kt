@@ -67,7 +67,7 @@ class InicioEstudianteFragment : Fragment() {
             binding.grupoVacio.isVisible = estado is EstadoInicio.Error
             when (estado) {
                 is EstadoInicio.Listo -> mostrar(estado.datos)
-                is EstadoInicio.Error -> binding.tvEstado.text = estado.mensaje
+                is EstadoInicio.Error -> binding.tvMensajeEstado.text = estado.mensaje
                 EstadoInicio.Cargando -> Unit
             }
         }
@@ -104,6 +104,8 @@ class InicioEstudianteFragment : Fragment() {
         citaciones.submitList(datos.citaciones)
 
         val proxima = datos.proxima
+        val porConfirmar = proxima != null && esperaConfirmacion(proxima)
+        binding.tvTituloProxima.setText(if (porConfirmar) R.string.inicio_por_confirmar_titulo else R.string.inicio_proxima_titulo)
         binding.proxima.root.isVisible = proxima != null
         binding.cardSinProxima.isVisible = proxima == null
         if (proxima != null) {
@@ -111,13 +113,13 @@ class InicioEstudianteFragment : Fragment() {
                 CargadorFotos.mostrar(viewLifecycleOwner.lifecycleScope, imagen, url)
             }
         } else {
-            binding.tvSinProxima.text = datos.proximaError ?: "No tenés tutorías próximas."
+            binding.tvSinProxima.text = datos.proximaError ?: "No tiene tutorías próximas."
         }
 
         tutores.submitList(datos.tutores)
         binding.rvTutores.isVisible = datos.tutores.isNotEmpty()
         binding.tvSinTutores.isVisible = datos.tutores.isEmpty()
-        binding.tvSinTutores.text = datos.tutoresError ?: "Todavía no hay tutores aprobados en tu carrera."
+        binding.tvSinTutores.text = datos.tutoresError ?: "Todavía no hay tutores aprobados en su carrera."
     }
 
     /** Cambia de pestaña en la barra inferior, igual que si la persona la tocara. */

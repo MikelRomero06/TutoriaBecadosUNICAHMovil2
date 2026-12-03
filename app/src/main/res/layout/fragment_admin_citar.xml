@@ -16,7 +16,7 @@
         <ImageButton
             android:id="@+id/btnBack"
             style="@style/TutorU.BotonVidrio"
-            android:contentDescription="Volver"
+            android:contentDescription="@string/volver"
             android:src="@drawable/ic_back"/>
         <LinearLayout
             android:layout_width="0dp"
@@ -28,13 +28,13 @@
                 style="@style/TutorU.Encabezado.Titulo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Nueva citación"
+                android:text="@string/fragment_admin_citar_texto_1"
                 android:textSize="22sp"/>
             <TextView
                 style="@style/TutorU.Encabezado.Subtitulo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Completa los datos de la reunión"/>
+                android:text="@string/fragment_admin_citar_texto_2"/>
         </LinearLayout>
     </LinearLayout>
     <androidx.core.widget.NestedScrollView
@@ -75,7 +75,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:layout_marginBottom="8dp"
-                        android:text="¿A quién se cita?"/>
+                        android:text="@string/fragment_admin_citar_texto_3"/>
                     <RadioGroup
                         android:id="@+id/rgCitado"
                         android:layout_width="match_parent"
@@ -87,7 +87,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:minHeight="48dp"
-                            android:text="Tutor"
+                            android:text="@string/admin_filtro_tutor"
                             android:textColor="@color/ink"/>
                         <RadioButton
                             android:id="@+id/rbEstudiante"
@@ -95,7 +95,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:minHeight="48dp"
-                            android:text="Estudiante"
+                            android:text="@string/admin_filtro_estudiante"
                             android:textColor="@color/ink"/>
                     </RadioGroup>
                     <TextView
@@ -104,7 +104,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:layout_marginBottom="8dp"
-                        android:text="Motivo"/>
+                        android:text="@string/cuenta_rechazada_motivo_label"/>
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilMotivo"
                         style="@style/Widget.TutorU.Input"
@@ -114,7 +114,7 @@
                             android:id="@+id/etMotivo"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="Escribe el motivo de la citación"
+                            android:hint="@string/fragment_admin_citar_texto_7"
                             android:inputType="textMultiLine|textCapSentences"
                             android:minLines="3"
                             android:gravity="top|start"/>
@@ -125,7 +125,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:layout_marginBottom="8dp"
-                        android:text="Fecha y hora"/>
+                        android:text="@string/fragment_admin_citar_texto_8"/>
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -145,7 +145,7 @@
                                     android:id="@+id/etFecha"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:hint="Fecha"
+                                    android:hint="@string/fragment_admin_citar_texto_9"
                                     android:inputType="none"
                                     android:focusable="false"
                                     android:cursorVisible="false"/>
@@ -166,7 +166,7 @@
                                     android:id="@+id/etHora"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:hint="Hora"
+                                    android:hint="@string/fragment_admin_citar_texto_10"
                                     android:inputType="none"
                                     android:focusable="false"
                                     android:cursorVisible="false"/>
@@ -179,7 +179,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:layout_marginBottom="8dp"
-                        android:text="Lugar"/>
+                        android:text="@string/fragment_admin_citar_texto_11"/>
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilLugar"
                         style="@style/Widget.TutorU.Input"
@@ -189,7 +189,7 @@
                             android:id="@+id/etLugar"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="Aula u oficina"
+                            android:hint="@string/fragment_admin_citar_texto_12"
                             android:inputType="textCapSentences"
                             android:maxLines="1"/>
                     </com.google.android.material.textfield.TextInputLayout>
@@ -209,7 +209,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="20dp"
                 android:layout_marginTop="8dp"
-                android:text="Crear citación"/>
+                android:text="@string/fragment_admin_citar_texto_13"/>
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancelar"
                 style="@style/Widget.TutorU.ButtonOutlined"
@@ -217,7 +217,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="20dp"
                 android:layout_marginTop="8dp"
-                android:text="Cancelar"/>
+                android:text="@string/cancelar_comun"/>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>
