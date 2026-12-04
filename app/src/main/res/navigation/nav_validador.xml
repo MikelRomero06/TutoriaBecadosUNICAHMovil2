@@ -8,4 +8,5 @@
     </fragment>
     <fragment android:id="@+id/gestionPerfil" android:name="com.example.tutoriamovil2.Administrador.GestionPerfil" android:label="@string/gestion_perfil" />
     <fragment android:id="@+id/cambiarPassword" android:name="com.example.tutoriamovil2.perfil.CambiarPasswordFragment" android:label="Cambiar contraseña" />
+    <fragment android:id="@+id/adminEdiciones" android:name="com.example.tutoriamovil2.Administrador.AdminEdiciones" android:label="@string/gestion_ediciones" />
 </navigation>
