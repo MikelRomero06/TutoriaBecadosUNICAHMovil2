@@ -221,6 +221,12 @@
                                 android:text="@string/admin_estudiantes_registrados"
                                 android:textColor="@color/grey"
                                 android:textSize="12sp" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/admin_tutores_aparte"
+                                android:textColor="@color/grey"
+                                android:textSize="11sp" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                     <com.google.android.material.card.MaterialCardView

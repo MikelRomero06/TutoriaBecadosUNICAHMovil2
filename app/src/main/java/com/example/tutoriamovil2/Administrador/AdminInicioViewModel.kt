@@ -54,6 +54,6 @@ class AdminInicioViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         fun subtitulo(esPrincipal: Boolean, campus: String?, programa: String): String =
-            if (esPrincipal) programa else campus.orEmpty()
+            campus?.takeIf(String::isNotBlank) ?: programa
     }
 }

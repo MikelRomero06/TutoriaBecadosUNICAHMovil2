@@ -727,7 +727,8 @@
     <string name="buzon_admin_enviar_respuesta">Enviar respuesta</string>
     <string name="buzon_admin_contexto_citar">Envío: %1$s</string>
     <string name="buzon_admin_tutoria_partes">Tutor: %1$s · Estudiante: %2$s</string>
-    <string name="admin_estudiantes_registrados">Estudiantes registrados</string>
+    <string name="admin_estudiantes_registrados">Estudiantes (sin ser tutores)</string>
+    <string name="admin_tutores_aparte">Los tutores se cuentan aparte.</string>
     <string name="admin_tutores_registrados">Tutores registrados</string>
     <string name="admin_todo_programa">Todo el programa</string>
     <string name="admin_catalogo_titulo">Agregar clases</string>

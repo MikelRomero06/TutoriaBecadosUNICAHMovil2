@@ -24,9 +24,9 @@ class AdminContadoresRegistradosTest {
     }
 
     @Test
-    fun `subtitulo distingue programa y campus`() {
-        assertEquals("Todo el programa", AdminInicioViewModel.subtitulo(true, "Campus Uno", "Todo el programa"))
+    fun `subtitulo usa campus para administrador principal y de campus`() {
+        assertEquals("Campus Uno", AdminInicioViewModel.subtitulo(true, "Campus Uno", "Todo el programa"))
         assertEquals("Campus Uno", AdminInicioViewModel.subtitulo(false, "Campus Uno", "Todo el programa"))
-        assertEquals("", AdminInicioViewModel.subtitulo(false, null, "Todo el programa"))
+        assertEquals("Todo el programa", AdminInicioViewModel.subtitulo(true, null, "Todo el programa"))
     }
 }
