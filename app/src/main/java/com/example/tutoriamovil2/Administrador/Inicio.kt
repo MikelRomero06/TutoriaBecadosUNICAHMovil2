@@ -46,6 +46,9 @@ class Inicio : Fragment() {
         binding.cardAprobaciones.setOnClickListener { irA(R.id.adminAprobaciones) }
         binding.cardNoRealizadas.setOnClickListener { irA(R.id.adminNoRealizadas) }
         binding.cardEventos.setOnClickListener { irA(R.id.adminBitacora) }
+        viewModel.subtituloPrograma.observe(viewLifecycleOwner) {
+            if (it.isNotBlank()) binding.tvSubtituloRegistrados.text = it
+        }
 
         viewModel.estado.observe(viewLifecycleOwner) { estado ->
             binding.progress.isVisible = estado is EstadoAdminInicio.Cargando
@@ -61,6 +64,8 @@ class Inicio : Fragment() {
                     binding.tvNoRealizadas.text = c.noRealizadasSinRevisar.toString()
                     binding.tvEventos.text = c.eventosSinRevisar.toString()
                     binding.tvHoyTotal.text = maxOf(c.tutoriasHoy, estado.tutorias.size).toString()
+                    binding.tvEstudiantesRegistrados.text = c.estudiantesRegistrados.toString()
+                    binding.tvTutoresRegistrados.text = c.tutoresRegistrados.toString()
                     adapter.submitList(estado.tutorias)
                     binding.rvTutoriasHoy.isVisible = estado.tutorias.isNotEmpty()
                     binding.vacioHoy.root.isVisible = estado.tutorias.isEmpty()

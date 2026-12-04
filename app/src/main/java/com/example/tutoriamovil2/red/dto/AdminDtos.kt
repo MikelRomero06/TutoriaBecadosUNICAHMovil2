@@ -11,6 +11,8 @@ data class AdminContadoresDto(
     @SerializedName("fotos_pendientes") val fotosPendientes: Int = 0,
     @SerializedName("aprobaciones_pendientes") val aprobacionesPendientes: Int = 0,
     @SerializedName("sugerencias_sin_responder") val sugerenciasSinResponder: Int = 0,
+    @SerializedName("estudiantes_registrados") val estudiantesRegistrados: Int = 0,
+    @SerializedName("tutores_registrados") val tutoresRegistrados: Int = 0,
 )
 
 /** `GET admin/resumen`: fecha, contadores y las tutorías de hoy (mismo formato que `TutoriaDto`). */
