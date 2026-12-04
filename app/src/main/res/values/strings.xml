@@ -518,6 +518,7 @@
     <string name="personal_nuevo_administrador">Nuevo administrador</string>
     <string name="personal_subtitulo_validadores">Personas que revisan cuentas y fotos de su campus.</string>
     <string name="personal_subtitulo_administradores">Administradores de Bienestar por campus.</string>
+    <string name="personal_admin_campus_ayuda">El nuevo administrador quedará en su campus.</string>
     <string name="personal_desactivar_mensaje">%1$s no podrá ingresar hasta que lo active de nuevo.</string>
     <string name="personal_activar_mensaje">%1$s podrá ingresar de nuevo a la app.</string>
     <string name="historial_ver_proximas">Ver próximas tutorías</string>

@@ -14,8 +14,8 @@ import com.example.tutoriamovil2.red.dto.UsuarioDto
 class PersonalAdapter(
     private val alCambiarEstado: (UsuarioDto) -> Unit,
     private val alRestablecer: (UsuarioDto) -> Unit,
-    // La lista de administradores es solo de consulta.
-    private val conAcciones: Boolean = true,
+    private val conRestablecer: Boolean = true,
+    private var puedeCambiarEstado: Boolean = true,
 ) : RecyclerView.Adapter<PersonalAdapter.Fila>() {
     private var usuarios = emptyList<UsuarioDto>()
     private var bloqueado = false
@@ -27,6 +27,11 @@ class PersonalAdapter(
 
     fun bloquear(valor: Boolean) {
         bloqueado = valor
+        notifyDataSetChanged()
+    }
+
+    fun permitirCambioEstado(valor: Boolean) {
+        puedeCambiarEstado = valor
         notifyDataSetChanged()
     }
 
@@ -43,9 +48,9 @@ class PersonalAdapter(
         tvEstado.setText(if (u.activo) R.string.gestion_activo else R.string.gestion_inactivo)
         tvEstado.setTextColor(ContextCompat.getColor(root.context, if (u.activo) R.color.success else R.color.grey))
         tvEstado.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(root.context, if (u.activo) R.color.success_container else R.color.line))
-        btnRestablecer.isVisible = conAcciones
-        btnDesactivar.isVisible = conAcciones && u.activo
-        btnActivar.isVisible = conAcciones && !u.activo
+        btnRestablecer.isVisible = conRestablecer
+        btnDesactivar.isVisible = puedeCambiarEstado && u.activo
+        btnActivar.isVisible = puedeCambiarEstado && !u.activo
         btnRestablecer.isEnabled = !bloqueado
         btnDesactivar.isEnabled = !bloqueado
         btnActivar.isEnabled = !bloqueado

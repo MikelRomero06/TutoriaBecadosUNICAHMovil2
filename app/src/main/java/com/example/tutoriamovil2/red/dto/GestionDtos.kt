@@ -14,7 +14,12 @@ data class CrearPersonalPeticion(
     @SerializedName("campus_id") val campusId: Long? = null,
     val rol: String? = null,
     @SerializedName("es_admin_principal") val esAdminPrincipal: Boolean? = null,
-)
+) {
+    companion object {
+        fun paraAdminCampus(name: String, email: String, password: String, confirmacion: String) =
+            CrearPersonalPeticion(name, email, password, confirmacion, rol = "ADMIN")
+    }
+}
 data class RestablecerClavePeticion(
     val password: String,
     @SerializedName("password_confirmation") val confirmacion: String,

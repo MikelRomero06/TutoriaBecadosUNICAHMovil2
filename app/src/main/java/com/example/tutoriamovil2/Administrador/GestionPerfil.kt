@@ -93,7 +93,7 @@ class AdminMas : BaseFragment<FragmentAdminMasBinding>(FragmentAdminMasBinding::
             binding.tvNombre.text = u.name
             binding.tvCorreo.text = u.email
             binding.tvCampus.text = u.campus?.nombre ?: getString(R.string.cuenta_sin_dato)
-            binding.filaAdministradores.isVisible = u.esAdminPrincipal
+            binding.filaAdministradores.isVisible = PersonalViewModel.puedeVerAdministradores(u.rol)
         }
         modelo.saliendo.observe(viewLifecycleOwner) { binding.btnCerrarSesion.isEnabled = !it }
         modelo.cerrada.observe(viewLifecycleOwner) {

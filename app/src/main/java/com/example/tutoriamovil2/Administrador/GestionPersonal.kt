@@ -40,7 +40,12 @@ class GestionPersonal : BaseFragment<FragmentGestionPersonalBinding>(FragmentGes
         )
         binding.btnNuevo.setText(if (admins) R.string.personal_nuevo_administrador else R.string.personal_nuevo_validador)
         binding.btnNuevo.setOnClickListener { crear() }
-        adaptador = PersonalAdapter(::confirmarCambioEstado, { restablecer(it.id) }, conAcciones = !admins)
+        adaptador = PersonalAdapter(
+            ::confirmarCambioEstado,
+            { restablecer(it.id) },
+            conRestablecer = !admins,
+            puedeCambiarEstado = !admins,
+        )
         binding.lista.layoutManager = LinearLayoutManager(requireContext())
         binding.lista.adapter = adaptador
         binding.estadoVacio.btnReintentar.setOnClickListener { modelo.iniciar(admins) }
@@ -58,6 +63,9 @@ class GestionPersonal : BaseFragment<FragmentGestionPersonalBinding>(FragmentGes
                 else -> ""
             }
             adaptador.mostrar(if (estado is EstadoLista.Exito) estado.items else emptyList())
+        }
+        modelo.principal.observe(viewLifecycleOwner) {
+            adaptador.permitirCambioEstado(PersonalViewModel.puedeCambiarEstadoPersonal(admins, it == true))
         }
         modelo.hayMas.observe(viewLifecycleOwner) { binding.btnMas.isVisible = it }
         modelo.cargando.observe(viewLifecycleOwner) { binding.btnMas.isEnabled = !it }
@@ -138,10 +146,12 @@ class GestionPersonal : BaseFragment<FragmentGestionPersonalBinding>(FragmentGes
         val confirmacion = vista.findViewById<EditText>(R.id.confirmacion)
         val campus = vista.findViewById<Spinner>(R.id.campus)
         val adminPrincipal = vista.findViewById<androidx.appcompat.widget.SwitchCompat>(R.id.adminPrincipal)
+        val ayudaAdminCampus = vista.findViewById<android.widget.TextView>(R.id.ayudaAdminCampus)
         // El validador queda en el campus de quien lo crea; solo el principal elige campus al crear admins.
         val elegirCampus = admins && modelo.principal.value == true
         campus.isVisible = elegirCampus
         adminPrincipal.isVisible = elegirCampus
+        ayudaAdminCampus.isVisible = admins && !elegirCampus
         val opciones = modelo.campus.value.orEmpty()
         campus.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, opciones.map { it.nombre })
         val dialogo = MaterialAlertDialogBuilder(requireContext())
@@ -156,9 +166,21 @@ class GestionPersonal : BaseFragment<FragmentGestionPersonalBinding>(FragmentGes
                     clave.text.toString() != confirmacion.text.toString() -> confirmacion.mostrarErrorCampo(getString(R.string.gestion_claves_distintas))
                     elegirCampus && opciones.isEmpty() -> Toast.makeText(requireContext(), R.string.gestion_campus_faltante, Toast.LENGTH_LONG).show()
                     else -> {
-                        modelo.crear(CrearPersonalPeticion(nombre.text.toString().trim(), correo.text.toString().trim(), clave.text.toString(), confirmacion.text.toString(),
-                            if (elegirCampus) opciones[campus.selectedItemPosition].id else null, if (admins) "ADMIN" else null,
-                            if (elegirCampus) adminPrincipal.isChecked else null))
+                        val datos = if (admins && !elegirCampus) {
+                            CrearPersonalPeticion.paraAdminCampus(
+                                nombre.text.toString().trim(), correo.text.toString().trim(),
+                                clave.text.toString(), confirmacion.text.toString(),
+                            )
+                        } else {
+                            CrearPersonalPeticion(
+                                nombre.text.toString().trim(), correo.text.toString().trim(),
+                                clave.text.toString(), confirmacion.text.toString(),
+                                if (elegirCampus) opciones[campus.selectedItemPosition].id else null,
+                                if (admins) "ADMIN" else null,
+                                if (elegirCampus) adminPrincipal.isChecked else null,
+                            )
+                        }
+                        modelo.crear(datos)
                     }
                 }
             }

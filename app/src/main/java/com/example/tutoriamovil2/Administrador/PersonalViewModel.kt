@@ -31,16 +31,19 @@ class PersonalViewModel(app: Application) : AndroidViewModel(app) {
     private var trabajo: Job? = null
     var admins = false
 
+    companion object {
+        fun puedeVerAdministradores(rol: String?): Boolean = rol == "ADMIN"
+
+        fun puedeCambiarEstadoPersonal(admins: Boolean, esAdminPrincipal: Boolean): Boolean =
+            !admins || esAdminPrincipal
+    }
+
     fun iniciar(esAdmin: Boolean) {
         admins = esAdmin
         viewModelScope.launch {
             val yo = AuthRepositorio(ApiCliente.auth(getApplication())).yo()
             if (yo is Resultado.Exito) {
                 principal.value = yo.dato.usuario.esAdminPrincipal
-                if (admins && principal.value != true) {
-                    estado.value = EstadoLista.Error(getApplication<Application>().getString(com.example.tutoriamovil2.R.string.cuenta_sin_permiso))
-                    return@launch
-                }
                 if (principal.value == true) when (val res = llamarApi({ api.campus() }) { it.data }) {
                     is Resultado.Exito -> campus.value = res.dato
                     else -> mensaje.value = res.mensajeError()
@@ -78,6 +81,10 @@ class PersonalViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
     fun cambiarActivo(u: UsuarioDto) = accion {
+        if (!PersonalViewModel.puedeCambiarEstadoPersonal(admins, principal.value == true)) {
+            mensaje.value = getApplication<Application>().getString(com.example.tutoriamovil2.R.string.cuenta_sin_permiso)
+            return@accion
+        }
         val res = llamarApi({
             when {
                 admins && u.activo -> api.desactivarAdministrador(u.id)
