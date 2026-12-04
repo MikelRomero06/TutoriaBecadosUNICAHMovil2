@@ -731,9 +731,9 @@
     <string name="admin_tutores_registrados">Tutores registrados</string>
     <string name="admin_todo_programa">Todo el programa</string>
     <string name="admin_catalogo_titulo">Agregar clases</string>
-    <string name="admin_catalogo_subtitulo">Administre las clases y facultades del programa.</string>
+    <string name="admin_catalogo_subtitulo">Administre las clases y carreras del programa.</string>
     <string name="catalogo_clases">Clases</string>
-    <string name="catalogo_facultades">Facultades</string>
+    <string name="catalogo_carreras">Carreras</string>
     <string name="catalogo_crear">Crear</string>
     <string name="catalogo_editar">Editar</string>
     <string name="catalogo_eliminar">Eliminar</string>
@@ -741,7 +741,6 @@
     <string name="catalogo_codigo">Código</string>
     <string name="catalogo_nombre">Nombre</string>
     <string name="catalogo_carrera">Carrera</string>
-    <string name="catalogo_facultad">Facultad</string>
     <string name="catalogo_id">Identificador</string>
     <string name="catalogo_buscar">Buscar por nombre o código</string>
     <string name="catalogo_guardar">Guardar</string>
@@ -752,7 +751,7 @@
     <string name="catalogo_exito">Cambios guardados.</string>
     <string name="catalogo_eliminado">Elemento eliminado.</string>
     <string name="catalogo_id_invalido">Ingrese un identificador válido.</string>
-    <string name="catalogo_datos_faltantes">No hay carreras o facultades disponibles.</string>
+    <string name="catalogo_datos_faltantes">No hay carreras disponibles.</string>
     <string name="catalogo_anterior">Anterior</string>
     <string name="catalogo_siguiente">Siguiente</string>
     <string name="catalogo_id_fila">ID %1$d</string>

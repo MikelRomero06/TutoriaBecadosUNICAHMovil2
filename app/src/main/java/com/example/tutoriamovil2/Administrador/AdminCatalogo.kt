@@ -46,7 +46,7 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
         binding.progressCatalogo.isVisible = true
         binding.contenidoCatalogo.addView(tituloSeccion(getString(R.string.catalogo_clases)))
         Accion.entries.forEach { binding.contenidoCatalogo.addView(tarjeta(true, it)) }
-        binding.contenidoCatalogo.addView(tituloSeccion(getString(R.string.catalogo_facultades)))
+        binding.contenidoCatalogo.addView(tituloSeccion(getString(R.string.catalogo_carreras)))
         Accion.entries.forEach { binding.contenidoCatalogo.addView(tarjeta(false, it)) }
 
         modelo.autorizado.observe(viewLifecycleOwner) { autorizado ->
@@ -69,7 +69,7 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
         }
         modelo.trabajando.observe(viewLifecycleOwner) { binding.progressCatalogo.isVisible = it }
         modelo.clases.observe(viewLifecycleOwner) { if (tipoConsultaClases) resultadosConsulta?.let { destino -> renderClases(destino, it) } }
-        modelo.facultades.observe(viewLifecycleOwner) { if (!tipoConsultaClases) resultadosConsulta?.let { destino -> renderFacultades(destino, it) } }
+        modelo.carrerasAdmin.observe(viewLifecycleOwner) { if (!tipoConsultaClases) resultadosConsulta?.let { destino -> renderCarreras(destino, it) } }
         modelo.meta.observe(viewLifecycleOwner) { meta ->
             val ultima = meta?.ultimaPagina ?: 1
             paginaConsulta = (meta?.paginaActual ?: 1).coerceIn(1, ultima)
@@ -150,10 +150,8 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
             val codigo = campo("codigo", R.string.catalogo_codigo)
             val nombre = campo("nombre", R.string.catalogo_nombre)
             var carrera: Spinner? = null
-            var facultad: Spinner? = null
             if (clases) {
                 carrera = spinner(panel, modelo.carreras.value.orEmpty().map { it.nombre }, R.string.catalogo_carrera)
-                facultad = spinner(panel, modelo.opcionesFacultades.value.orEmpty().map { it.nombre }, R.string.catalogo_facultad)
             }
             camposActuales = campos.mapValues { it.value.caja }
             panel.addView(boton(R.string.catalogo_guardar) {
@@ -166,15 +164,13 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
                 }
                 if (clases) {
                     val carreras = modelo.carreras.value.orEmpty()
-                    val facultades = modelo.opcionesFacultades.value.orEmpty()
-                    if (carreras.isEmpty() || facultades.isEmpty()) { Toast.makeText(requireContext(), R.string.catalogo_datos_faltantes, Toast.LENGTH_LONG).show(); return@boton }
+                    if (carreras.isEmpty()) { Toast.makeText(requireContext(), R.string.catalogo_datos_faltantes, Toast.LENGTH_LONG).show(); return@boton }
                     val carreraId = carreras[carrera!!.selectedItemPosition].id
-                    val facultadId = facultades[facultad!!.selectedItemPosition].id
-                    if (accion == Accion.CREAR) modelo.crearClase(codigoTexto, nombreTexto, carreraId, facultadId)
-                    else id?.text?.toString()?.toLongOrNull()?.let { modelo.editarClase(it, codigoTexto, nombreTexto, carreraId, facultadId) } ?: run { campos["id"]?.caja?.error = getString(R.string.catalogo_id_invalido) }
+                    if (accion == Accion.CREAR) modelo.crearClase(codigoTexto, nombreTexto, carreraId)
+                    else id?.text?.toString()?.toLongOrNull()?.let { modelo.editarClase(it, codigoTexto, nombreTexto, carreraId) } ?: run { campos["id"]?.caja?.error = getString(R.string.catalogo_id_invalido) }
                 } else {
-                    if (accion == Accion.CREAR) modelo.crearFacultad(codigoTexto, nombreTexto)
-                    else id?.text?.toString()?.toLongOrNull()?.let { modelo.editarFacultad(it, codigoTexto, nombreTexto) } ?: run { campos["id"]?.caja?.error = getString(R.string.catalogo_id_invalido) }
+                    if (accion == Accion.CREAR) modelo.crearCarrera(codigoTexto, nombreTexto)
+                    else id?.text?.toString()?.toLongOrNull()?.let { modelo.editarCarrera(it, codigoTexto, nombreTexto) } ?: run { campos["id"]?.caja?.error = getString(R.string.catalogo_id_invalido) }
                 }
             })
         } else if (accion == Accion.ELIMINAR) {
@@ -184,7 +180,7 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
                 if (valor == null) { campos["id"]?.caja?.error = getString(R.string.catalogo_id_invalido); return@boton }
                 MaterialAlertDialogBuilder(requireContext()).setMessage(R.string.catalogo_confirmar_eliminar)
                     .setNegativeButton(R.string.gestion_cancelar, null)
-                    .setPositiveButton(R.string.catalogo_eliminar) { _, _ -> if (clases) modelo.eliminarClase(valor) else modelo.eliminarFacultad(valor) }.show()
+                    .setPositiveButton(R.string.catalogo_eliminar) { _, _ -> if (clases) modelo.eliminarClase(valor) else modelo.eliminarCarrera(valor) }.show()
             })
         }
     }
@@ -222,7 +218,7 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
     private fun consultar(clases: Boolean, texto: String, pagina: Int) {
         textoConsulta = texto
         paginaConsulta = pagina.coerceAtLeast(1)
-        if (clases) modelo.buscarClases(textoConsulta, paginaConsulta) else modelo.buscarFacultades(textoConsulta, paginaConsulta)
+        if (clases) modelo.buscarClases(textoConsulta, paginaConsulta) else modelo.buscarCarreras(textoConsulta, paginaConsulta)
     }
 
     private fun renderClases(destino: LinearLayout, lista: List<ClaseCatalogoDto>) {
@@ -237,11 +233,11 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
         }
     }
 
-    private fun renderFacultades(destino: LinearLayout, lista: List<FacultadCatalogoDto>) {
+    private fun renderCarreras(destino: LinearLayout, lista: List<CarreraDto>) {
         destino.removeAllViews()
         if (lista.isEmpty()) destino.addView(texto(R.string.catalogo_sin_resultados))
-        lista.forEach { f ->
-            destino.addView(TextView(requireContext()).apply { text = "${f.codigo} · ${f.nombre} · ID ${f.id}"; textSize = 15f; setTextColor(requireContext().getColor(R.color.ink)); setPadding(dp(8), dp(10), dp(8), dp(10)) })
+        lista.forEach { carrera ->
+            destino.addView(TextView(requireContext()).apply { text = "${carrera.codigo ?: getString(R.string.admin_guion)} · ${carrera.nombre} · ID ${carrera.id}"; textSize = 15f; setTextColor(requireContext().getColor(R.color.ink)); setPadding(dp(8), dp(10), dp(8), dp(10)) })
         }
     }
 

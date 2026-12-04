@@ -5,20 +5,20 @@ import retrofit2.Response
 import retrofit2.http.*
 
 interface CatalogoApi {
-    @GET("admin/facultades")
-    suspend fun facultades(@Query("buscar") buscar: String? = null, @Query("page") pagina: Int? = 1, @Query("todas") todas: Int? = null): Response<ListaFacultadesCatalogoRespuesta>
+    @GET("admin/carreras")
+    suspend fun carreras(@Query("buscar") buscar: String? = null, @Query("page") pagina: Int? = 1, @Query("todas") todas: Int? = null): Response<ListaCarrerasCatalogoRespuesta>
 
-    @POST("admin/facultades")
-    suspend fun crearFacultad(@Body peticion: FacultadCatalogoPeticion): Response<FacultadCatalogoRespuesta>
+    @POST("admin/carreras")
+    suspend fun crearCarrera(@Body peticion: CarreraCatalogoPeticion): Response<CarreraCatalogoRespuesta>
 
-    @PUT("admin/facultades/{id}")
-    suspend fun editarFacultad(@Path("id") id: Long, @Body peticion: FacultadCatalogoPeticion): Response<FacultadCatalogoRespuesta>
+    @PUT("admin/carreras/{id}")
+    suspend fun editarCarrera(@Path("id") id: Long, @Body peticion: CarreraCatalogoPeticion): Response<CarreraCatalogoRespuesta>
 
-    @DELETE("admin/facultades/{id}")
-    suspend fun eliminarFacultad(@Path("id") id: Long): Response<Unit>
+    @DELETE("admin/carreras/{id}")
+    suspend fun eliminarCarrera(@Path("id") id: Long): Response<Unit>
 
     @GET("admin/materias")
-    suspend fun clases(@Query("buscar") buscar: String? = null, @Query("facultad_id") facultadId: Long? = null, @Query("carrera_id") carreraId: Long? = null, @Query("page") pagina: Int = 1): Response<ListaClasesCatalogoRespuesta>
+    suspend fun clases(@Query("buscar") buscar: String? = null, @Query("carrera_id") carreraId: Long? = null, @Query("page") pagina: Int = 1): Response<ListaClasesCatalogoRespuesta>
 
     @POST("admin/materias")
     suspend fun crearClase(@Body peticion: ClaseCatalogoPeticion): Response<ClaseCatalogoRespuesta>

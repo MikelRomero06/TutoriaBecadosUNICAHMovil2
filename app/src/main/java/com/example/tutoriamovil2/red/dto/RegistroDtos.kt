@@ -53,7 +53,7 @@ data class CarrerasRespuesta(
 data class CarreraDto(
     val id: Long,
     val nombre: String,
-    val facultad: String?,
+    val codigo: String? = null,
 )
 
 /** `GET auth/registro/campus` responde `{ "data": [ {...} ] }`, igual que las carreras. */
