@@ -11,10 +11,12 @@ import com.example.tutoriamovil2.red.dto.ListaCambiosFotoRespuesta
 import com.example.tutoriamovil2.red.dto.ListaNoRealizadasRespuesta
 import com.example.tutoriamovil2.red.dto.ListaPostulacionesRespuesta
 import com.example.tutoriamovil2.red.dto.ListaSugerenciasRespuesta
+import com.example.tutoriamovil2.red.dto.ListaUsuariosAdminRespuesta
 import com.example.tutoriamovil2.red.dto.MensajeRespuesta
 import com.example.tutoriamovil2.red.dto.RechazoPeticion
 import com.example.tutoriamovil2.red.dto.RespuestaSugerenciaPeticion
 import com.example.tutoriamovil2.red.dto.SugerenciaRespuesta
+import com.example.tutoriamovil2.red.dto.UsuarioCompletadasRespuesta
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -69,6 +71,12 @@ interface AdminApi {
 
     @GET("admin/resumen")
     suspend fun resumen(): Response<AdminResumenRespuesta>
+
+    @GET("admin/usuarios")
+    suspend fun usuarios(@Query("tipo") tipo: String, @Query("buscar") buscar: String? = null, @Query("page") pagina: Int = 1): Response<ListaUsuariosAdminRespuesta>
+
+    @GET("admin/usuarios/{id}/tutorias-completadas")
+    suspend fun tutoriasCompletadas(@Path("id") id: Long): Response<UsuarioCompletadasRespuesta>
 
     @GET("admin/postulaciones")
     suspend fun postulaciones(@Query("page") pagina: Int = 1): Response<ListaPostulacionesRespuesta>

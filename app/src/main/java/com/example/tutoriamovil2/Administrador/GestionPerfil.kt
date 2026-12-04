@@ -71,6 +71,7 @@ class AdminMas : BaseFragment<FragmentAdminMasBinding>(FragmentAdminMasBinding::
             findNavController().navigate(R.id.gestionPersonal, Bundle().apply { putBoolean("admins", true) })
         }
         binding.filaCatalogo.setOnClickListener { findNavController().navigate(R.id.adminCatalogo) }
+        binding.filaUsuarios.setOnClickListener { findNavController().navigate(R.id.adminUsuarios) }
         binding.filaAdministradores.isVisible = false
         binding.filaEdiciones.setOnClickListener { findNavController().navigate(R.id.adminEdiciones) }
         binding.filaEvaluaciones.setOnClickListener { findNavController().navigate(R.id.adminEvaluaciones) }

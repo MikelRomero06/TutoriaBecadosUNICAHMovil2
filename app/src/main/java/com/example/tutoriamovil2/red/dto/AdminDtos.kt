@@ -24,6 +24,38 @@ data class AdminResumenDto(
 
 data class AdminResumenRespuesta(val data: AdminResumenDto)
 
+data class UsuarioAdminDto(
+    val id: Long,
+    val name: String,
+    val email: String,
+    @SerializedName("foto_url") val fotoUrl: String? = null,
+    val carrera: CarreraUsuarioAdminDto? = null,
+    val materias: List<MateriaUsuarioAdminDto> = emptyList(),
+    @SerializedName("tutorias_completadas") val tutoriasCompletadas: Int? = null,
+)
+
+data class CarreraUsuarioAdminDto(val id: Long, val codigo: String?, val nombre: String)
+data class MateriaUsuarioAdminDto(val id: Long, val codigo: String?, val nombre: String)
+data class TutorPorClaseDto(val materia: MateriaUsuarioAdminDto, val completadas: Int)
+data class TutorCompletadasDto(
+    @SerializedName("tutor_id") val tutorId: Long,
+    val completadas: Int,
+    val horas: Int,
+    @SerializedName("ultima_completada") val ultimaCompletada: String?,
+    @SerializedName("por_clase") val porClase: List<TutorPorClaseDto> = emptyList(),
+)
+
+data class ListaUsuariosAdminRespuesta(val data: List<UsuarioAdminDto>, val meta: MetaPaginacion?)
+data class UsuarioCompletadasRespuesta(val data: TutorCompletadasDto)
+
+data class ConsultaUsuariosAdmin(val tipo: String, val buscar: String? = null, val pagina: Int = 1) {
+    fun query(): Map<String, String> = buildMap {
+        put("tipo", tipo)
+        buscar?.trim()?.takeIf(String::isNotEmpty)?.let { put("buscar", it) }
+        put("page", pagina.coerceAtLeast(1).toString())
+    }
+}
+
 /** Postulación a tutor pendiente de revisión (`GET admin/postulaciones`). El postulante viene en `postulante`. */
 data class PostulacionDto(
     val id: Long,

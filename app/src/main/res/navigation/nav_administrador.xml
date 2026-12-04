@@ -56,6 +56,7 @@
             app:destination="@id/adminCitar" />
     </fragment>
     <fragment android:id="@+id/adminEdiciones" android:name="com.example.tutoriamovil2.Administrador.AdminEdiciones" android:label="@string/gestion_ediciones" />
+    <fragment android:id="@+id/adminUsuarios" android:name="com.example.tutoriamovil2.Administrador.AdminUsuarios" android:label="@string/usuarios_titulo" tools:layout="@layout/fragment_admin_usuarios" />
     <fragment android:id="@+id/adminEvaluaciones" android:name="com.example.tutoriamovil2.Administrador.AdminEvaluaciones" android:label="@string/gestion_evaluaciones" />
     <fragment android:id="@+id/cambiarPassword" android:name="com.example.tutoriamovil2.perfil.CambiarPasswordFragment" android:label="Cambiar contraseña" />
 </navigation>

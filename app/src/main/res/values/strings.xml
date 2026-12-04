@@ -755,4 +755,24 @@
     <string name="catalogo_anterior">Anterior</string>
     <string name="catalogo_siguiente">Siguiente</string>
     <string name="catalogo_id_fila">ID %1$d</string>
+    <string name="usuarios_titulo">Usuarios</string>
+    <string name="usuarios_subtitulo">Consulte tutores y estudiantes de su campus.</string>
+    <string name="usuarios_tutores">Tutores</string>
+    <string name="usuarios_estudiantes">Estudiantes</string>
+    <string name="usuarios_buscar">Buscar por nombre o correo</string>
+    <string name="usuarios_horas_ayuda">Cada tutoría completada cuenta como una hora.</string>
+    <string name="usuarios_completadas">completadas</string>
+    <string name="usuarios_sin_carrera">Sin carrera</string>
+    <string name="usuarios_cargando">Cargando usuarios…</string>
+    <string name="usuarios_cargando_detalle">Cargando tutorías…</string>
+    <string name="usuarios_sin_tutores">No se encontraron tutores.</string>
+    <string name="usuarios_sin_estudiantes">No se encontraron estudiantes.</string>
+    <string name="usuarios_total_completadas">Tutorías completadas: %1$d</string>
+    <string name="usuarios_total_horas">Horas: %1$d</string>
+    <string name="usuarios_ultima">Última: %1$s</string>
+    <string name="usuarios_sin_completadas">Sin tutorías completadas</string>
+    <string name="usuarios_reintentar">Reintentar</string>
+    <string name="usuarios_anterior">Anterior</string>
+    <string name="usuarios_siguiente">Siguiente</string>
+    <string name="usuarios_pagina">Página %1$d de %2$d</string>
 </resources>
