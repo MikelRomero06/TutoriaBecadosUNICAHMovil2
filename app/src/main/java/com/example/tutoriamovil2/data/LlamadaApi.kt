@@ -98,6 +98,41 @@ suspend fun <T, R> llamarApi(
     }
 }
 
+/** Traduce llamadas cuyo endpoint devuelve 204 y por eso no tiene un cuerpo JSON. */
+suspend fun llamarApiVacio(bloque: suspend () -> Response<Unit>): Resultado<Unit> {
+    return try {
+        val respuesta = bloque()
+        if (respuesta.isSuccessful) return Resultado.Exito(Unit)
+        if (respuesta.code() == 401) return Resultado.NoAutorizado
+        val codigo = respuesta.code()
+        val error = leerError(respuesta.errorBody()?.string())
+        val mensaje = error?.message?.takeIf { it.isNotBlank() } ?: MensajesApi.porCodigo(codigo)
+        when {
+            codigo == 422 -> Resultado.ErrorValidacion(mensaje, error?.errors ?: emptyMap())
+            codigo == 403 && error?.codigo in setOf("CUENTA_PENDIENTE", "CUENTA_RECHAZADA") -> {
+                EventosSesion.cuentaEnRevision()
+                Resultado.ErrorApi(codigo, mensaje, cuentaEnRevision = true)
+            }
+            codigo == 403 && error?.codigo == "CUENTA_SUSPENDIDA" -> {
+                com.example.tutoriamovil2.red.SesionStore.borrar()
+                EventosSesion.suspender(mensaje)
+                Resultado.ErrorApi(codigo, mensaje)
+            }
+            else -> Resultado.ErrorApi(codigo, mensaje)
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: SocketTimeoutException) {
+        Resultado.ErrorRed(MensajesApi.TIEMPO_AGOTADO)
+    } catch (_: UnknownHostException) {
+        Resultado.ErrorRed(MensajesApi.SIN_INTERNET)
+    } catch (_: IOException) {
+        Resultado.ErrorRed(MensajesApi.SIN_CONEXION)
+    } catch (_: Exception) {
+        Resultado.ErrorApi(0, MensajesApi.INESPERADO)
+    }
+}
+
 /** Mensaje listo para mostrar de cualquier resultado con error. */
 fun Resultado<*>.mensajeError(): String = when (this) {
     is Resultado.ErrorApi -> mensaje

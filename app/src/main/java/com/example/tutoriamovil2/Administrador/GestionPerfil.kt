@@ -70,6 +70,7 @@ class AdminMas : BaseFragment<FragmentAdminMasBinding>(FragmentAdminMasBinding::
         binding.filaAdministradores.setOnClickListener {
             findNavController().navigate(R.id.gestionPersonal, Bundle().apply { putBoolean("admins", true) })
         }
+        binding.filaCatalogo.setOnClickListener { findNavController().navigate(R.id.adminCatalogo) }
         binding.filaAdministradores.isVisible = false
         binding.filaEdiciones.setOnClickListener { findNavController().navigate(R.id.adminEdiciones) }
         binding.filaEvaluaciones.setOnClickListener { findNavController().navigate(R.id.adminEvaluaciones) }
@@ -94,6 +95,7 @@ class AdminMas : BaseFragment<FragmentAdminMasBinding>(FragmentAdminMasBinding::
             binding.tvCorreo.text = u.email
             binding.tvCampus.text = u.campus?.nombre ?: getString(R.string.cuenta_sin_dato)
             binding.filaAdministradores.isVisible = PersonalViewModel.puedeVerAdministradores(u.rol)
+            binding.filaCatalogo.isVisible = u.esAdminPrincipal
         }
         modelo.saliendo.observe(viewLifecycleOwner) { binding.btnCerrarSesion.isEnabled = !it }
         modelo.cerrada.observe(viewLifecycleOwner) {

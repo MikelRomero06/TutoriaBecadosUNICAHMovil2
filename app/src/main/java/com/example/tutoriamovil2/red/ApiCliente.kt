@@ -25,6 +25,9 @@ object ApiCliente {
     private var adminApi: AdminApi? = null
 
     @Volatile
+    private var catalogoApi: CatalogoApi? = null
+
+    @Volatile
     private var notificacionesApi: NotificacionesApi? = null
 
     @Volatile
@@ -76,6 +79,12 @@ object ApiCliente {
     fun admin(context: Context): AdminApi {
         return adminApi ?: synchronized(this) {
             adminApi ?: retrofit(context).create(AdminApi::class.java).also { adminApi = it }
+        }
+    }
+
+    fun catalogo(context: Context): CatalogoApi {
+        return catalogoApi ?: synchronized(this) {
+            catalogoApi ?: retrofit(context).create(CatalogoApi::class.java).also { catalogoApi = it }
         }
     }
 

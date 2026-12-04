@@ -37,6 +37,11 @@
         android:name="com.example.tutoriamovil2.Administrador.AdminCitar"
         android:label="AdminCitar"
         tools:layout="@layout/fragment_admin_citar" />
+    <fragment
+        android:id="@+id/adminCatalogo"
+        android:name="com.example.tutoriamovil2.Administrador.AdminCatalogo"
+        android:label="@string/admin_catalogo_titulo"
+        tools:layout="@layout/fragment_admin_catalogo" />
     <fragment android:id="@+id/adminMas" android:name="com.example.tutoriamovil2.Administrador.AdminMas" android:label="@string/gestion_mas" />
     <fragment android:id="@+id/gestionPerfil" android:name="com.example.tutoriamovil2.Administrador.GestionPerfil" android:label="@string/gestion_perfil" />
     <fragment android:id="@+id/gestionPersonal" android:name="com.example.tutoriamovil2.Administrador.GestionPersonal" android:label="@string/gestion_validadores">
