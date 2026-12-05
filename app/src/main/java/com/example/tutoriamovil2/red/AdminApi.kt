@@ -29,6 +29,9 @@ import retrofit2.http.Query
  * Rutas y formas de respuesta tomadas de la API de Laravel.
  */
 interface AdminApi {
+    @GET("admin/programa")
+    suspend fun programa(): Response<com.example.tutoriamovil2.red.dto.ProgramaContadoresRespuesta>
+
     @GET("admin/cuentas")
     suspend fun cuentas(@Query("page") pagina: Int = 1): Response<com.example.tutoriamovil2.red.dto.ListaUsuariosRespuesta>
 

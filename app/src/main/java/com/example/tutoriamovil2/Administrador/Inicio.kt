@@ -50,6 +50,29 @@ class Inicio : Fragment() {
             if (it.isNotBlank()) binding.tvSubtituloRegistrados.text = it
         }
 
+        fun pintarPrograma() {
+            val panel = binding.contenedorPrograma
+            binding.cardPrograma.isVisible = viewModel.esPrincipal.value == true
+            panel.removeAllViews()
+            fun texto(valor: String) = android.widget.TextView(requireContext()).apply {
+                text = valor
+                setTextColor(requireContext().getColor(R.color.ink))
+                textSize = 14f
+                val espacio = (8 * resources.displayMetrics.density).toInt()
+                setPadding(0, espacio, 0, espacio)
+            }
+            panel.addView(texto(getString(R.string.admin_todo_programa)))
+            viewModel.programa.value?.let { datos ->
+                panel.addView(texto(getString(R.string.programa_totales, datos.totales.estudiantes, datos.totales.tutores)))
+                datos.porCampus.forEach { sede ->
+                    panel.addView(texto(getString(R.string.programa_campus_totales, sede.nombre, sede.estudiantes, sede.tutores)))
+                }
+            } ?: panel.addView(texto(viewModel.errorPrograma.value ?: getString(R.string.usuarios_cargando)))
+        }
+        viewModel.esPrincipal.observe(viewLifecycleOwner) { pintarPrograma() }
+        viewModel.programa.observe(viewLifecycleOwner) { pintarPrograma() }
+        viewModel.errorPrograma.observe(viewLifecycleOwner) { pintarPrograma() }
+
         viewModel.estado.observe(viewLifecycleOwner) { estado ->
             binding.progress.isVisible = estado is EstadoAdminInicio.Cargando
             binding.scrollInicio.isVisible = estado is EstadoAdminInicio.Exito

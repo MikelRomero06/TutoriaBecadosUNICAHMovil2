@@ -11,6 +11,9 @@ import retrofit2.http.Part
 
 // Foto de perfil. La primera foto se aplica directo; los cambios después quedan pendientes de aprobación.
 interface PerfilApi {
+    @retrofit2.http.HTTP(method = "DELETE", path = "perfil", hasBody = true)
+    suspend fun desactivar(@retrofit2.http.Body datos: DesactivarCuentaPeticion): Response<com.example.tutoriamovil2.red.dto.MensajeRespuesta>
+
     @retrofit2.http.PUT("perfil/password")
     suspend fun password(@retrofit2.http.Body datos: com.example.tutoriamovil2.red.dto.PasswordPeticion): Response<com.example.tutoriamovil2.red.dto.MensajeRespuesta>
 
@@ -28,3 +31,5 @@ interface PerfilApi {
     @GET("perfil/foto/solicitud")
     suspend fun solicitudFoto(): Response<SolicitudFotoRespuesta>
 }
+
+data class DesactivarCuentaPeticion(val password: String)

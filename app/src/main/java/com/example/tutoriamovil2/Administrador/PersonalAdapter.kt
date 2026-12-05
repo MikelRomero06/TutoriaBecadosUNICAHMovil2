@@ -49,8 +49,8 @@ class PersonalAdapter(
         tvEstado.setTextColor(ContextCompat.getColor(root.context, if (u.activo) R.color.success else R.color.grey))
         tvEstado.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(root.context, if (u.activo) R.color.success_container else R.color.line))
         btnRestablecer.isVisible = conRestablecer
-        btnDesactivar.isVisible = puedeCambiarEstado && u.activo
-        btnActivar.isVisible = puedeCambiarEstado && !u.activo
+        btnDesactivar.isVisible = puedeCambiarEstado && !u.esAdminPrincipal && u.activo
+        btnActivar.isVisible = puedeCambiarEstado && !u.esAdminPrincipal && !u.activo
         btnRestablecer.isEnabled = !bloqueado
         btnDesactivar.isEnabled = !bloqueado
         btnActivar.isEnabled = !bloqueado

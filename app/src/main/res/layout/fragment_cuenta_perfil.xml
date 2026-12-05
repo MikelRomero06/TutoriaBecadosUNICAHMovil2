@@ -160,6 +160,14 @@
                 android:text="@string/gestion_cerrar_sesion"
                 android:layout_marginTop="12dp" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDesactivarCuenta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Widget.TutorU.ButtonOutlined.Peligro"
+                android:text="@string/cuenta_desactivar"
+                android:layout_marginTop="12dp" />
+
             <ProgressBar
                 android:id="@+id/progress"
                 android:layout_width="wrap_content"

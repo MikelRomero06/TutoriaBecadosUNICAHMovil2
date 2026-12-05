@@ -49,8 +49,8 @@ class AdminUsuarios : BaseFragment<FragmentAdminUsuariosBinding>(FragmentAdminUs
     private fun prepararBloque(contenedor: LinearLayout, titulo: Int, tipo: String) {
         contenedor.addView(TextView(requireContext()).apply { setText(titulo); textSize = 20f; setTextColor(requireContext().getColor(R.color.ink)); setTypeface(typeface, android.graphics.Typeface.BOLD); setPadding(dp(8), dp(12), dp(8), dp(8)) })
         if (tipo == AdminUsuariosViewModel.TUTORES) contenedor.addView(TextView(requireContext()).apply { setText(R.string.usuarios_horas_ayuda); textSize = 13f; setTextColor(requireContext().getColor(R.color.grey)); setPadding(dp(8), 0, dp(8), dp(8)) })
-        val busqueda = TextInputLayout(requireContext()).apply { hint = getString(R.string.usuarios_buscar); boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE }
-        val entrada = EditText(requireContext()).apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_FILTER; setSingleLine(true) }
+        val busqueda = (layoutInflater.inflate(R.layout.campo_catalogo, null) as TextInputLayout).apply { hint = getString(R.string.usuarios_buscar); boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE; isHintEnabled = true }
+        val entrada = com.google.android.material.textfield.TextInputEditText(busqueda.context).apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_FILTER; setSingleLine(true); filters = arrayOf(android.text.InputFilter.LengthFilter(120)) }
         busqueda.addView(entrada)
         contenedor.addView(busqueda, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(4), dp(4), dp(4), dp(8)) })
         entrada.doAfterTextChanged { editable ->
@@ -83,7 +83,7 @@ class AdminUsuarios : BaseFragment<FragmentAdminUsuariosBinding>(FragmentAdminUs
     }
 
     private fun tarjeta(usuario: UsuarioAdminDto, esTutor: Boolean): View {
-        val card = MaterialCardView(requireContext()).apply { radius = dp(16).toFloat(); cardElevation = 0f; setCardBackgroundColor(requireContext().getColor(R.color.white)); layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(4), dp(4), dp(4), dp(6)) } }
+        val card = MaterialCardView(requireContext()).apply { radius = dp(20).toFloat(); strokeWidth = dp(1); setStrokeColor(requireContext().getColor(R.color.line)); cardElevation = 0f; setCardBackgroundColor(requireContext().getColor(R.color.white)); layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(4), dp(4), dp(4), dp(6)) } }
         val columna = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12)) }
         val encabezado = TextView(requireContext()).apply {
             text = buildString {

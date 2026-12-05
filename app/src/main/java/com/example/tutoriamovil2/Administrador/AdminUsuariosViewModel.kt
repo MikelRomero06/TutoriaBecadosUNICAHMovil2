@@ -45,7 +45,7 @@ class AdminUsuariosViewModel(app: Application) : AndroidViewModel(app) {
         cargar(tipo)
     }
     fun cargarDetalle(id: Long, reintentar: Boolean = false) {
-        if (!reintentar && detalle.value?.containsKey(id) == true) return
+        if (id in detallesCargando.value.orEmpty() || (!reintentar && detalle.value?.containsKey(id) == true)) return
         detallesCargando.value = detallesCargando.value.orEmpty() + id
         erroresDetalle.value = erroresDetalle.value.orEmpty() - id
         viewModelScope.launch {
@@ -69,13 +69,13 @@ class AdminUsuariosViewModel(app: Application) : AndroidViewModel(app) {
                 is Resultado.Exito -> {
                     val lista = resultado.dato.items
                     if (tutores) {
-                        tutoresMutable.value = if (lista.isEmpty()) EstadoLista.Vacio else EstadoLista.Exito(lista)
                         paginaTutores.value = resultado.dato.meta?.paginaActual ?: pagina
                         totalPaginasTutores.value = resultado.dato.meta?.ultimaPagina ?: 1
+                        tutoresMutable.value = if (lista.isEmpty()) EstadoLista.Vacio else EstadoLista.Exito(lista)
                     } else {
-                        estudiantesMutable.value = if (lista.isEmpty()) EstadoLista.Vacio else EstadoLista.Exito(lista)
                         paginaEstudiantes.value = resultado.dato.meta?.paginaActual ?: pagina
                         totalPaginasEstudiantes.value = resultado.dato.meta?.ultimaPagina ?: 1
+                        estudiantesMutable.value = if (lista.isEmpty()) EstadoLista.Vacio else EstadoLista.Exito(lista)
                     }
                 }
                 else -> if (tutores) tutoresMutable.value = EstadoLista.Error(resultado.mensajeError()) else estudiantesMutable.value = EstadoLista.Error(resultado.mensajeError())

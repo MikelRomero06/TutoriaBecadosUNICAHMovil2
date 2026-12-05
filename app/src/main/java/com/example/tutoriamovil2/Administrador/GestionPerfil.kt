@@ -17,6 +17,7 @@ import com.example.tutoriamovil2.databinding.FragmentCuentaPerfilBinding
 
 class GestionPerfil : BaseFragment<FragmentCuentaPerfilBinding>(FragmentCuentaPerfilBinding::inflate) {
     private val modelo: GestionPerfilViewModel by viewModels()
+    private var cajaDesactivar: com.google.android.material.textfield.TextInputLayout? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -24,6 +25,37 @@ class GestionPerfil : BaseFragment<FragmentCuentaPerfilBinding>(FragmentCuentaPe
         configurarEncabezado(binding.encabezado, R.string.gestion_mi_perfil, volver = esAdmin)
         // El fondo lo pone el contenedor que también envuelve el avatar.
         binding.encabezado.root.background = null
+        binding.btnDesactivarCuenta.setOnClickListener {
+            val caja = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
+                hint = getString(R.string.cuenta_desactivar_clave)
+                endIconMode = com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE
+            }
+            val clave = com.google.android.material.textfield.TextInputEditText(caja.context).apply {
+                inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            }
+            caja.addView(clave)
+            val margen = (20 * resources.displayMetrics.density).toInt()
+            val contenedor = android.widget.FrameLayout(requireContext()).apply {
+                setPadding(margen, margen / 2, margen, 0)
+                addView(caja)
+            }
+            modelo.errorDesactivar.value = null
+            cajaDesactivar = caja
+            // El diálogo se queda abierto hasta que el servidor confirme; si la clave falla, el error sale en el campo.
+            val dialogo = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.cuenta_desactivar)
+                .setMessage(R.string.cuenta_desactivar_aviso)
+                .setView(contenedor)
+                .setNegativeButton(R.string.gestion_cancelar, null)
+                .setPositiveButton(R.string.cuenta_desactivar, null)
+                .setOnDismissListener { cajaDesactivar = null }
+                .show()
+            dialogo.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+                caja.error = null
+                modelo.desactivar(clave.text.toString())
+            }
+        }
+        modelo.errorDesactivar.observe(viewLifecycleOwner) { cajaDesactivar?.error = it }
         binding.btnCambiarClave.setOnClickListener { findNavController().navigate(R.id.cambiarPassword) }
         binding.btnCerrarSesion.setOnClickListener { confirmarCerrarSesion(this) { modelo.cerrar() } }
         binding.estadoVacio.btnReintentar.setOnClickListener { modelo.cargar() }
@@ -46,7 +78,10 @@ class GestionPerfil : BaseFragment<FragmentCuentaPerfilBinding>(FragmentCuentaPe
                 else -> R.string.cuenta_rol_validador
             })
         }
-        modelo.saliendo.observe(viewLifecycleOwner) { binding.btnCerrarSesion.isEnabled = !it }
+        modelo.saliendo.observe(viewLifecycleOwner) {
+            binding.btnCerrarSesion.isEnabled = !it
+            binding.btnDesactivarCuenta.isEnabled = !it
+        }
         modelo.cerrada.observe(viewLifecycleOwner) { if (it) abrirLogin() }
         modelo.cargar()
     }

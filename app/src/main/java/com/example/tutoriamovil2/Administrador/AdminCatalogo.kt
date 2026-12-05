@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
 class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCatalogoBinding::inflate) {
     private val modelo: AdminCatalogoViewModel by viewModels()
     private var abierta: View? = null
+    private var alElegir: ((Long, String?, String, Long?) -> Unit)? = null
     private var camposActuales: Map<String, TextInputLayout> = emptyMap()
     private var busquedaJob: Job? = null
     private var tipoConsultaClases = true
@@ -77,6 +78,14 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
             botonAnterior?.isEnabled = paginaConsulta > 1
             botonSiguiente?.isEnabled = paginaConsulta < ultima
         }
+        modelo.carreras.observe(viewLifecycleOwner) { opciones ->
+            abierta?.findViewWithTag<Spinner>("carreras")?.let { selector ->
+                val anterior = selector.selectedItem?.toString()
+                val nombres = opciones.map { it.nombre }
+                selector.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, nombres)
+                nombres.indexOf(anterior).takeIf { it >= 0 }?.let(selector::setSelection)
+            }
+        }
         modelo.verificarAcceso()
     }
 
@@ -94,7 +103,9 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
 
     private fun tarjeta(clases: Boolean, accion: Accion): View {
         val card = MaterialCardView(requireContext()).apply {
-            radius = dp(18).toFloat()
+            radius = dp(20).toFloat()
+            strokeWidth = dp(1)
+            setStrokeColor(requireContext().getColor(R.color.line))
             cardElevation = 0f
             setCardBackgroundColor(requireContext().getColor(R.color.white))
             useCompatPadding = false
@@ -120,6 +131,9 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
             if (abierta !== panel) {
                 abierta?.isVisible = false
                 abierta = panel
+                busquedaJob?.cancel()
+                resultadosConsulta = null
+                alElegir = null
                 panel.removeAllViews()
                 if (accion == Accion.CONSULTAR) panelConsulta(panel, clases) else panelAccion(panel, clases, accion)
             }
@@ -131,12 +145,12 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
     private fun panelAccion(panel: LinearLayout, clases: Boolean, accion: Accion) {
         val campos = linkedMapOf<String, Campo>()
         fun campo(clave: String, pista: Int, numero: Boolean = false): EditText {
-            val caja = TextInputLayout(requireContext()).apply {
+            val caja = (layoutInflater.inflate(R.layout.campo_catalogo, null) as TextInputLayout).apply {
                 hint = getString(pista)
-                boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
+                boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE; isHintEnabled = true
                 layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) }
             }
-            val edit = EditText(requireContext()).apply {
+            val edit = com.google.android.material.textfield.TextInputEditText(caja.context).apply {
                 inputType = if (numero) InputType.TYPE_CLASS_NUMBER else InputType.TYPE_CLASS_TEXT
                 setSingleLine(true)
             }
@@ -145,17 +159,36 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
             campos[clave] = Campo(caja, edit)
             return edit
         }
-        val id = if (accion != Accion.CREAR) campo("id", R.string.catalogo_id, true) else null
+        var idElegido: Long? = null
+        if (accion != Accion.CREAR) panelConsulta(panel, clases)
+        val seleccionado = TextView(requireContext()).apply {
+            setTextColor(requireContext().getColor(R.color.ink))
+        }
+        if (accion != Accion.CREAR) panel.addView(seleccionado)
         if (accion == Accion.CREAR || accion == Accion.EDITAR) {
             val codigo = campo("codigo", R.string.catalogo_codigo)
+            codigo.filters = arrayOf(android.text.InputFilter.LengthFilter(20))
             val nombre = campo("nombre", R.string.catalogo_nombre)
+            nombre.filters = arrayOf(android.text.InputFilter.LengthFilter(120))
             var carrera: Spinner? = null
             if (clases) {
                 carrera = spinner(panel, modelo.carreras.value.orEmpty().map { it.nombre }, R.string.catalogo_carrera)
             }
+            alElegir = { id, codigoActual, nombreActual, carreraId ->
+                idElegido = id
+                seleccionado.text = nombreActual
+                codigo.setText(codigoActual.orEmpty())
+                nombre.setText(nombreActual)
+                val posicion = modelo.carreras.value.orEmpty().indexOfFirst { it.id == carreraId }
+                if (posicion >= 0) carrera?.setSelection(posicion)
+            }
             camposActuales = campos.mapValues { it.value.caja }
             panel.addView(boton(R.string.catalogo_guardar) {
                 campos.values.forEach { it.caja.error = null }
+                if (accion == Accion.EDITAR && idElegido == null) {
+                    Toast.makeText(requireContext(), R.string.catalogo_elija_registro, Toast.LENGTH_LONG).show()
+                    return@boton
+                }
                 val codigoTexto = codigo.text.toString().trim()
                 val nombreTexto = nombre.text.toString().trim()
                 if (codigoTexto.isBlank() || nombreTexto.isBlank()) {
@@ -167,17 +200,18 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
                     if (carreras.isEmpty()) { Toast.makeText(requireContext(), R.string.catalogo_datos_faltantes, Toast.LENGTH_LONG).show(); return@boton }
                     val carreraId = carreras[carrera!!.selectedItemPosition].id
                     if (accion == Accion.CREAR) modelo.crearClase(codigoTexto, nombreTexto, carreraId)
-                    else id?.text?.toString()?.toLongOrNull()?.let { modelo.editarClase(it, codigoTexto, nombreTexto, carreraId) } ?: run { campos["id"]?.caja?.error = getString(R.string.catalogo_id_invalido) }
+                    else idElegido?.let { modelo.editarClase(it, codigoTexto, nombreTexto, carreraId) } ?: run { Toast.makeText(requireContext(), R.string.catalogo_elija_registro, Toast.LENGTH_LONG).show() }
                 } else {
                     if (accion == Accion.CREAR) modelo.crearCarrera(codigoTexto, nombreTexto)
-                    else id?.text?.toString()?.toLongOrNull()?.let { modelo.editarCarrera(it, codigoTexto, nombreTexto) } ?: run { campos["id"]?.caja?.error = getString(R.string.catalogo_id_invalido) }
+                    else idElegido?.let { modelo.editarCarrera(it, codigoTexto, nombreTexto) } ?: run { Toast.makeText(requireContext(), R.string.catalogo_elija_registro, Toast.LENGTH_LONG).show() }
                 }
             })
         } else if (accion == Accion.ELIMINAR) {
             camposActuales = campos.mapValues { it.value.caja }
+            alElegir = { id, _, nombre, _ -> idElegido = id; seleccionado.text = nombre }
             panel.addView(boton(R.string.catalogo_eliminar) {
-                val valor = id?.text?.toString()?.toLongOrNull()
-                if (valor == null) { campos["id"]?.caja?.error = getString(R.string.catalogo_id_invalido); return@boton }
+                val valor = idElegido
+                if (valor == null) { Toast.makeText(requireContext(), R.string.catalogo_elija_registro, Toast.LENGTH_LONG).show(); return@boton }
                 MaterialAlertDialogBuilder(requireContext()).setMessage(R.string.catalogo_confirmar_eliminar)
                     .setNegativeButton(R.string.gestion_cancelar, null)
                     .setPositiveButton(R.string.catalogo_eliminar) { _, _ -> if (clases) modelo.eliminarClase(valor) else modelo.eliminarCarrera(valor) }.show()
@@ -187,6 +221,7 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
 
     private fun panelConsulta(panel: LinearLayout, clases: Boolean) {
         tipoConsultaClases = clases
+        textoConsulta = ""
         paginaConsulta = 1
         val buscar = campoTexto(panel, R.string.catalogo_buscar)
         val resultados = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
@@ -228,7 +263,13 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
             val fila = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), dp(8), dp(8), dp(8)) }
             fila.addView(TextView(requireContext()).apply { text = clase.codigo ?: getString(R.string.admin_guion); textSize = 12f; setTextColor(requireContext().getColor(R.color.grey)) })
             fila.addView(TextView(requireContext()).apply { text = clase.nombre.uppercase(); textSize = 15f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(requireContext().getColor(R.color.ink)) })
-            fila.addView(TextView(requireContext()).apply { text = getString(R.string.catalogo_id_fila, clase.id); textSize = 11f; setTextColor(requireContext().getColor(R.color.grey)) })
+            clase.carrera?.let { carrera -> fila.addView(TextView(requireContext()).apply {
+                text = carrera.nombre
+                setTextColor(requireContext().getColor(R.color.grey))
+            }) }
+            if (alElegir != null) fila.addView(boton(R.string.catalogo_elegir) {
+                alElegir?.invoke(clase.id, clase.codigo, clase.nombre, clase.carrera?.id)
+            })
             destino.addView(fila)
         }
     }
@@ -237,13 +278,17 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
         destino.removeAllViews()
         if (lista.isEmpty()) destino.addView(texto(R.string.catalogo_sin_resultados))
         lista.forEach { carrera ->
-            destino.addView(TextView(requireContext()).apply { text = "${carrera.codigo ?: getString(R.string.admin_guion)} · ${carrera.nombre} · ID ${carrera.id}"; textSize = 15f; setTextColor(requireContext().getColor(R.color.ink)); setPadding(dp(8), dp(10), dp(8), dp(10)) })
+            destino.addView(TextView(requireContext()).apply { text = "${carrera.codigo ?: getString(R.string.admin_guion)} · ${carrera.nombre}"; textSize = 15f; setTextColor(requireContext().getColor(R.color.ink)); setPadding(dp(8), dp(10), dp(8), dp(10)) })
+            if (alElegir != null) destino.addView(boton(R.string.catalogo_elegir) {
+                alElegir?.invoke(carrera.id, carrera.codigo, carrera.nombre, null)
+            })
         }
     }
 
     private fun spinner(parent: LinearLayout, items: List<String>, hint: Int): Spinner {
         parent.addView(TextView(requireContext()).apply { setText(hint); setTextColor(requireContext().getColor(R.color.grey)); textSize = 12f; setPadding(0, dp(6), 0, 0) })
         return Spinner(requireContext()).also { spinner ->
+            spinner.tag = "carreras"
             spinner.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, items.ifEmpty { listOf(getString(R.string.catalogo_datos_faltantes)) })
             spinner.contentDescription = getString(hint)
             parent.addView(spinner, LinearLayout.LayoutParams(-1, dp(52)))
@@ -251,8 +296,8 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
     }
 
     private fun campoTexto(parent: LinearLayout, hint: Int): EditText {
-        val caja = TextInputLayout(requireContext()).apply { this.hint = getString(hint); boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE }
-        val entrada = EditText(requireContext()).apply { setSingleLine(true) }
+        val caja = (layoutInflater.inflate(R.layout.campo_catalogo, null) as TextInputLayout).apply { this.hint = getString(hint); boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE; isHintEnabled = true }
+        val entrada = com.google.android.material.textfield.TextInputEditText(caja.context).apply { setSingleLine(true) }
         caja.addView(entrada); parent.addView(caja, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         return entrada
     }

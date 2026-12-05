@@ -776,4 +776,17 @@
     <string name="usuarios_anterior">Anterior</string>
     <string name="usuarios_siguiente">Siguiente</string>
     <string name="usuarios_pagina">Página %1$d de %2$d</string>
+    <string name="catalogo_elija_registro">Busque y elija un registro de la lista.</string>
+    <string name="catalogo_elegir">Elegir</string>
+    <string name="cuenta_desactivar">Desactivar cuenta</string>
+    <string name="cuenta_desactivar_clave">Contraseña actual</string>
+    <string name="cuenta_desactivar_aviso">Su cuenta quedará inactiva y se cerrarán sus sesiones. Sus datos se conservan. Ingrese su contraseña para confirmar.</string>
+    <string name="programa_totales">Estudiantes (sin ser tutores): %1$d · Tutores registrados: %2$d</string>
+    <string name="programa_campus_totales">%1$s: %2$d estudiantes · %3$d tutores</string>
+    <string name="catalogo_carrera_creada">La carrera se creó correctamente.</string>
+    <string name="catalogo_carrera_guardada">La carrera se guardó correctamente.</string>
+    <string name="catalogo_carrera_eliminada">La carrera se eliminó.</string>
+    <string name="catalogo_clase_creada">La clase se creó correctamente.</string>
+    <string name="catalogo_clase_guardada">La clase se guardó correctamente.</string>
+    <string name="catalogo_clase_eliminada">La clase se eliminó.</string>
 </resources>

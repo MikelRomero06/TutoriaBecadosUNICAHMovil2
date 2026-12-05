@@ -1,6 +1,7 @@
 package com.example.tutoriamovil2.Administrador
 
 import android.app.Application
+import com.example.tutoriamovil2.R
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -9,9 +10,14 @@ import com.example.tutoriamovil2.red.ApiCliente
 import com.example.tutoriamovil2.red.Resultado
 import com.example.tutoriamovil2.red.dto.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 
 class AdminCatalogoViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = CatalogoRepositorio(ApiCliente.catalogo(app), ApiCliente.registro(app))
+    private var consulta: Job? = null
+    private var ultimaConsultaClases = true
+    private var ultimoTexto = ""
+    private var ultimaPagina = 1
     val autorizado = MutableLiveData<Boolean>()
     val mensaje = MutableLiveData<String?>()
     val errores = MutableLiveData<Map<String, List<String>>?>()
@@ -33,37 +39,47 @@ class AdminCatalogoViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun buscarClases(texto: String, pagina: Int) = ejecutar {
-        when (val r = repo.clases(texto, pagina = pagina)) {
-            is Resultado.Exito -> { clases.value = r.dato.data; meta.value = r.dato.meta }
-            else -> mensaje.value = r.mensajeError()
+    fun buscarClases(texto: String, pagina: Int) = buscar(true, texto, pagina)
+    fun buscarCarreras(texto: String, pagina: Int) = buscar(false, texto, pagina)
+
+    private fun buscar(sonClases: Boolean, texto: String, pagina: Int) {
+        consulta?.cancel()
+        ultimaConsultaClases = sonClases
+        ultimoTexto = texto
+        ultimaPagina = pagina
+        consulta = viewModelScope.launch {
+            trabajando.value = true
+            try {
+                if (sonClases) when (val r = repo.clases(texto, pagina = pagina)) {
+                    is Resultado.Exito -> { clases.value = r.dato.data; meta.value = r.dato.meta }
+                    else -> mensaje.value = r.mensajeError()
+                } else when (val r = repo.carrerasAdmin(texto, pagina)) {
+                    is Resultado.Exito -> { carrerasAdmin.value = r.dato.data; meta.value = r.dato.meta }
+                    else -> mensaje.value = r.mensajeError()
+                }
+            } finally {
+                trabajando.value = false
+            }
         }
     }
 
-    fun buscarCarreras(texto: String, pagina: Int) = ejecutar {
-        when (val r = repo.carrerasAdmin(texto, pagina)) {
-            is Resultado.Exito -> { carrerasAdmin.value = r.dato.data; meta.value = r.dato.meta }
-            else -> mensaje.value = r.mensajeError()
-        }
-    }
+    fun crearCarrera(codigo: String, nombre: String) = ejecutar { guardar(repo.crearCarrera(codigo, nombre), R.string.catalogo_carrera_creada) }
+    fun editarCarrera(id: Long, codigo: String, nombre: String) = ejecutar { guardar(repo.editarCarrera(id, codigo, nombre), R.string.catalogo_carrera_guardada) }
+    fun eliminarCarrera(id: Long) = ejecutar { guardar(repo.eliminarCarrera(id), R.string.catalogo_carrera_eliminada) }
+    fun crearClase(codigo: String, nombre: String, carrera: Long) = ejecutar { guardar(repo.crearClase(codigo, nombre, carrera), R.string.catalogo_clase_creada) }
+    fun editarClase(id: Long, codigo: String, nombre: String, carrera: Long) = ejecutar { guardar(repo.editarClase(id, codigo, nombre, carrera), R.string.catalogo_clase_guardada) }
+    fun eliminarClase(id: Long) = ejecutar { guardar(repo.eliminarClase(id), R.string.catalogo_clase_eliminada) }
 
-    fun crearCarrera(codigo: String, nombre: String) = ejecutar { guardar(repo.crearCarrera(codigo, nombre)) }
-    fun editarCarrera(id: Long, codigo: String, nombre: String) = ejecutar { guardar(repo.editarCarrera(id, codigo, nombre)) }
-    fun eliminarCarrera(id: Long) = ejecutar { guardar(repo.eliminarCarrera(id)) }
-    fun crearClase(codigo: String, nombre: String, carrera: Long) = ejecutar { guardar(repo.crearClase(codigo, nombre, carrera)) }
-    fun editarClase(id: Long, codigo: String, nombre: String, carrera: Long) = ejecutar { guardar(repo.editarClase(id, codigo, nombre, carrera)) }
-    fun eliminarClase(id: Long) = ejecutar { guardar(repo.eliminarClase(id)) }
-
-    private suspend fun <T> guardar(resultado: Resultado<T>) {
+    private suspend fun <T> guardar(resultado: Resultado<T>, mensajeExito: Int) {
         when (resultado) {
             is Resultado.Exito -> {
                 errores.value = null
-                mensaje.value = getApplication<Application>().getString(com.example.tutoriamovil2.R.string.catalogo_exito)
+                mensaje.value = getApplication<Application>().getString(mensajeExito)
                 when (val opciones = repo.carrerasAdmin(null, todas = true)) {
                     is Resultado.Exito -> { opcionesCarreras.value = opciones.dato.data; carreras.value = opciones.dato.data }
                     else -> mensaje.value = opciones.mensajeError()
                 }
-                buscarClases("", 1); buscarCarreras("", 1)
+                buscar(ultimaConsultaClases, ultimoTexto, ultimaPagina)
             }
             is Resultado.ErrorValidacion -> { errores.value = resultado.errores; mensaje.value = resultado.mensaje }
             else -> mensaje.value = resultado.mensajeError()

@@ -155,3 +155,12 @@ data class CitacionCreadaDto(
 )
 
 data class CitacionCreadaRespuesta(val data: CitacionCreadaDto)
+
+
+data class ProgramaTotalesDto(val estudiantes: Int = 0, val tutores: Int = 0)
+data class ProgramaCampusDto(val id: Long, val nombre: String, val estudiantes: Int, val tutores: Int)
+data class ProgramaContadoresDto(
+    val totales: ProgramaTotalesDto,
+    @SerializedName("becados_por_campus") val porCampus: List<ProgramaCampusDto>,
+)
+data class ProgramaContadoresRespuesta(val data: ProgramaContadoresDto)

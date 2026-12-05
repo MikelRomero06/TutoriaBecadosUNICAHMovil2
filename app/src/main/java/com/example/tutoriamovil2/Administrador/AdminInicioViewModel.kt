@@ -25,6 +25,9 @@ class AdminInicioViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repo = AdminRepositorio(ApiCliente.admin(app))
     private val authRepo = AuthRepositorio(ApiCliente.auth(app))
+    val programa = MutableLiveData<com.example.tutoriamovil2.red.dto.ProgramaContadoresDto?>()
+    val errorPrograma = MutableLiveData<String?>()
+    val esPrincipal = MutableLiveData(false)
     val subtituloPrograma = MutableLiveData<String>()
 
     private val _estado = MutableLiveData<EstadoAdminInicio>(EstadoAdminInicio.Cargando)
@@ -33,11 +36,22 @@ class AdminInicioViewModel(app: Application) : AndroidViewModel(app) {
     fun cargar() {
         viewModelScope.launch {
             when (val yo = authRepo.yo()) {
-                is Resultado.Exito -> subtituloPrograma.value = subtitulo(
+                is Resultado.Exito -> {
+                    esPrincipal.value = yo.dato.usuario.esAdminPrincipal
+                    programa.value = null
+                    errorPrograma.value = null
+                    if (yo.dato.usuario.esAdminPrincipal) {
+                        when (val global = com.example.tutoriamovil2.data.llamarApi({ ApiCliente.admin(getApplication()).programa() }) { it.data }) {
+                            is Resultado.Exito -> programa.value = global.dato
+                            else -> errorPrograma.value = global.mensajeError()
+                        }
+                    }
+                    subtituloPrograma.value = subtitulo(
                     yo.dato.usuario.esAdminPrincipal,
                     yo.dato.usuario.campus?.nombre,
                     getApplication<Application>().getString(com.example.tutoriamovil2.R.string.admin_todo_programa),
                 )
+                }
                 else -> Unit
             }
         }

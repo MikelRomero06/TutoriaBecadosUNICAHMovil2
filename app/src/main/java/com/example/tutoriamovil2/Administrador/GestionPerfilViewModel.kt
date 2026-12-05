@@ -30,6 +30,27 @@ class GestionPerfilViewModel(app: Application) : AndroidViewModel(app) {
             cargando.value = false
         }
     }
+    // Errores de la clave al desactivar; se muestran en el diálogo, no en el panel de carga.
+    val errorDesactivar = MutableLiveData<String?>()
+
+    fun desactivar(clave: String) {
+        if (saliendo.value == true) return
+        saliendo.value = true
+        errorDesactivar.value = null
+        viewModelScope.launch {
+            try {
+                val resultado = com.example.tutoriamovil2.data.llamarApi({
+                    ApiCliente.perfil(getApplication()).desactivar(com.example.tutoriamovil2.red.DesactivarCuentaPeticion(clave))
+                }) { it }
+                when (resultado) {
+                    is Resultado.Exito -> { SesionStore.borrar(); cerrada.value = true }
+                    is Resultado.ErrorValidacion -> errorDesactivar.value = resultado.errores.values.flatten().joinToString("\n").ifBlank { resultado.mensaje }
+                    else -> errorDesactivar.value = resultado.mensajeError()
+                }
+            } finally { saliendo.value = false }
+        }
+    }
+
     fun cerrar() {
         if (saliendo.value == true) return
         saliendo.value = true
