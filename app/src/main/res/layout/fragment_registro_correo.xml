@@ -4,123 +4,219 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:background="@drawable/bg_hero_marca"
+    android:fillViewport="true"
+    android:overScrollMode="never">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/background"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:orientation="vertical">
 
-        <include android:id="@+id/encabezado" layout="@layout/encabezado_seccion" />
+        <!-- ENCABEZADO ORIGINAL -->
 
-        <!-- Formulario: ocupa el alto que sobra para que la mascota quede abajo -->
+        <include
+            android:id="@+id/encabezado"
+            layout="@layout/encabezado_seccion" />
+
+        <!-- CONTENEDOR DEL REGISTRO -->
+
         <LinearLayout
-            android:layout_marginTop="20dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginTop="12dp"
             android:clipChildren="false"
             android:clipToPadding="false"
             android:layoutAnimation="@anim/layout_entrada"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="0dp"
-            android:paddingBottom="24dp">
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="32dp">
 
+            <!-- TARJETA PREMIUM -->
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
-            android:text="@string/auth_registro_correo_text_1"
-            android:textColor="@color/ink"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_login_premium_card"
+                android:elevation="8dp"
+                android:orientation="vertical"
+                android:padding="22dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            android:text="@string/auth_registro_correo_text_2"
-            android:textColor="@color/grey"
-            android:textSize="14sp" />
+                <!-- DETALLE DORADO -->
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp"
-            android:text="@string/auth_registro_correo_text_3"
-            android:textColor="@color/ink"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+                <View
+                    android:layout_width="30dp"
+                    android:layout_height="4dp"
+                    android:layout_marginTop="22dp"
+                    android:layout_marginBottom="12dp"
+                    android:background="@color/accent" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/campoCorreo" style="@style/Widget.TutorU.Input"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            app:suffixText="@string/auth_dominio_institucional">
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etUsuarioCorreo" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:minHeight="52dp"
-                android:hint="@string/auth_ejemplo_usuario" android:inputType="textEmailAddress"
-                android:importantForAutofill="no" android:singleLine="true" android:imeOptions="actionDone" />
-        </com.google.android.material.textfield.TextInputLayout>
+                <!-- TITULO -->
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="24dp"
-            android:text="@string/auth_registro_correo_text_4"
-            android:textColor="@color/grey"
-            android:textSize="13sp" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:fontFamily="@font/jakarta_titulo"
+                    android:text="@string/auth_registro_correo_text_1"
+                    android:textColor="@color/ink"
+                    android:textSize="24sp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnEnviarCodigo"
-            style="@style/Widget.TutorU.Button.Gradiente"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:minHeight="48dp"
-            android:text="@string/auth_registro_correo_text_5" />
+                <!-- DESCRIPCION -->
 
-        <ProgressBar
-            android:id="@+id/progress"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginTop="12dp"
-            android:visibility="gone" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="24dp"
+                    android:text="@string/auth_registro_correo_text_2"
+                    android:textColor="@color/grey"
+                    android:textSize="14sp" />
 
-        <TextView
-            android:id="@+id/tvError"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:textColor="@color/error"
-            android:textSize="13sp"
-            android:visibility="gone" />
+                <!-- ETIQUETA DEL CORREO -->
 
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:labelFor="@+id/etUsuarioCorreo"
+                    android:text="@string/auth_registro_correo_text_3"
+                    android:textColor="@color/ink"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:minHeight="24dp" />
+                <!-- CAMPO DEL CORREO -->
 
-        <ImageView
-            android:id="@+id/imageView"
-            android:layout_width="260dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="24dp"
-            android:adjustViewBounds="true"
-            android:contentDescription="@string/auth_registro_correo_contentDescription_1"
-            app:srcCompat="@drawable/magnuslibros" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/campoCorreo"
+                    style="@style/Widget.TutorU.Input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:boxBackgroundColor="@color/background"
+                    app:startIconDrawable="@drawable/ic_correo"
+                    app:suffixText="@string/auth_dominio_institucional"
+                    app:suffixTextColor="@color/primary">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etUsuarioCorreo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="56dp"
+                        android:hint="@string/auth_ejemplo_usuario"
+                        android:inputType="textEmailAddress"
+                        android:importantForAutofill="no"
+                        android:singleLine="true"
+                        android:imeOptions="actionDone"
+                        android:textSize="15sp" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- INFORMACION DEL REGISTRO -->
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginBottom="22dp"
+                    android:background="@drawable/bg_info_suave"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="12dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_correo"
+                        app:tint="@color/primary" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/auth_registro_correo_text_4"
+                        android:textColor="@color/primary_dark"
+                        android:textSize="13sp" />
+
+                </LinearLayout>
+
+                <!-- BOTON ENVIAR CODIGO -->
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEnviarCodigo"
+                    style="@style/Widget.TutorU.Button.Gradiente"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="54dp"
+                    android:text="@string/auth_registro_correo_text_5" />
+
+                <!-- INDICADOR DE CARGA -->
+
+                <ProgressBar
+                    android:id="@+id/progress"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="14dp"
+                    android:indeterminateTint="@color/primary"
+                    android:visibility="gone" />
+
+                <!-- MENSAJE DE ERROR -->
+
+                <TextView
+                    android:id="@+id/tvError"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:background="@drawable/bg_aviso_error"
+                    android:gravity="center"
+                    android:padding="12dp"
+                    android:textColor="@color/error"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+            <!-- ESPACIO INFERIOR -->
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:minHeight="24dp" />
+
+            <!-- MASCOTA MAGNUS -->
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp">
+
+                <View
+                    android:layout_width="170dp"
+                    android:layout_height="170dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_circulo_vidrio" />
+
+                <ImageView
+                    android:id="@+id/imageView"
+                    android:layout_width="220dp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@string/auth_registro_correo_contentDescription_1"
+                    app:srcCompat="@drawable/magnuslibros" />
+
+            </FrameLayout>
 
         </LinearLayout>
+
     </LinearLayout>
+
 </ScrollView>
