@@ -1,5 +1,6 @@
 package com.example.tutoriamovil2.Administrador
 
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -10,6 +11,8 @@ import androidx.fragment.app.viewModels
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.databinding.FragmentInicioBinding
+import com.example.tutoriamovil2.databinding.ItemKpiAdminBinding
+import com.example.tutoriamovil2.databinding.ItemProgramaCampusBinding
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -42,33 +45,17 @@ class Inicio : Fragment() {
         binding.rvTutoriasHoy.adapter = adapter
         binding.btnReintentarCarga.setOnClickListener { viewModel.cargar() }
 
+        configurarTarjetas()
+
         // Cada contador lleva a la pestaña donde se resuelve.
-        binding.cardAprobaciones.setOnClickListener { irA(R.id.adminAprobaciones) }
-        binding.cardNoRealizadas.setOnClickListener { irA(R.id.adminNoRealizadas) }
-        binding.cardEventos.setOnClickListener { irA(R.id.adminBitacora) }
+        binding.kpiAprobaciones.root.setOnClickListener { irA(R.id.adminAprobaciones) }
+        binding.kpiNoRealizadas.root.setOnClickListener { irA(R.id.adminNoRealizadas) }
+        binding.kpiEventos.root.setOnClickListener { irA(R.id.adminBitacora) }
+        binding.kpiHoy.root.setOnClickListener { irATutoriasHoy() }
         viewModel.subtituloPrograma.observe(viewLifecycleOwner) {
             if (it.isNotBlank()) binding.tvSubtituloRegistrados.text = it
         }
 
-        fun pintarPrograma() {
-            val panel = binding.contenedorPrograma
-            binding.cardPrograma.isVisible = viewModel.esPrincipal.value == true
-            panel.removeAllViews()
-            fun texto(valor: String) = android.widget.TextView(requireContext()).apply {
-                text = valor
-                setTextColor(requireContext().getColor(R.color.ink))
-                textSize = 14f
-                val espacio = (8 * resources.displayMetrics.density).toInt()
-                setPadding(0, espacio, 0, espacio)
-            }
-            panel.addView(texto(getString(R.string.admin_todo_programa)))
-            viewModel.programa.value?.let { datos ->
-                panel.addView(texto(getString(R.string.programa_totales, datos.totales.estudiantes, datos.totales.tutores)))
-                datos.porCampus.forEach { sede ->
-                    panel.addView(texto(getString(R.string.programa_campus_totales, sede.nombre, sede.estudiantes, sede.tutores)))
-                }
-            } ?: panel.addView(texto(viewModel.errorPrograma.value ?: getString(R.string.usuarios_cargando)))
-        }
         viewModel.esPrincipal.observe(viewLifecycleOwner) { pintarPrograma() }
         viewModel.programa.observe(viewLifecycleOwner) { pintarPrograma() }
         viewModel.errorPrograma.observe(viewLifecycleOwner) { pintarPrograma() }
@@ -83,12 +70,13 @@ class Inicio : Fragment() {
                 is EstadoAdminInicio.Error -> binding.tvError.text = estado.mensaje
                 is EstadoAdminInicio.Exito -> {
                     val c = estado.resumen.contadores
-                    binding.tvAprobaciones.text = c.aprobacionesPendientes.toString()
-                    binding.tvNoRealizadas.text = c.noRealizadasSinRevisar.toString()
-                    binding.tvEventos.text = c.eventosSinRevisar.toString()
-                    binding.tvHoyTotal.text = maxOf(c.tutoriasHoy, estado.tutorias.size).toString()
-                    binding.tvEstudiantesRegistrados.text = c.estudiantesRegistrados.toString()
-                    binding.tvTutoresRegistrados.text = c.tutoresRegistrados.toString()
+                    val totalHoy = maxOf(c.tutoriasHoy, estado.tutorias.size)
+                    mostrarValor(binding.kpiEstudiantes, c.estudiantesRegistrados)
+                    mostrarValor(binding.kpiTutores, c.tutoresRegistrados)
+                    mostrarValor(binding.kpiAprobaciones, c.aprobacionesPendientes, resaltar = true)
+                    mostrarValor(binding.kpiNoRealizadas, c.noRealizadasSinRevisar, resaltar = true)
+                    mostrarValor(binding.kpiEventos, c.eventosSinRevisar, resaltar = true)
+                    mostrarValor(binding.kpiHoy, totalHoy, actividad = true)
                     adapter.submitList(estado.tutorias)
                     binding.rvTutoriasHoy.isVisible = estado.tutorias.isNotEmpty()
                     binding.vacioHoy.root.isVisible = estado.tutorias.isEmpty()
@@ -101,6 +89,83 @@ class Inicio : Fragment() {
     override fun onResume() {
         super.onResume()
         viewModel.cargar()
+    }
+
+    /** Fija icono, etiqueta y acción de cada tarjeta; el valor llega con los datos. */
+    private fun configurarTarjetas() {
+        fun tarjeta(
+            k: ItemKpiAdminBinding, icono: Int, etiqueta: Int,
+            nota: Int? = null, accion: Int? = null,
+        ) {
+            k.ivIcono.setImageResource(icono)
+            k.tvEtiqueta.setText(etiqueta)
+            k.tvNota.isVisible = nota != null
+            nota?.let(k.tvNota::setText)
+            k.tvAccion.isVisible = accion != null
+            accion?.let(k.tvAccion::setText)
+            k.root.isClickable = accion != null
+            k.root.isFocusable = accion != null
+        }
+        tarjeta(binding.kpiEstudiantes, R.drawable.ic_kpi_estudiantes, R.string.admin_estudiantes_registrados, nota = R.string.admin_tutores_aparte)
+        tarjeta(binding.kpiTutores, R.drawable.ic_kpi_tutores, R.string.admin_tutores_registrados)
+        tarjeta(binding.kpiAprobaciones, R.drawable.ic_kpi_aprobaciones, R.string.admin_metrica_aprobaciones, accion = R.string.admin_accion_revisar)
+        tarjeta(binding.kpiNoRealizadas, R.drawable.ic_kpi_no_realizadas, R.string.admin_metrica_no_realizadas, accion = R.string.admin_accion_revisar)
+        tarjeta(binding.kpiEventos, R.drawable.ic_kpi_eventos, R.string.admin_metrica_eventos, accion = R.string.admin_accion_revisar)
+        tarjeta(binding.kpiHoy, R.drawable.ic_kpi_hoy, R.string.admin_metrica_hoy, accion = R.string.admin_accion_ver_hoy)
+    }
+
+    /** Muestra el número; pendientes con valor y actividad de hoy se resaltan como en la web. */
+    private fun mostrarValor(k: ItemKpiAdminBinding, valor: Int, resaltar: Boolean = false, actividad: Boolean = false) {
+        val ctx = requireContext()
+        k.tvValor.text = valor.toString()
+        val pendiente = resaltar && valor > 0
+        val activo = actividad && valor > 0
+        k.root.setCardBackgroundColor(ctx.getColor(if (pendiente) R.color.accent_container else R.color.white))
+        k.root.strokeColor = ctx.getColor(
+            when {
+                pendiente -> R.color.accent
+                activo -> R.color.primary_soft
+                else -> R.color.line
+            },
+        )
+        k.root.strokeWidth = ((if (pendiente) 2 else 1) * resources.displayMetrics.density).toInt()
+        if (k.root.isClickable) {
+            k.root.contentDescription = getString(R.string.admin_kpi_cd, k.tvEtiqueta.text, valor)
+        }
+    }
+
+    /** Estructura del programa: totales, tabla por campus y estados de carga o error. */
+    private fun pintarPrograma() {
+        binding.cardPrograma.isVisible = viewModel.esPrincipal.value == true
+        val datos = viewModel.programa.value
+        binding.grupoProgramaDatos.isVisible = datos != null
+        binding.tvProgramaEstado.isVisible = datos == null
+        if (datos == null) {
+            binding.tvProgramaEstado.text = viewModel.errorPrograma.value ?: getString(R.string.usuarios_cargando)
+            return
+        }
+        binding.tvProgEstudiantes.text = datos.totales.estudiantes.toString()
+        binding.tvProgTutores.text = datos.totales.tutores.toString()
+        val lista = binding.listaCampus
+        lista.removeAllViews()
+        datos.porCampus.forEachIndexed { i, sede ->
+            val fila = ItemProgramaCampusBinding.inflate(layoutInflater, lista, false)
+            fila.tvCampus.text = sede.nombre
+            fila.tvEstudiantes.text = sede.estudiantes.toString()
+            fila.tvTutores.text = sede.tutores.toString()
+            fila.divisor.isVisible = i < datos.porCampus.lastIndex
+            lista.addView(fila.root)
+        }
+    }
+
+    /** Baja hasta la lista de tutorías de hoy. */
+    private fun irATutoriasHoy() {
+        val destino = binding.tvTituloHoy
+        val zona = Rect()
+        destino.getDrawingRect(zona)
+        binding.scrollInicio.offsetDescendantRectToMyCoords(destino, zona)
+        val margen = (16 * resources.displayMetrics.density).toInt()
+        binding.scrollInicio.smoothScrollTo(0, (zona.top - margen).coerceAtLeast(0))
     }
 
     private fun irA(destino: Int) {

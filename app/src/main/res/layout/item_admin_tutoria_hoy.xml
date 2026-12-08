@@ -12,47 +12,59 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:padding="16dp"
-        android:gravity="center_vertical">
+        android:gravity="top">
         <TextView
             android:id="@+id/tvHora"
-            android:layout_width="52dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            tools:text="08:00"
-            android:textSize="13sp"
+            android:layout_marginEnd="14dp"
+            android:fontFamily="@font/jakarta_titulo"
+            android:fontFeatureSettings="tnum"
             android:textColor="@color/primary"
-            android:textStyle="bold" />
+            android:textSize="20sp"
+            android:textStyle="bold"
+            tools:text="08:00" />
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_weight="1"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:orientation="vertical">
+            <TextView
+                android:id="@+id/tvTema"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/ink"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                tools:text="Tema de la tutoría" />
             <TextView
                 android:id="@+id/tvPersonas"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                tools:text="Tutor → Estudiante"
-                android:textSize="13sp"
-                android:textColor="@color/ink"
-                android:textStyle="bold" />
+                android:layout_marginTop="2dp"
+                android:textColor="@color/grey"
+                android:textSize="12sp"
+                tools:text="Tutor → Estudiante" />
             <TextView
                 android:id="@+id/tvMateria"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/grey"
+                android:textSize="12sp"
+                tools:text="Materia" />
+            <TextView
+                android:id="@+id/tvEstado"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                tools:text="Materia"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_pill_green"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="4dp"
+                android:textColor="@color/success"
                 android:textSize="11sp"
-                android:textColor="@color/grey"
-                android:layout_marginTop="2dp" />
+                android:textStyle="bold"
+                tools:text="Confirmada" />
         </LinearLayout>
-        <TextView
-            android:id="@+id/tvEstado"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            tools:text="Confirmada"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="4dp"
-            android:background="@drawable/bg_pill_green"
-            android:textColor="@color/success" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

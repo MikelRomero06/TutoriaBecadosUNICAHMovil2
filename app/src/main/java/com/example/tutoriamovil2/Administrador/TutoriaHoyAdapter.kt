@@ -3,6 +3,7 @@ package com.example.tutoriamovil2.Administrador
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -26,12 +27,14 @@ class TutoriaHoyAdapter : ListAdapter<TutoriaDto, TutoriaHoyAdapter.VH>(Diferenc
         val sinNombre = ctx.getString(R.string.admin_sin_nombre)
 
         holder.b.tvHora.text = tutoria.horaInicio?.let { horaTexto(it) }.orEmpty()
+        holder.b.tvTema.text = tutoria.tema?.ifBlank { null } ?: tutoria.materia?.nombre.orEmpty()
         holder.b.tvPersonas.text = ctx.getString(
             R.string.admin_tutor_a_estudiante,
             tutoria.tutor?.name?.ifBlank { null } ?: sinNombre,
             tutoria.estudiante?.name?.ifBlank { null } ?: sinNombre,
         )
         holder.b.tvMateria.text = tutoria.materia?.nombre.orEmpty()
+        holder.b.tvMateria.isVisible = holder.b.tvMateria.text.isNotEmpty() && tutoria.tema?.isNotBlank() == true
 
         val estilo = estiloEstado(ctx, tutoria.estado)
         holder.b.tvEstado.text = estilo.texto

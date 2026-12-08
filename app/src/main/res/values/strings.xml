@@ -229,7 +229,7 @@
     <string name="admin_saludo">Hola, Bienestar</string>
     <string name="admin_resumen_fecha">%1$s · resumen del día</string>
     <string name="admin_metrica_aprobaciones">Aprobaciones pendientes</string>
-    <string name="admin_metrica_no_realizadas">No realizadas sin revisar</string>
+    <string name="admin_metrica_no_realizadas">No realizadas por revisar</string>
     <string name="admin_metrica_eventos">Eventos por revisar</string>
     <string name="admin_metrica_hoy">Tutorías de hoy</string>
     <string name="admin_tutorias_hoy">Tutorías de hoy</string>
@@ -739,6 +739,14 @@
     <string name="admin_tutores_aparte">Los tutores se cuentan aparte.</string>
     <string name="admin_tutores_registrados">Tutores registrados</string>
     <string name="admin_todo_programa">Todo el programa</string>
+    <string name="admin_programa_subtitulo">Datos sumados de todos los campus.</string>
+    <string name="admin_por_campus">Por campus</string>
+    <string name="admin_col_campus">Campus</string>
+    <string name="admin_col_estudiantes">Estudiantes</string>
+    <string name="admin_col_tutores">Tutores</string>
+    <string name="admin_accion_revisar">Revisar pendientes →</string>
+    <string name="admin_accion_ver_hoy">Ver tutorías ↓</string>
+    <string name="admin_kpi_cd">%1$s: %2$d</string>
     <string name="admin_catalogo_titulo">Agregar clases</string>
     <string name="admin_catalogo_subtitulo">Administre las clases y carreras del programa.</string>
     <string name="catalogo_clases">Clases</string>
@@ -789,8 +797,6 @@
     <string name="cuenta_desactivar">Desactivar cuenta</string>
     <string name="cuenta_desactivar_clave">Contraseña actual</string>
     <string name="cuenta_desactivar_aviso">Su cuenta quedará inactiva y se cerrarán sus sesiones. Sus datos se conservan. Ingrese su contraseña para confirmar.</string>
-    <string name="programa_totales">Estudiantes (sin ser tutores): %1$d · Tutores registrados: %2$d</string>
-    <string name="programa_campus_totales">%1$s: %2$d estudiantes · %3$d tutores</string>
     <string name="catalogo_carrera_creada">La carrera se creó correctamente.</string>
     <string name="catalogo_carrera_guardada">La carrera se guardó correctamente.</string>
     <string name="catalogo_carrera_eliminada">La carrera se eliminó.</string>
