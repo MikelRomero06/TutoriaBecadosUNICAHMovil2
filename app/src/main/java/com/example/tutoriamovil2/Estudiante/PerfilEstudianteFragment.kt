@@ -17,6 +17,9 @@ import androidx.navigation.fragment.findNavController
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.Login.Login
 import com.example.tutoriamovil2.databinding.FragmentPerfilEstudianteBinding
+import com.example.tutoriamovil2.perfil.EditarPerfilViewModel
+import com.example.tutoriamovil2.perfil.EstadoFoto
+import com.example.tutoriamovil2.perfil.abrirDialogoDatosPerfil
 import com.example.tutoriamovil2.red.dto.UsuarioDto
 
 class PerfilEstudianteFragment : Fragment() {
@@ -25,13 +28,15 @@ class PerfilEstudianteFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: PerfilEstudianteViewModel by viewModels()
+    private val edicion: EditarPerfilViewModel by viewModels()
+    private var usuario: UsuarioDto? = null
 
     private var carreraId: Long? = null
     private var carreraNombre: String? = null
 
     // Selector de fotos del sistema: no pide permisos de almacenamiento.
     private val elegirImagen = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) viewModel.subirFoto(uri)
+        if (uri != null) edicion.subirFoto(uri)
     }
 
     override fun onCreateView(
@@ -61,7 +66,15 @@ class PerfilEstudianteFragment : Fragment() {
         binding.btnEditarPerfil.setOnClickListener { elegirFoto() }
         binding.ivFotoPerfil.setOnClickListener { elegirFoto() }
 
-        viewModel.estadoFoto.observe(viewLifecycleOwner) { pintarEstadoFoto(it) }
+        binding.btnEditarTelefono.setOnClickListener {
+            usuario?.let {
+                abrirDialogoDatosPerfil(edicion, it, conNombre = false) { nuevo ->
+                    Toast.makeText(requireContext(), R.string.perfil_datos_guardados, Toast.LENGTH_SHORT).show()
+                    mostrarDatosUsuario(nuevo)
+                }
+            }
+        }
+        edicion.estadoFoto.observe(viewLifecycleOwner) { pintarEstadoFoto(it) }
 
         binding.btnCerrarSesion.setOnClickListener {
             com.example.tutoriamovil2.base.confirmarCerrarSesion(this) {
@@ -100,11 +113,11 @@ class PerfilEstudianteFragment : Fragment() {
         }
 
         viewModel.cargarPerfil()
-        viewModel.cargarSolicitudFoto()
+        edicion.cargarSolicitudFoto()
     }
 
     private fun elegirFoto() {
-        if (viewModel.estadoFoto.value is EstadoFoto.Subiendo) return
+        if (edicion.estadoFoto.value is EstadoFoto.Subiendo) return
         elegirImagen.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
 
@@ -116,21 +129,23 @@ class PerfilEstudianteFragment : Fragment() {
         when (estado) {
             is EstadoFoto.Aplicada -> {
                 Toast.makeText(requireContext(), R.string.perfil_foto_aplicada, Toast.LENGTH_SHORT).show()
-                viewModel.fotoAvisada()
+                viewModel.cargarFoto(estado.url)
+                edicion.fotoAvisada()
             }
             is EstadoFoto.Pendiente -> if (estado.recienEnviada) {
                 Toast.makeText(requireContext(), R.string.perfil_foto_pendiente_toast, Toast.LENGTH_LONG).show()
-                viewModel.fotoAvisada()
+                edicion.fotoAvisada()
             }
             is EstadoFoto.Error -> {
                 Toast.makeText(requireContext(), estado.mensaje, Toast.LENGTH_LONG).show()
-                viewModel.fotoAvisada()
+                edicion.fotoAvisada()
             }
             else -> Unit
         }
     }
 
     private fun mostrarDatosUsuario(usuario: UsuarioDto) {
+        this.usuario = usuario
         carreraId = usuario.carreraId
         carreraNombre = usuario.carrera?.nombre
         // Quien ya es tutor aprobado no necesita postularse otra vez.

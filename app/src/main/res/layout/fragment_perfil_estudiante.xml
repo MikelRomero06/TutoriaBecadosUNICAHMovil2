@@ -232,6 +232,14 @@
                     android:text="@string/perfil_cambiar_foto" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEditarTelefono"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    style="@style/Widget.TutorU.ButtonOutlined"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/perfil_editar_telefono" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCambiarPassword"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"

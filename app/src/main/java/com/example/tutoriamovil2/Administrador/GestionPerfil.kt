@@ -3,7 +3,11 @@ package com.example.tutoriamovil2.Administrador
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.tutoriamovil2.Login.Login
@@ -14,9 +18,19 @@ import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.base.confirmarCerrarSesion
 import com.example.tutoriamovil2.databinding.FragmentAdminMasBinding
 import com.example.tutoriamovil2.databinding.FragmentCuentaPerfilBinding
+import com.example.tutoriamovil2.perfil.EditarPerfilViewModel
+import com.example.tutoriamovil2.perfil.EstadoFoto
+import com.example.tutoriamovil2.perfil.abrirDialogoDatosPerfil
+import com.example.tutoriamovil2.red.CargadorFotos
 
 class GestionPerfil : BaseFragment<FragmentCuentaPerfilBinding>(FragmentCuentaPerfilBinding::inflate) {
     private val modelo: GestionPerfilViewModel by viewModels()
+    private val edicion: EditarPerfilViewModel by viewModels()
+
+    // Selector de fotos del sistema. La foto del admin se aplica sin revisión (como en la web).
+    private val elegirImagen = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) edicion.subirFoto(uri)
+    }
     private var cajaDesactivar: com.google.android.material.textfield.TextInputLayout? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -59,6 +73,37 @@ class GestionPerfil : BaseFragment<FragmentCuentaPerfilBinding>(FragmentCuentaPe
         binding.btnCambiarClave.setOnClickListener { findNavController().navigate(R.id.cambiarPassword) }
         binding.btnCerrarSesion.setOnClickListener { confirmarCerrarSesion(this) { modelo.cerrar() } }
         binding.estadoVacio.btnReintentar.setOnClickListener { modelo.cargar() }
+        // El validador tiene el perfil de solo lectura (el API responde 403 a sus cambios).
+        binding.btnCambiarFoto.isVisible = esAdmin
+        binding.btnEditarDatos.isVisible = esAdmin
+        binding.btnCambiarFoto.setOnClickListener {
+            if (edicion.estadoFoto.value !is EstadoFoto.Subiendo) {
+                elegirImagen.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }
+        }
+        binding.btnEditarDatos.setOnClickListener {
+            modelo.usuario.value?.let {
+                abrirDialogoDatosPerfil(edicion, it, conNombre = true) {
+                    Toast.makeText(requireContext(), R.string.perfil_datos_guardados, Toast.LENGTH_SHORT).show()
+                    modelo.cargar()
+                }
+            }
+        }
+        edicion.estadoFoto.observe(viewLifecycleOwner) { estado ->
+            val subiendo = estado is EstadoFoto.Subiendo
+            binding.btnCambiarFoto.isEnabled = !subiendo
+            binding.btnCambiarFoto.setText(if (subiendo) R.string.perfil_foto_subiendo else R.string.perfil_cambiar_foto)
+            val aviso = when (estado) {
+                is EstadoFoto.Aplicada -> getString(R.string.perfil_foto_aplicada).also { modelo.cargar() }
+                is EstadoFoto.Pendiente -> getString(R.string.perfil_foto_pendiente_toast).takeIf { estado.recienEnviada }
+                is EstadoFoto.Error -> estado.mensaje
+                else -> null
+            }
+            if (aviso != null) {
+                Toast.makeText(requireContext(), aviso, Toast.LENGTH_LONG).show()
+                edicion.fotoAvisada()
+            }
+        }
         modelo.cargando.observe(viewLifecycleOwner) { binding.progress.isVisible = it }
         modelo.error.observe(viewLifecycleOwner) {
             binding.estadoVacio.root.isVisible = it != null
@@ -68,6 +113,9 @@ class GestionPerfil : BaseFragment<FragmentCuentaPerfilBinding>(FragmentCuentaPe
         modelo.usuario.observe(viewLifecycleOwner) { u ->
             if (u == null) return@observe
             binding.ivAvatar.setImageDrawable(avatarIniciales(requireContext(), u.name))
+            if (!u.fotoUrl.isNullOrBlank()) {
+                CargadorFotos.mostrar(viewLifecycleOwner.lifecycleScope, binding.ivAvatar, u.fotoUrl)
+            }
             binding.tvNombre.text = u.name
             binding.tvCorreo.text = u.email
             binding.tvCampus.text = u.campus?.nombre ?: getString(R.string.cuenta_sin_dato)
@@ -127,6 +175,9 @@ class AdminMas : BaseFragment<FragmentAdminMasBinding>(FragmentAdminMasBinding::
         modelo.usuario.observe(viewLifecycleOwner) { u ->
             if (u == null) return@observe
             binding.ivAvatar.setImageDrawable(avatarIniciales(requireContext(), u.name))
+            if (!u.fotoUrl.isNullOrBlank()) {
+                CargadorFotos.mostrar(viewLifecycleOwner.lifecycleScope, binding.ivAvatar, u.fotoUrl)
+            }
             binding.tvNombre.text = u.name
             binding.tvCorreo.text = u.email
             binding.tvCampus.text = u.campus?.nombre ?: getString(R.string.cuenta_sin_dato)

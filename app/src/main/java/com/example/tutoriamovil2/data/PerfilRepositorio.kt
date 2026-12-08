@@ -6,6 +6,8 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import com.example.tutoriamovil2.red.PerfilApi
 import com.example.tutoriamovil2.red.Resultado
+import com.example.tutoriamovil2.red.dto.ActualizarPerfilPeticion
+import com.example.tutoriamovil2.red.dto.UsuarioDto
 import com.example.tutoriamovil2.red.dto.SolicitudFotoDto
 import com.example.tutoriamovil2.red.dto.SubirFotoRespuesta
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +27,9 @@ class PerfilRepositorio(private val api: PerfilApi, private val context: Context
         )
         return llamarApi({ api.subirFoto(parte) }) { it }
     }
+
+    suspend fun actualizar(nombre: String, telefono: String, carreraId: Long?): Resultado<UsuarioDto> =
+        llamarApi({ api.actualizar(ActualizarPerfilPeticion(nombre, telefono, carreraId)) }) { it.usuario }
 
     suspend fun solicitudPendiente(): Resultado<SolicitudFotoDto?> =
         llamarApi({ api.solicitudFoto() }) { it.solicitud }

@@ -14,6 +14,10 @@ interface PerfilApi {
     @retrofit2.http.HTTP(method = "DELETE", path = "perfil", hasBody = true)
     suspend fun desactivar(@retrofit2.http.Body datos: DesactivarCuentaPeticion): Response<com.example.tutoriamovil2.red.dto.MensajeRespuesta>
 
+    // Estudiante y tutor: solo cambia el teléfono (nombre y carrera van iguales). Admin: nombre y teléfono.
+    @retrofit2.http.PUT("perfil")
+    suspend fun actualizar(@retrofit2.http.Body datos: com.example.tutoriamovil2.red.dto.ActualizarPerfilPeticion): Response<com.example.tutoriamovil2.red.dto.ActualizarPerfilRespuesta>
+
     @retrofit2.http.PUT("perfil/password")
     suspend fun password(@retrofit2.http.Body datos: com.example.tutoriamovil2.red.dto.PasswordPeticion): Response<com.example.tutoriamovil2.red.dto.MensajeRespuesta>
 

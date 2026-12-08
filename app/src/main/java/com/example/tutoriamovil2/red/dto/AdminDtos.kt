@@ -110,6 +110,8 @@ data class NoRealizadaDto(
     @SerializedName("created_at") val creadaEn: String?,
 )
 
+data class NoRealizadaRespuesta(val data: NoRealizadaDto)
+
 data class ListaNoRealizadasRespuesta(
     val data: List<NoRealizadaDto>,
     val meta: MetaPaginacion?,

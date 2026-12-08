@@ -12,9 +12,10 @@ import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.databinding.ItemNoRealizadaBinding
 import com.example.tutoriamovil2.red.dto.NoRealizadaDto
 
-/** Tutorías no realizadas: tipo, partes, motivos y el botón para citar. */
+/** Tutorías no realizadas: tipo, partes, motivos y los botones para citar y marcar revisado. */
 class NoRealizadaAdapter(
     private val onCitar: (NoRealizadaDto) -> Unit,
+    private val onRevisar: (NoRealizadaDto) -> Unit,
 ) : ListAdapter<NoRealizadaDto, NoRealizadaAdapter.VH>(Diferencia) {
 
     class VH(val b: ItemNoRealizadaBinding) : RecyclerView.ViewHolder(b.root)
@@ -73,8 +74,9 @@ class NoRealizadaAdapter(
         b.tvLblContraparte.setText(R.string.admin_nr_motivo_contraparte)
         b.tvMotivoContraparte.text = contraparte
 
-        // La API todavía no tiene endpoint para marcar revisado ni para ver historial.
-        b.btnRevisado.isVisible = false
+        // La API no tiene historial por caso; "Marcar revisado" sí (como en la web).
+        b.btnRevisado.isVisible = !item.revisado
+        b.btnRevisado.setOnClickListener { onRevisar(item) }
         b.btnHistorial.isVisible = false
         b.btnCitar.setOnClickListener { onCitar(item) }
     }

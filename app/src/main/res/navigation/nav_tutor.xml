@@ -39,4 +39,61 @@
         android:id="@+id/buzon"
         android:name="com.example.tutoriamovil2.perfil.BuzonFragment"
         android:label="@string/buzon_titulo" />
+    <!-- El tutor también es estudiante: las mismas pantallas para buscar y reservar tutorías (como en la web). -->
+    <fragment
+        android:id="@+id/explorarFragment"
+        android:name="com.example.tutoriamovil2.Estudiante.ExplorarFragment"
+        android:label="fragment_explorar"
+        tools:layout="@layout/fragment_explorar" />
+    <fragment
+        android:id="@+id/misTutoriasFragment"
+        android:name="com.example.tutoriamovil2.Estudiante.MisTutoriasFragment"
+        android:label="fragment_mis_tutorias"
+        tools:layout="@layout/fragment_mis_tutorias" />
+    <fragment
+        android:id="@+id/estudiantePerfilTutor"
+        android:name="com.example.tutoriamovil2.Estudiante.EstudiantePerfilTutor"
+        android:label="fragment_estudiante_perfil_tutor"
+        tools:layout="@layout/fragment_estudiante_perfil_tutor">
+        <action
+            android:id="@+id/action_perfilTutor_to_solicitarTutoria"
+            app:destination="@id/estudianteSolicitarTutoria" />
+    </fragment>
+    <fragment
+        android:id="@+id/estudianteSolicitarTutoria"
+        android:name="com.example.tutoriamovil2.Estudiante.EstudianteSolicitarTutoria"
+        android:label="fragment_estudiante_solicitar_tutoria"
+        tools:layout="@layout/fragment_estudiante_solicitar_tutoria">
+        <!-- Al confirmar se saca el formulario de la pila: "atrás" vuelve al perfil del tutor. -->
+        <action
+            android:id="@+id/action_solicitarTutoria_to_tutoriaConfirmacion"
+            app:destination="@id/tutoriaConfirmacion"
+            app:popUpTo="@id/estudianteSolicitarTutoria"
+            app:popUpToInclusive="true" />
+    </fragment>
+    <fragment
+        android:id="@+id/misTutoriasHistorial"
+        android:name="com.example.tutoriamovil2.Estudiante.MisTutoriasHistorial"
+        android:label="fragment_mis_tutorias_historial"
+        tools:layout="@layout/fragment_mis_tutorias_historial" />
+    <fragment
+        android:id="@+id/calificarTutoria"
+        android:name="com.example.tutoriamovil2.Estudiante.CalificarTutoria"
+        android:label="fragment_calificar_tutoria"
+        tools:layout="@layout/fragment_calificar_tutoria" />
+    <fragment
+        android:id="@+id/cancelarTutoria"
+        android:name="com.example.tutoriamovil2.Estudiante.CancelarTutoria"
+        android:label="fragment_cancelar_tutoria"
+        tools:layout="@layout/fragment_cancelar_tutoria" />
+    <fragment
+        android:id="@+id/estudianteTutoriaSolicitada"
+        android:name="com.example.tutoriamovil2.Estudiante.EstudianteTutoriaSolicitada"
+        android:label="fragment_estudiante_tutoria_solicitada"
+        tools:layout="@layout/fragment_estudiante_tutoria_solicitada" />
+    <fragment
+        android:id="@+id/tutoriaConfirmacion"
+        android:name="com.example.tutoriamovil2.Estudiante.TutoriaConfirmacion"
+        android:label="TutoriaConfirmacion"
+        tools:layout="@layout/fragment_tutoria_confirmacion" />
 </navigation>

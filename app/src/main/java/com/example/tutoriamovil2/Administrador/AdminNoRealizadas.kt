@@ -34,7 +34,7 @@ class AdminNoRealizadas : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        adapter = NoRealizadaAdapter(onCitar = ::citar)
+        adapter = NoRealizadaAdapter(onCitar = ::citar, onRevisar = { viewModel.revisar(it.id) })
         binding.rvNoRealizadas.layoutManager = LinearLayoutManager(requireContext())
         binding.rvNoRealizadas.adapter = adapter
         binding.rvNoRealizadas.addOnScrollListener(object : RecyclerView.OnScrollListener() {

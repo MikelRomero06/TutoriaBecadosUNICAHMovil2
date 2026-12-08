@@ -49,6 +49,9 @@ class AdminRepositorio(private val api: AdminApi) {
     suspend fun noRealizadas(tipo: String?, pagina: Int): Resultado<PaginaAdmin<NoRealizadaDto>> =
         llamarApi({ api.noRealizadas(tipo = tipo, pagina = pagina) }) { PaginaAdmin(it.data, it.meta) }
 
+    suspend fun revisarNoRealizada(id: Long): Resultado<NoRealizadaDto> =
+        llamarApi({ api.revisarNoRealizada(id) }) { it.data }
+
     suspend fun bitacora(pendientes: Boolean, requiereAtencion: Boolean, pagina: Int): Resultado<PaginaAdmin<BitacoraDto>> =
         llamarApi({
             api.bitacora(

@@ -70,7 +70,9 @@ class MisTutoriasFragment : Fragment() {
             if (viewModel.estado.value is EstadoMisTutorias.Error) {
                 viewModel.cargar()
             } else {
-                requireActivity().findViewById<BottomNavigationView>(R.id.bottomNavEstudiante)
+                // Sirve en la barra del estudiante y en la del tutor.
+                (requireActivity().findViewById<BottomNavigationView>(R.id.bottomNavEstudiante)
+                    ?: requireActivity().findViewById(R.id.bottomNavTutor))
                     ?.selectedItemId = R.id.explorarFragment
             }
         }

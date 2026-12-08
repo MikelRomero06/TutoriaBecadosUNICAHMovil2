@@ -41,13 +41,14 @@ class TutoriaConfirmacion : Fragment() {
 
         // El layout reutiliza btnConfirmar2 como botón principal ("Ver en mis tutorías").
         binding.btnConfirmar2.setOnClickListener { irA(R.id.misTutoriasFragment) }
-        binding.btnVolverInicio.setOnClickListener { irA(R.id.inicioEstudianteFragment) }
+        // Inicio del grafo actual: Inicio para el estudiante, Agenda para el tutor.
+        binding.btnVolverInicio.setOnClickListener { irA(findNavController().graph.startDestinationId) }
     }
 
     /** Navega a una pestaña principal vaciando la pila para que "atrás" no regrese al flujo. */
     private fun irA(destino: Int) {
         val opciones = NavOptions.Builder()
-            .setPopUpTo(R.id.nav_estudiante, inclusive = false, saveState = false)
+            .setPopUpTo(findNavController().graph.id, inclusive = false, saveState = false)
             .build()
         findNavController().navigate(destino, null, opciones)
     }

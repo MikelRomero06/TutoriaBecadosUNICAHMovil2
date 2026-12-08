@@ -289,6 +289,14 @@
     <string name="admin_bitacora_vacio">No hay eventos con este filtro.</string>
     <string name="admin_nr_revisado">revisado</string>
     <string name="admin_nr_sin_revisar">sin revisar</string>
+    <string name="admin_nr_revisado_ok">Marcada como revisada.</string>
+    <string name="perfil_editar_telefono">Cambiar teléfono</string>
+    <string name="perfil_editar_datos">Editar nombre y teléfono</string>
+    <string name="perfil_campo_nombre">Nombre</string>
+    <string name="perfil_campo_telefono">Teléfono (8 dígitos)</string>
+    <string name="perfil_nombre_obligatorio">Escriba su nombre.</string>
+    <string name="perfil_datos_guardados">Datos actualizados.</string>
+    <string name="perfil_guardando">Guardando…</string>
     <string name="admin_nr_tipo_cancelada_tutor">CANCELADA POR EL TUTOR</string>
     <string name="admin_nr_tipo_cancelada_estudiante">CANCELADA POR EL ESTUDIANTE</string>
     <string name="admin_nr_tipo_no_asistio_estudiante">EL ESTUDIANTE NO ASISTIÓ</string>

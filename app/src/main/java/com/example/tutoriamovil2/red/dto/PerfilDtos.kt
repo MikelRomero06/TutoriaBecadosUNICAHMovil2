@@ -19,3 +19,12 @@ data class SubirFotoRespuesta(
 data class SolicitudFotoRespuesta(
     val solicitud: SolicitudFotoDto?,
 )
+
+/** `PUT perfil`. `carreraId` solo lo manda el estudiante o tutor (igual a la actual); el admin la deja en null. */
+data class ActualizarPerfilPeticion(
+    val name: String,
+    val telefono: String,
+    @SerializedName("carrera_id") val carreraId: Long? = null,
+)
+
+data class ActualizarPerfilRespuesta(val message: String?, val usuario: UsuarioDto)

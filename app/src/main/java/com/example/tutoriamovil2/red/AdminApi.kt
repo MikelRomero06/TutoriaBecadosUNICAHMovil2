@@ -108,6 +108,10 @@ interface AdminApi {
         @Query("page") pagina: Int? = null,
     ): Response<ListaNoRealizadasRespuesta>
 
+    /** Cierra el caso; si ya estaba revisado, responde igual con el caso. */
+    @POST("admin/no-realizadas/{id}/revisar")
+    suspend fun revisarNoRealizada(@Path("id") id: Long): Response<com.example.tutoriamovil2.red.dto.NoRealizadaRespuesta>
+
     @GET("admin/bitacora")
     suspend fun bitacora(
         @Query("pendientes") pendientes: Int? = null,

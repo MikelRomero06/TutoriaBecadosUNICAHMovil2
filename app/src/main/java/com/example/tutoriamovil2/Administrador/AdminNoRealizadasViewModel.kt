@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.data.AdminRepositorio
 import com.example.tutoriamovil2.data.mensajeError
 import com.example.tutoriamovil2.red.ApiCliente
@@ -67,6 +68,25 @@ class AdminNoRealizadasViewModel(app: Application) : AndroidViewModel(app) {
 
     fun consumirMensaje() {
         _mensaje.value = null
+    }
+
+    private val revisando = mutableSetOf<Long>()
+
+    /** Marca el caso como revisado y lo actualiza en la lista sin recargarla. */
+    fun revisar(id: Long) {
+        if (!revisando.add(id)) return
+        viewModelScope.launch {
+            when (val res = repo.revisarNoRealizada(id)) {
+                is Resultado.Exito -> {
+                    val i = items.indexOfFirst { it.id == id }
+                    if (i >= 0) items[i] = res.dato
+                    publicar()
+                    _mensaje.value = getApplication<Application>().getString(R.string.admin_nr_revisado_ok)
+                }
+                else -> _mensaje.value = res.mensajeError()
+            }
+            revisando.remove(id)
+        }
     }
 
     fun hayMas(): Boolean = cursores.any { it.hayMas }
