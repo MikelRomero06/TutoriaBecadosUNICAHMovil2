@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
 }
@@ -5,6 +7,19 @@ plugins {
 // Firebase solo se activa si el equipo agregó app/google-services.json; sin él la app compila igual (sin push).
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
+}
+
+// URL de la API: -PapiUrl, luego -PservidorUrl (compatibilidad), luego api.url en local.properties y por último el servidor oficial.
+val apiUrl: String = run {
+    val local = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+        .asText.orNull
+        ?.let { texto -> Properties().apply { load(texto.reader()) }.getProperty("api.url") }
+    val url = (providers.gradleProperty("apiUrl").orNull
+        ?: providers.gradleProperty("servidorUrl").orNull
+        ?: local
+        ?: "https://magnusacademy.laperlatech.com/api/v1/").trim()
+    require(url.startsWith("http://") || url.startsWith("https://")) { "apiUrl debe ser una URL HTTP válida" }
+    "${url.trimEnd('/')}/"
 }
 
 android {
@@ -18,8 +33,8 @@ android {
         minSdk = 24
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0.0-rc1"
-        buildConfigField("String", "API_BASE_URL", "\"http://127.0.0.1:8000/api/v1/\"")
+        versionName = "1.0.0"
+        buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -31,9 +46,6 @@ android {
             applicationIdSuffix = ".servidor"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("debug")
-            val url = providers.gradleProperty("servidorUrl").getOrElse("http://192.168.1.100/api/v1/")
-            require(url.startsWith("http://") || url.startsWith("https://")) { "servidorUrl debe ser una URL HTTP válida" }
-            buildConfigField("String", "API_BASE_URL", "\"${url.trimEnd('/')}/\"")
         }
         release {
             optimization {

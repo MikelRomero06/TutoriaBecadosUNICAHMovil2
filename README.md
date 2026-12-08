@@ -11,13 +11,21 @@ App Android de tutorías de becados UNICAH. Consume la API de Laravel del proyec
 
 ## Conectar con la API
 
-`ApiConfig` usa `BuildConfig.API_BASE_URL`. En debug la app elige el host:
+Por defecto todas las variantes usan la API del servidor:
+`https://magnusacademy.laperlatech.com/api/v1/`.
 
-- En emulador usa `http://10.0.2.2:8000/api/v1/`.
-- En un teléfono por USB usa `127.0.0.1`, así que hay que correr
+Para apuntar a una API local, use una de estas opciones:
+
+- Agregar `api.url=http://127.0.0.1:8000/api/v1/` en `local.properties`.
+- Compilar con `-PapiUrl=http://127.0.0.1:8000/api/v1/`.
+
+El HTTP local solo funciona en debug. En debug, `ApiConfig` cambia `127.0.0.1` según el equipo:
+
+- En emulador usa `10.0.2.2`.
+- En un teléfono por USB conserva `127.0.0.1`, así que hay que ejecutar
   `adb reverse tcp:8000 tcp:8000`. Se pierde al desconectar el cable.
 
-La web tiene que estar corriendo (`composer run dev` en `Tutorias_MB`).
+La API local tiene que estar corriendo (`composer run dev` en `Tutorias_MB`).
 
 ## Notificaciones push
 
@@ -29,22 +37,21 @@ El archivo se baja de la consola de Firebase del proyecto, con el paquete
 
 ## Compilar
 
-Abrir la carpeta en Android Studio, sincronizar Gradle y darle a Run.
+Abra la carpeta en Android Studio, sincronice Gradle y ejecute Run.
 
-## APK para el servidor de la universidad
-
-Compilá con la IP del servidor Laravel y la ruta `/api/v1/`:
+## APK del servidor
 
 ```bash
-./gradlew assembleServidor -PservidorUrl=http://IP/api/v1/
+./gradlew assembleServidor
 ```
 
 El APK queda en `app/build/outputs/apk/servidor/app-servidor.apk`.
-Si omitís `servidorUrl`, usa `http://192.168.1.100/api/v1/`.
+Ya no necesita `-PservidorUrl`: usa la URL oficial, o la de `-PapiUrl` o `api.url`.
 La variante `servidor` tiene el sufijo `.servidor` y usa la firma debug.
-Se puede instalar junto a debug. Permite HTTP para la red local.
-La URL también se usa para resolver las fotos.
-La versión es `1.0.0-rc1`.
+Se puede instalar junto a debug. La URL también se usa para resolver las fotos.
+La versión es `1.0.0`.
+
+La variante `release` no tiene firma configurada. Para publicarla se necesita un keystore.
 
 Para verificar debug:
 
@@ -53,7 +60,7 @@ Para verificar debug:
 ```
 
 Las notificaciones push solo se registran para estudiantes y tutores.
-Para activar Firebase en `servidor`, agregá al archivo de Firebase un cliente
+Para activar Firebase en `servidor`, agregue al archivo de Firebase un cliente
 con el paquete `com.example.tutoriamovil2.servidor`.
 
 ## Ramas
