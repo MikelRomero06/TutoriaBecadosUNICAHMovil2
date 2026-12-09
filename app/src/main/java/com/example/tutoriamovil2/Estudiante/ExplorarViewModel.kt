@@ -17,6 +17,7 @@ import com.example.tutoriamovil2.red.dto.TutorDto
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.example.tutoriamovil2.data.RegistroRepositorio
 
 sealed class EstadoExplorar {
     data object Cargando : EstadoExplorar()
@@ -45,6 +46,9 @@ class ExplorarViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = TutoriasRepositorio(ApiCliente.tutorias(app))
     private val auth = AuthRepositorio(ApiCliente.auth(app))
 
+    private val registro = RegistroRepositorio(ApiCliente.registro(app))
+
+    private var carrerasCache: Map<Long, String>? = null
     private val _estado =
         MutableLiveData<EstadoExplorar>(EstadoExplorar.Cargando)
 
@@ -205,6 +209,29 @@ class ExplorarViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+
+    suspend fun carrerasParaFiltro(): Map<Long, String> {
+
+        carrerasCache?.let { return it }
+
+        return when (val res = registro.carreras()) {
+
+            is Resultado.Exito -> {
+
+                val carreras = res.dato.data.associate {
+                    it.id to it.nombre
+                }
+
+                carrerasCache = carreras
+
+                carreras
+            }
+
+            else -> emptyMap()
+        }
+    }
+
+
 
     // CONSULTAR TUTORES
     private fun consultar(espera: Long) {

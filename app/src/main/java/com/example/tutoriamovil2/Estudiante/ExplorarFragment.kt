@@ -21,6 +21,13 @@ import com.example.tutoriamovil2.red.Resultado
 import com.example.tutoriamovil2.red.dto.MateriaDto
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
+import android.widget.BaseAdapter
+import android.widget.ListView
+import android.widget.RadioButton
+import android.widget.TextView
+import com.google.android.material.textfield.TextInputEditText
+import java.text.Normalizer
+import java.util.Locale
 
 class ExplorarFragment : Fragment() {
 
@@ -174,62 +181,226 @@ class ExplorarFragment : Fragment() {
 
             binding.chipMateria.isEnabled = false
 
-            val res = viewModel.materiasParaFiltro()
+            try {
 
-            if (_binding == null) return@launch
+                val res = viewModel.materiasParaFiltro()
 
-            binding.chipMateria.isEnabled = true
+                when {
 
-            when {
-                res is Resultado.Exito &&
-                        res.dato.isNotEmpty() ->
-                    mostrarDialogoMaterias(res.dato)
+                    res is Resultado.Exito &&
+                            res.dato.isNotEmpty() -> {
 
-                res is Resultado.Exito ->
-                    aviso(
-                        getString(R.string.explorar_sin_materias)
-                    )
+                        val carreras = viewModel.carrerasParaFiltro()
 
-                else ->
-                    aviso(res.mensajeError())
+                        if (_binding != null) {
+                            mostrarDialogoMaterias(
+                                res.dato,
+                                carreras
+                            )
+                        }
+                    }
+
+                    res is Resultado.Exito -> {
+                        aviso(
+                            getString(R.string.explorar_sin_materias)
+                        )
+                    }
+
+                    else -> {
+                        aviso(res.mensajeError())
+                    }
+                }
+
+            } finally {
+                _binding?.chipMateria?.isEnabled = true
             }
         }
     }
-
     // MOSTRAR FILTRO DE MATERIAS
     private fun mostrarDialogoMaterias(
-        materias: List<MateriaDto>
+        materias: List<MateriaDto>,
+        carreras: Map<Long, String>
     ) {
 
-        val nombres = (
-                listOf(
-                    getString(R.string.explorar_todas_materias)
-                ) + materias.map {
-                    it.nombre.orEmpty()
-                }
-                ).toTypedArray()
+        val vista = layoutInflater.inflate(
+            R.layout.dialog_filtrar_materia,
+            null
+        )
 
-        val actual = materias.indexOfFirst {
-            it.id == filtros?.materia?.id
-        } + 1
+        val buscador = vista.findViewById<TextInputEditText>(
+            R.id.etBuscarMateria
+        )
 
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.explorar_filtrar_materia)
-            .setSingleChoiceItems(nombres, actual) { dialogo, posicion ->
+        val lista = vista.findViewById<ListView>(
+            R.id.listaMaterias
+        )
 
-                viewModel.elegirMateria(
-                    if (posicion == 0) null
-                    else materias[posicion - 1]
+        val cantidad = vista.findViewById<TextView>(
+            R.id.tvCantidadMaterias
+        )
+
+        val sinMaterias = vista.findViewById<TextView>(
+            R.id.tvSinMaterias
+        )
+
+        val materiaSeleccionada = filtros?.materia?.id
+
+        fun normalizar(texto: String): String {
+
+            return Normalizer.normalize(
+                texto,
+                Normalizer.Form.NFD
+            )
+                .replace("\\p{M}+".toRegex(), "")
+                .lowercase(Locale.ROOT)
+                .trim()
+        }
+
+        fun nombreCarrera(materia: MateriaDto): String {
+
+            return carreras[materia.carreraId]
+                ?: filtros?.miCarrera
+                    ?.takeIf { it.id == materia.carreraId }
+                    ?.nombre
+                ?: ""
+        }
+
+        val materiasOrdenadas = materias.sortedWith(
+            compareBy<MateriaDto> {
+                normalizar(it.nombre.orEmpty())
+            }.thenBy {
+                normalizar(nombreCarrera(it))
+            }
+        )
+
+        val visibles = mutableListOf<MateriaDto?>()
+
+        val adaptador = object : BaseAdapter() {
+
+            override fun getCount(): Int =
+                visibles.size
+
+            override fun getItem(position: Int): MateriaDto? =
+                visibles.getOrNull(position)
+
+            override fun getItemId(position: Int): Long =
+                visibles.getOrNull(position)?.id ?: -1L
+
+            override fun getView(
+                position: Int,
+                convertView: View?,
+                parent: ViewGroup
+            ): View {
+
+                val fila = convertView ?: layoutInflater.inflate(
+                    R.layout.item_materia_filtro,
+                    parent,
+                    false
                 )
 
-                dialogo.dismiss()
+                val materia = getItem(position)
+
+                val nombre = fila.findViewById<TextView>(
+                    R.id.tvNombreMateria
+                )
+
+                val carrera = fila.findViewById<TextView>(
+                    R.id.tvCarreraMateria
+                )
+
+                val radio = fila.findViewById<RadioButton>(
+                    R.id.rbMateria
+                )
+
+                nombre.text = materia?.nombre
+                    ?: getString(R.string.explorar_todas_materias)
+
+                val textoCarrera = materia?.let {
+                    nombreCarrera(it)
+                }.orEmpty()
+
+                carrera.text = textoCarrera
+                carrera.isVisible = textoCarrera.isNotBlank()
+
+                radio.isChecked =
+                    materia?.id == materiaSeleccionada
+
+                return fila
             }
-            .setNegativeButton(
-                R.string.cancelar_comun,
-                null
+        }
+
+        lista.adapter = adaptador
+
+        fun actualizarResultados(texto: String) {
+
+            val consulta = normalizar(texto)
+
+            val resultados = materiasOrdenadas.filter { materia ->
+
+                val nombre = normalizar(
+                    materia.nombre.orEmpty()
+                )
+
+                val carrera = normalizar(
+                    nombreCarrera(materia)
+                )
+
+                consulta.isBlank() ||
+                        nombre.contains(consulta) ||
+                        carrera.contains(consulta)
+            }
+
+            visibles.clear()
+
+            if (consulta.isBlank()) {
+                visibles.add(null)
+            }
+
+            visibles.addAll(resultados)
+
+            cantidad.text = if (resultados.size == 1) {
+                "1 materia encontrada"
+            } else {
+                "${resultados.size} materias encontradas"
+            }
+
+            sinMaterias.isVisible = visibles.isEmpty()
+            lista.isVisible = visibles.isNotEmpty()
+
+            adaptador.notifyDataSetChanged()
+
+            if (visibles.isNotEmpty()) {
+                lista.setSelection(0)
+            }
+        }
+
+        val dialogo = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.explorar_filtrar_materia)
+            .setView(vista)
+            .setNegativeButton(R.string.cancelar_comun, null)
+            .create()
+
+        lista.setOnItemClickListener { _, _, posicion, _ ->
+
+            viewModel.elegirMateria(
+                visibles[posicion]
             )
-            .show()
+
+            dialogo.dismiss()
+        }
+
+        buscador.doAfterTextChanged {
+
+            actualizarResultados(
+                it?.toString().orEmpty()
+            )
+        }
+
+        actualizarResultados("")
+
+        dialogo.show()
     }
+
 
     // OBSERVAR FILTROS Y RESULTADOS
     private fun observar() {
