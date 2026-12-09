@@ -13,7 +13,10 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.base.BarraListado
 import com.example.tutoriamovil2.base.configurarEncabezado
+import com.example.tutoriamovil2.base.descargarReporte
+import com.example.tutoriamovil2.red.Enlaces
 import com.example.tutoriamovil2.databinding.FragmentAdminBitacoraBinding
 import com.example.tutoriamovil2.red.dto.BitacoraDto
 
@@ -25,6 +28,7 @@ class AdminBitacora : Fragment() {
 
     private val viewModel: AdminBitacoraViewModel by viewModels()
     private lateinit var adapter: BitacoraAdapter
+    private var barraListado: BarraListado? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentAdminBitacoraBinding.inflate(inflater, container, false)
@@ -45,6 +49,11 @@ class AdminBitacora : Fragment() {
         })
 
         configurarEncabezado(binding.encabezado, R.string.admin_bitacora_titulo, R.string.admin_bitacora_subtitulo)
+        barraListado = BarraListado.insertarAntesDe(binding.progress)
+            .alCambiar { viewModel.filtrar(it) }
+            .conExportar { formato ->
+                descargarReporte(Enlaces.Reporte.BITACORA, formato, viewModel.filtro.comoMapa()) { enCurso -> barraListado?.exportando(enCurso) }
+            }
         binding.estadoVacio.btnReintentar.setOnClickListener { viewModel.recargar() }
         // "Requiere Atención" es el único filtro que tiene la API; "Fecha" y "Usuario" no se pueden aplicar.
         binding.chipAtencion.setOnClickListener { viewModel.alternarAtencion() }
@@ -89,6 +98,7 @@ class AdminBitacora : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        barraListado = null
         _binding = null
     }
 }

@@ -45,11 +45,19 @@ class Validador : AppCompatActivity() {
                 volverAlLogin()
             }
         }
+        // Si pasó el año del correo, se pide confirmarlo.
+        EventosSesion.alCorreoVencido = { runOnUiThread { irACorreoVencido() } }
+    }
+
+    private fun irACorreoVencido() {
+        startActivity(Login.intentCorreoVencido(this))
+        finish()
     }
 
     override fun onPause() {
         super.onPause()
         EventosSesion.alCaducar = null
+        EventosSesion.alCorreoVencido = null
     }
 
     private fun volverAlLogin() {

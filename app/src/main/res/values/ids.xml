@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="confirmacion_pendiente" type="id" />
+    <item name="descarga_en_curso" type="id" />
+    <item name="catalogoCampusContenedor" type="id" />
 </resources>

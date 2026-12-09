@@ -5,16 +5,20 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.tutoriamovil2.data.AuthRepositorio
+import com.example.tutoriamovil2.data.RegistroRepositorio
 import com.example.tutoriamovil2.data.mensajeError
 import com.example.tutoriamovil2.red.ApiCliente
 import com.example.tutoriamovil2.red.Resultado
 import com.example.tutoriamovil2.red.SesionStore
+import com.example.tutoriamovil2.red.dto.CampusDto
 import com.example.tutoriamovil2.red.dto.UsuarioDto
 import kotlinx.coroutines.launch
 
 class GestionPerfilViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = AuthRepositorio(ApiCliente.auth(app))
     val usuario = MutableLiveData<UsuarioDto?>()
+    // Campus activos para el selector del perfil del admin (null mientras no cargan).
+    val campus = MutableLiveData<List<CampusDto>?>()
     val error = MutableLiveData<String?>()
     val cargando = MutableLiveData(false)
     val saliendo = MutableLiveData(false)
@@ -30,6 +34,13 @@ class GestionPerfilViewModel(app: Application) : AndroidViewModel(app) {
             cargando.value = false
         }
     }
+    fun cargarCampus() {
+        viewModelScope.launch {
+            val res = RegistroRepositorio(ApiCliente.registro(getApplication())).campus()
+            if (res is Resultado.Exito) campus.value = res.dato.data.filter { it.activo != false }
+        }
+    }
+
     // Errores de la clave al desactivar; se muestran en el diálogo, no en el panel de carga.
     val errorDesactivar = MutableLiveData<String?>()
 

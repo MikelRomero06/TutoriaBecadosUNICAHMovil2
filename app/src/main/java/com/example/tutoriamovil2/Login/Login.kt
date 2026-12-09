@@ -48,6 +48,10 @@ class Login : AppCompatActivity() {
         if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_CUENTA_EN_REVISION, false)) {
             navHost.navController.navigate(R.id.cuentaRevisionFragment)
         }
+        // Una llamada rechazada por correo vencido nos trae directo a "Confirme su correo".
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_CORREO_VENCIDO, false)) {
+            navHost.navController.navigate(R.id.correoVencidoFragment)
+        }
         // Todas las pantallas de este flujo tienen azul arriba: íconos en blanco.
         WindowCompat.getInsetsController(window, contenedor).isAppearanceLightStatusBars = false
     }
@@ -81,6 +85,14 @@ class Login : AppCompatActivity() {
 
     companion object {
         private const val EXTRA_CUENTA_EN_REVISION = "cuenta_en_revision"
+        private const val EXTRA_CORREO_VENCIDO = "correo_vencido"
+
+        /** Abre el login parado en "Confirme su correo" (limpia la pila anterior). */
+        fun intentCorreoVencido(contexto: Context): Intent =
+            Intent(contexto, Login::class.java).apply {
+                putExtra(EXTRA_CORREO_VENCIDO, true)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
 
         /** Abre el login ya parado en la pantalla de estado de la cuenta (limpia la pila anterior). */
         fun intentCuentaEnRevision(contexto: Context): Intent =

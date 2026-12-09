@@ -18,7 +18,7 @@ interface CatalogoApi {
     suspend fun eliminarCarrera(@Path("id") id: Long): Response<Unit>
 
     @GET("admin/materias")
-    suspend fun clases(@Query("buscar") buscar: String? = null, @Query("carrera_id") carreraId: Long? = null, @Query("page") pagina: Int = 1): Response<ListaClasesCatalogoRespuesta>
+    suspend fun clases(@Query("buscar") buscar: String? = null, @Query("carrera_id") carreraId: String? = null, @Query("page") pagina: Int = 1): Response<ListaClasesCatalogoRespuesta>
 
     @POST("admin/materias")
     suspend fun crearClase(@Body peticion: ClaseCatalogoPeticion): Response<ClaseCatalogoRespuesta>

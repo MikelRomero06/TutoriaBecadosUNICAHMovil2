@@ -75,11 +75,11 @@ class EditarPerfilViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Estudiante y tutor mandan su nombre y carrera actuales (el API exige que no cambien). */
-    fun guardarDatos(nombre: String, telefono: String, carreraId: Long?) {
+    fun guardarDatos(nombre: String, telefono: String, carreraId: Long?, campusId: Long? = null) {
         if (_estadoDatos.value is EstadoDatos.Guardando) return
         _estadoDatos.value = EstadoDatos.Guardando
         viewModelScope.launch {
-            _estadoDatos.value = when (val res = repo.actualizar(nombre.trim(), telefono, carreraId)) {
+            _estadoDatos.value = when (val res = repo.actualizar(nombre.trim(), telefono, carreraId, campusId)) {
                 is Resultado.Exito -> EstadoDatos.Guardado(res.dato)
                 is Resultado.ErrorValidacion -> EstadoDatos.Error(res.mensaje, res.errores)
                 Resultado.NoAutorizado -> EstadoDatos.Inactivo

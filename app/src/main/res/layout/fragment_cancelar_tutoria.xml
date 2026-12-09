@@ -62,6 +62,7 @@
                         android:textColor="@color/grey"
                         android:textSize="14sp" />
 
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/campos_obligatorios" android:textColor="@color/grey" android:paddingVertical="8dp" />
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilMotivoCancelacion"
                         style="@style/Widget.TutorU.Input"
@@ -74,7 +75,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="top|start"
-                            android:hint="@string/cancelar_hint"
+                            android:hint="@string/obligatorio_cancelar_hint"
                             android:inputType="textMultiLine"
                             android:minLines="4"
                             android:textSize="15sp" />

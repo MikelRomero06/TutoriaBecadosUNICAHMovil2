@@ -98,6 +98,67 @@
                 </LinearLayout>
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardGraficasResumen"
+                    style="@style/Widget.TutorU.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="6dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="6dp"
+                    android:visibility="gone">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            style="@style/TutorU.Seccion"
+                            android:text="@string/graficas_resumen_titulo" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal">
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnResumenCsv"
+                                style="@style/Widget.TutorU.ButtonSmallOutlined"
+                                android:layout_width="wrap_content"
+                                android:layout_height="48dp"
+                                android:text="@string/reporte_csv" />
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnResumenPdf"
+                                style="@style/Widget.TutorU.ButtonSmallOutlined"
+                                android:layout_width="wrap_content"
+                                android:layout_height="48dp"
+                                android:layout_marginStart="8dp"
+                                android:text="@string/reporte_pdf" />
+                        </LinearLayout>
+                        <com.example.tutoriamovil2.graficas.GraficaDonaView
+                            android:id="@+id/graficaEstados"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp" />
+                        <com.example.tutoriamovil2.graficas.GraficaBarrasView
+                            android:id="@+id/graficaSemanas"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="20dp" />
+                        <com.example.tutoriamovil2.graficas.GraficaBarrasView
+                            android:id="@+id/graficaMaterias"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="20dp" />
+                        <com.example.tutoriamovil2.graficas.GraficaDonaView
+                            android:id="@+id/graficaCarreras"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="20dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardPrograma"
                     style="@style/Widget.TutorU.Card"
                     android:layout_width="match_parent"
@@ -246,6 +307,52 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:orientation="vertical" />
+                        </LinearLayout>
+                        <LinearLayout
+                            android:id="@+id/grupoGraficasPrograma"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal">
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnProgramaCsv"
+                                    style="@style/Widget.TutorU.ButtonSmallOutlined"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="48dp"
+                                    android:text="@string/reporte_csv" />
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnProgramaPdf"
+                                    style="@style/Widget.TutorU.ButtonSmallOutlined"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="48dp"
+                                    android:layout_marginStart="8dp"
+                                    android:text="@string/reporte_pdf" />
+                            </LinearLayout>
+                            <com.example.tutoriamovil2.graficas.GraficaDonaView
+                                android:id="@+id/progEstados"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="16dp" />
+                            <com.example.tutoriamovil2.graficas.GraficaBarrasView
+                                android:id="@+id/progSemanas"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="20dp" />
+                            <com.example.tutoriamovil2.graficas.GraficaBarrasView
+                                android:id="@+id/progMaterias"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="20dp" />
+                            <com.example.tutoriamovil2.graficas.GraficaDonaView
+                                android:id="@+id/progCarreras"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="20dp" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>

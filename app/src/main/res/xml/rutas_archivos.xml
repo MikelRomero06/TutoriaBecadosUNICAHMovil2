@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Reportes descargados en teléfonos con Android 9 o anterior. -->
+    <external-files-path name="descargas" path="Download/" />
+</paths>

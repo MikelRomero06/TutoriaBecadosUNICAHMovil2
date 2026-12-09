@@ -105,6 +105,7 @@
                         android:layout_marginTop="16dp"
                         android:layout_marginBottom="8dp"
                         android:text="@string/cuenta_rechazada_motivo_label"/>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/campos_obligatorios" android:textColor="@color/grey" android:paddingVertical="8dp" />
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilMotivo"
                         style="@style/Widget.TutorU.Input"
@@ -114,7 +115,7 @@
                             android:id="@+id/etMotivo"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="@string/fragment_admin_citar_texto_7"
+                            android:hint="@string/obligatorio_fragment_admin_citar_texto_7"
                             android:inputType="textMultiLine|textCapSentences"
                             android:minLines="3"
                             android:gravity="top|start"/>

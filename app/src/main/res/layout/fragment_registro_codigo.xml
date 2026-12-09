@@ -50,6 +50,7 @@
             android:textSize="14sp" />
 
         <!-- Contenedor para los 6 dígitos del código -->
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/campos_obligatorios" android:textColor="@color/grey" android:paddingVertical="8dp" />
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

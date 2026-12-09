@@ -15,6 +15,7 @@
             android:layout_height="48dp"
             android:contentDescription="@string/rechazo_categoria" />
 
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/campos_obligatorios" android:textColor="@color/grey" android:paddingVertical="8dp" />
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilMotivo"
             android:layout_width="match_parent"
@@ -30,7 +31,7 @@
                 android:imeOptions="actionDone"
                 android:gravity="top"
                 android:maxLength="500"
-                android:hint="@string/rechazo_motivo" />
+                android:hint="@string/obligatorio_rechazo_motivo" />
         </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
 </ScrollView>

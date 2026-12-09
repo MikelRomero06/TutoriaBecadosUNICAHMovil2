@@ -50,6 +50,17 @@ class RegistroCodigoFragment : Fragment() {
         prepararDigitos()
         prepararCampos(digitos, binding.btnVerificar, binding.tvIntentos)
 
+        val cambiarCorreo = com.google.android.material.button.MaterialButton(requireContext()).apply {
+            setText(R.string.auth_cambiar_correo)
+            setOnClickListener {
+                viewModel.limpiarCorreo()
+                viewModel.limpiarCodigo()
+                findNavController().popBackStack(R.id.registroCorreoFragment, false)
+            }
+        }
+        (binding.tvEnviadoA.parent as android.view.ViewGroup).let { padre ->
+            padre.addView(cambiarCorreo, padre.indexOfChild(binding.tvEnviadoA) + 1)
+        }
         binding.tvEnviadoA.text = getString(R.string.auth_codigo_enviado_a, viewModel.correo)
 
         configurarEncabezado(binding.encabezado, R.string.auth_titulo_codigo, volver = true)
@@ -77,6 +88,12 @@ class RegistroCodigoFragment : Fragment() {
                 is PasoRegistro.Error -> {
                     mostrarCargando(false)
                     mostrarMensaje(estado.mensaje)
+                    if (estado.reintentable) {
+                        // Sin espera: el correo nunca salió, se puede intentar de nuevo ya.
+                        contador?.cancel()
+                        habilitarReenvio()
+                        binding.tvReenviar.setText(R.string.auth_reintentar_envio)
+                    }
                 }
                 is PasoRegistro.Reenviado -> {
                     mostrarCargando(false)

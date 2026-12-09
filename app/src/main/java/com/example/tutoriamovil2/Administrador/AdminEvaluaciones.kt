@@ -8,7 +8,10 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.base.BarraListado
 import com.example.tutoriamovil2.base.configurarEncabezado
+import com.example.tutoriamovil2.base.descargarReporte
+import com.example.tutoriamovil2.red.Enlaces
 import com.example.tutoriamovil2.base.BaseFragment
 import com.example.tutoriamovil2.base.entrarDesdeAbajo
 import com.example.tutoriamovil2.databinding.FragmentAdminListaBinding
@@ -22,6 +25,11 @@ class AdminEvaluaciones : BaseFragment<FragmentAdminListaBinding>(FragmentAdminL
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         configurarEncabezado(binding.encabezado, R.string.gestion_evaluaciones, R.string.admin_evaluaciones_subtitulo, volver = true)
+        val barra = BarraListado.insertarAntesDe(binding.progress)
+        barra.alCambiar { modelo.filtrar(it) }
+            .conExportar { formato ->
+                descargarReporte(Enlaces.Reporte.EVALUACIONES, formato, modelo.filtro.comoMapa()) { barra.exportando(it) }
+            }
         binding.rvLista.layoutManager = LinearLayoutManager(requireContext())
         binding.rvLista.adapter = adapter
         binding.estadoVacio.btnReintentar.setOnClickListener { modelo.cargar(forzarCarga = true) }

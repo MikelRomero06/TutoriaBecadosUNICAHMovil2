@@ -66,6 +66,7 @@
             android:textColor="@color/grey"
             android:textSize="12sp"
             tools:text="Motivo: corrección de nombre" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/campos_obligatorios" android:textColor="@color/grey" android:paddingVertical="8dp" />
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilMotivo"
             style="@style/Widget.TutorU.Input"
@@ -76,7 +77,7 @@
                 android:id="@+id/etMotivo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/admin_motivo_hint"
+                android:hint="@string/obligatorio_admin_motivo_hint"
                 android:inputType="text|textCapSentences"
                 android:imeOptions="actionDone" />
         </com.google.android.material.textfield.TextInputLayout>

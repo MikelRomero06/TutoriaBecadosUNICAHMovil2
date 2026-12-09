@@ -1,5 +1,7 @@
 package com.example.tutoriamovil2.Administrador
 
+import com.example.tutoriamovil2.base.FiltroListado
+
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
@@ -36,6 +38,9 @@ class PersonalViewModel(app: Application) : AndroidViewModel(app) {
 
         fun puedeCambiarEstadoPersonal(admins: Boolean, esAdminPrincipal: Boolean): Boolean =
             !admins || esAdminPrincipal
+        /** La acción de principal solo se ofrece a un principal, sobre un administrador activo. */
+        fun puedeCambiarPrincipal(admins: Boolean, soyPrincipal: Boolean, objetivo: UsuarioDto): Boolean =
+            admins && soyPrincipal && objetivo.activo
     }
 
     fun iniciar(esAdmin: Boolean) {
@@ -45,13 +50,23 @@ class PersonalViewModel(app: Application) : AndroidViewModel(app) {
             if (yo is Resultado.Exito) {
                 principal.value = yo.dato.usuario.esAdminPrincipal
                 if (principal.value == true) when (val res = llamarApi({ api.campus() }) { it.data }) {
-                    is Resultado.Exito -> campus.value = res.dato
+                    // Un campus desactivado no admite personal nuevo.
+                    is Resultado.Exito -> campus.value = res.dato.filter { it.activo != false }
                     else -> mensaje.value = res.mensajeError()
                 }
                 cargar()
             } else estado.value = EstadoLista.Error(yo.mensajeError())
         }
     }
+    var filtro = FiltroListado()
+        private set
+
+    fun filtrar(nuevo: FiltroListado) {
+        if (nuevo == filtro) return
+        filtro = nuevo
+        cargar()
+    }
+
     fun cargar(reiniciar: Boolean = true) {
         if (reiniciar) trabajo?.cancel()
         else if (trabajo?.isActive == true || hayMas.value != true) return
@@ -59,7 +74,7 @@ class PersonalViewModel(app: Application) : AndroidViewModel(app) {
         if (reiniciar) estado.value = EstadoLista.Cargando
         trabajo = viewModelScope.launch {
             val siguiente = if (reiniciar) 1 else pagina + 1
-            when (val res = llamarApi({ if (admins) api.administradores(siguiente) else api.validadores(siguiente) }) { it }) {
+            when (val res = llamarApi({ if (admins) api.administradores(siguiente, filtro.buscarParam, filtro.ordenParam, filtro.fechas()) else api.validadores(siguiente, filtro.buscarParam, filtro.ordenParam, filtro.fechas()) }) { it }) {
                 is Resultado.Exito -> {
                     if (reiniciar) lista.clear()
                     lista.addAll(res.dato.data)
@@ -95,6 +110,18 @@ class PersonalViewModel(app: Application) : AndroidViewModel(app) {
         }) { it }
         if (res is Resultado.Exito) cargar() else mensaje.value = res.mensajeError()
     }
+    fun cambiarPrincipal(u: UsuarioDto) = accion {
+        if (!puedeCambiarPrincipal(admins, principal.value == true, u)) return@accion
+        val nuevo = !u.esAdminPrincipal
+        val app = getApplication<Application>()
+        // El servidor responde 422 o 403 con su propio mensaje; se muestra tal cual.
+        val res = llamarApi({ api.cambiarPrincipal(u.id, PrincipalPeticion(nuevo)) }) { it }
+        if (res is Resultado.Exito) {
+            mensaje.value = app.getString(if (nuevo) com.example.tutoriamovil2.R.string.personal_principal_hecho else com.example.tutoriamovil2.R.string.personal_principal_quitado)
+            cargar()
+        } else mensaje.value = res.mensajeError()
+    }
+
     fun restablecer(id: Long, clave: String, confirmacion: String) = accion {
         when (val res = llamarApi({ api.restablecerClave(id, RestablecerClavePeticion(clave, confirmacion)) }) { it }) {
             is Resultado.Exito -> claveCambiada.value = res.dato.message ?: getApplication<Application>().getString(com.example.tutoriamovil2.R.string.gestion_clave_cambiada)

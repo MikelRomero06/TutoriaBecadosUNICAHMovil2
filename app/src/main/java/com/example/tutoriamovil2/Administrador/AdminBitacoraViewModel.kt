@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.example.tutoriamovil2.base.FiltroListado
 import com.example.tutoriamovil2.data.AdminRepositorio
 import com.example.tutoriamovil2.data.mensajeError
 import com.example.tutoriamovil2.red.ApiCliente
@@ -14,9 +15,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** Bitácora de eventos con el filtro "requiere atención" y paginación simple. */
-class AdminBitacoraViewModel(app: Application) : AndroidViewModel(app) {
-
-    private val repo = AdminRepositorio(ApiCliente.admin(app))
+class AdminBitacoraViewModel @JvmOverloads constructor(
+    app: Application,
+    private val repo: AdminRepositorio = AdminRepositorio(ApiCliente.admin(app)),
+) : AndroidViewModel(app) {
 
     private val _soloAtencion = MutableLiveData(false)
     val soloAtencion: LiveData<Boolean> = _soloAtencion
@@ -33,7 +35,17 @@ class AdminBitacoraViewModel(app: Application) : AndroidViewModel(app) {
     private var hayMas = true
     private var trabajo: Job? = null
 
+    /** Filtro de búsqueda y orden vigente (se usa también para exportar). */
+    var filtro = FiltroListado()
+        private set
+
     init {
+        cargar()
+    }
+
+    fun filtrar(nuevo: FiltroListado) {
+        if (nuevo == filtro) return
+        filtro = nuevo
         cargar()
     }
 
@@ -68,6 +80,7 @@ class AdminBitacoraViewModel(app: Application) : AndroidViewModel(app) {
                 pendientes = false,
                 requiereAtencion = _soloAtencion.value == true,
                 pagina = pagina + 1,
+                filtro = filtro,
             )
             when (res) {
                 is Resultado.Exito -> {

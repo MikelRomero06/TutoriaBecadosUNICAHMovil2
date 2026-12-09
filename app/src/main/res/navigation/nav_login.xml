@@ -18,6 +18,13 @@
             app:popEnterAnim="@anim/paso_volver_entrar"
             app:popExitAnim="@anim/paso_volver_salir" />
         <action
+            android:id="@+id/action_login_a_correoVencido"
+            app:destination="@id/correoVencidoFragment"
+            app:enterAnim="@anim/paso_entrar"
+            app:exitAnim="@anim/paso_salir"
+            app:popEnterAnim="@anim/paso_volver_entrar"
+            app:popExitAnim="@anim/paso_volver_salir" />
+        <action
             android:id="@+id/action_login_a_cuentaRevision"
             app:destination="@id/cuentaRevisionFragment"
             app:enterAnim="@anim/paso_entrar"
@@ -41,6 +48,11 @@
             app:popEnterAnim="@anim/paso_volver_entrar"
             app:popExitAnim="@anim/paso_volver_salir" />
     </fragment>
+    <fragment
+        android:id="@+id/correoVencidoFragment"
+        android:name="com.example.tutoriamovil2.Login.CorreoVencidoFragment"
+        android:label="fragment_correo_vencido"
+        tools:layout="@layout/fragment_correo_vencido" />
     <fragment
         android:id="@+id/cuentaRevisionFragment"
         android:name="com.example.tutoriamovil2.Login.CuentaRevisionFragment"

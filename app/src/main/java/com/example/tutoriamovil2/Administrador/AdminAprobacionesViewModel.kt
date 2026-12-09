@@ -1,5 +1,7 @@
 package com.example.tutoriamovil2.Administrador
 
+import com.example.tutoriamovil2.base.FiltroListado
+
 import android.app.Application
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
@@ -53,6 +55,17 @@ class AdminAprobacionesViewModel(app: Application) : AndroidViewModel(app) {
         _tab.value = nuevo
     }
 
+    var filtro = FiltroListado()
+        private set
+
+    /** Búsqueda y orden de fotos y postulaciones (las cuentas tienen el suyo). */
+    fun filtrar(nuevo: FiltroListado) {
+        if (nuevo == filtro) return
+        filtro = nuevo
+        cargarFotos(forzarCarga = true)
+        cargarPostulaciones(forzarCarga = true)
+    }
+
     fun cargarTodo() {
         cargarFotos()
         cargarPostulaciones()
@@ -73,7 +86,7 @@ class AdminAprobacionesViewModel(app: Application) : AndroidViewModel(app) {
         if (!mas && (forzarCarga || _fotos.value !is EstadoLista.Exito)) _fotos.value = EstadoLista.Cargando
         trabajoFotos = viewModelScope.launch {
             val siguiente = if (mas) paginaFotos + 1 else 1
-            when (val res = repo.cambiosFoto(siguiente)) {
+            when (val res = repo.cambiosFoto(siguiente, filtro)) {
                 is Resultado.Exito -> {
                     if (!mas) listaFotos.clear()
                     listaFotos.addAll(res.dato.items)
@@ -102,7 +115,7 @@ class AdminAprobacionesViewModel(app: Application) : AndroidViewModel(app) {
         if (!mas && (forzarCarga || _postulaciones.value !is EstadoLista.Exito)) _postulaciones.value = EstadoLista.Cargando
         trabajoPostulaciones = viewModelScope.launch {
             val siguiente = if (mas) paginaPostulaciones + 1 else 1
-            when (val res = repo.postulaciones(siguiente)) {
+            when (val res = repo.postulaciones(siguiente, filtro)) {
                 is Resultado.Exito -> {
                     if (!mas) listaPostulaciones.clear()
                     listaPostulaciones.addAll(res.dato.items.filter { nuevo -> listaPostulaciones.none { it.id == nuevo.id } })

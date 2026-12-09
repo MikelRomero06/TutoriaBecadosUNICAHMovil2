@@ -74,10 +74,11 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             when (val r = repo.enviarCodigo(correo)) {
                 is Resultado.Exito -> {
+                    correo = r.dato.correo ?: correo
                     reenviarEnSegundos = r.dato.reenviarEnSegundos ?: 60
                     _correoEstado.value = PasoRegistro.Ok
                 }
-                else -> _correoEstado.value = PasoRegistro.Error(mensajeDe(r), (r as? Resultado.ErrorValidacion)?.errores.orEmpty())
+                else -> _correoEstado.value = errorEnvio(r)
             }
         }
     }
@@ -110,10 +111,11 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             when (val r = repo.enviarCodigo(correo)) {
                 is Resultado.Exito -> {
+                    correo = r.dato.correo ?: correo
                     reenviarEnSegundos = r.dato.reenviarEnSegundos ?: 60
                     _codigoEstado.value = PasoRegistro.Reenviado
                 }
-                else -> _codigoEstado.value = PasoRegistro.Error(mensajeDe(r), (r as? Resultado.ErrorValidacion)?.errores.orEmpty())
+                else -> _codigoEstado.value = errorEnvio(r)
             }
         }
     }
@@ -236,6 +238,13 @@ class RegistroViewModel(app: Application) : AndroidViewModel(app) {
         _completarEstado.value = PasoRegistro.Error(mensaje)
     }
 
+    /** Error al mandar el código; si el servidor no pudo enviar el correo (503) se ofrece reintentar. */
+    private fun errorEnvio(r: Resultado<*>) = PasoRegistro.Error(
+        mensajeDe(r),
+        (r as? Resultado.ErrorValidacion)?.errores.orEmpty(),
+        reintentable = (r as? Resultado.ErrorApi)?.correoNoEnviado == true,
+    )
+
     private fun mensajeDe(resultado: Resultado<*>): String = when (resultado) {
         is Resultado.ErrorValidacion ->
             resultado.errores.values.firstOrNull()?.firstOrNull() ?: resultado.mensaje
@@ -251,5 +260,10 @@ sealed class PasoRegistro {
     data object Cargando : PasoRegistro()
     data object Ok : PasoRegistro()
     data object Reenviado : PasoRegistro()
-    data class Error(val mensaje: String, val campos: Map<String, List<String>> = emptyMap()) : PasoRegistro()
+    data class Error(
+        val mensaje: String,
+        val campos: Map<String, List<String>> = emptyMap(),
+        /** True cuando el servidor no pudo enviar el correo: la pantalla muestra "Reintentar". */
+        val reintentable: Boolean = false,
+    ) : PasoRegistro()
 }

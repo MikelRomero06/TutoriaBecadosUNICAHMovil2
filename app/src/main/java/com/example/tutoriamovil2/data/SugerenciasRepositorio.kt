@@ -14,8 +14,8 @@ data class PaginaSugerencias(val items: List<SugerenciaDto>, val meta: MetaPagin
 /** Buzón de sugerencias y quejas del estudiante y del tutor. */
 class SugerenciasRepositorio(private val api: SugerenciasApi) {
 
-    suspend fun listar(pagina: Int): Resultado<PaginaSugerencias> =
-        llamarApi({ api.sugerencias(pagina) }) { PaginaSugerencias(it.data, it.meta) }
+    suspend fun listar(pagina: Int, filtro: com.example.tutoriamovil2.base.FiltroListado = com.example.tutoriamovil2.base.FiltroListado()): Resultado<PaginaSugerencias> =
+        llamarApi({ api.sugerencias(pagina, filtro.comoMapa()) }) { PaginaSugerencias(it.data, it.meta) }
 
     suspend fun enviar(peticion: SugerenciaPeticion): Resultado<SugerenciaDto> =
         llamarApi({ api.enviar(peticion) }) { it.data }

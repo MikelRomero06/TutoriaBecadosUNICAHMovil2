@@ -71,11 +71,19 @@ class Tutor : AppCompatActivity() {
         }
         // Si el servidor responde 403 porque la cuenta sigue en revisión, se muestra su estado.
         EventosSesion.alCuentaEnRevision = { runOnUiThread { irACuentaEnRevision() } }
+        // Si pasó el año del correo, se pide confirmarlo.
+        EventosSesion.alCorreoVencido = { runOnUiThread { irACorreoVencido() } }
+    }
+
+    private fun irACorreoVencido() {
+        startActivity(Login.intentCorreoVencido(this))
+        finish()
     }
 
     override fun onPause() {
         super.onPause()
         EventosSesion.alCaducar = null
+        EventosSesion.alCorreoVencido = null
         EventosSesion.alCuentaEnRevision = null
     }
 

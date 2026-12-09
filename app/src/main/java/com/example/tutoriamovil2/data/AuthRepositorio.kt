@@ -1,5 +1,6 @@
 package com.example.tutoriamovil2.data
 
+import com.example.tutoriamovil2.red.dto.VersionAppDto
 import com.example.tutoriamovil2.red.AuthApi
 import com.example.tutoriamovil2.red.Resultado
 import com.example.tutoriamovil2.red.dto.LoginPeticion
@@ -16,6 +17,9 @@ class AuthRepositorio(private val api: AuthApi) {
 
     suspend fun yo(): Resultado<UsuarioRespuesta> =
         llamarApi({ api.yo() }) { it }
+
+    suspend fun versionApp(): Resultado<VersionAppDto> =
+        llamarApi({ api.versionApp() }, emitirEventosSesion = false) { it }
 
     suspend fun logout(): Resultado<MensajeRespuesta> =
         llamarApi({ api.logout() }) { it }

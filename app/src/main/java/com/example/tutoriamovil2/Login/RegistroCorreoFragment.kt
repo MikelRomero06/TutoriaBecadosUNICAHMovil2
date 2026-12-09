@@ -48,7 +48,12 @@ class RegistroCorreoFragment : Fragment() {
                 is PasoRegistro.Cargando -> mostrarCargando(true)
                 is PasoRegistro.Error -> {
                     mostrarCargando(false)
-                    binding.etUsuarioCorreo.mostrarErrorCampo(estado.mensaje)
+                    if (estado.reintentable) {
+                        // El correo no salió: se muestra el mensaje del servidor y el botón pasa a "Reintentar".
+                        binding.tvError.text = estado.mensaje
+                        binding.tvError.visibility = View.VISIBLE
+                        binding.btnEnviarCodigo.setText(R.string.auth_reintentar_envio)
+                    } else binding.etUsuarioCorreo.mostrarErrorCampo(estado.mensaje)
                 }
                 is PasoRegistro.Ok -> {
                     mostrarCargando(false)

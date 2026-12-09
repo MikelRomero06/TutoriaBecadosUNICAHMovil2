@@ -1,5 +1,6 @@
 package com.example.tutoriamovil2.Estudiante
 
+import com.example.tutoriamovil2.base.abrirAyuda
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -53,6 +54,7 @@ class PerfilEstudianteFragment : Fragment() {
         binding.btnSolicitarEdicion.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.solicitarEdicion) }
         binding.btnBuzon.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.buzon) }
 
+        binding.btnAyuda.setOnClickListener { abrirAyuda() }
         binding.btnPostularme.setOnClickListener {
             findNavController().navigate(
                 R.id.action_perfilEstudiante_to_postulacion,

@@ -23,6 +23,10 @@ interface AuthApi {
     @GET("auth/yo")
     suspend fun yo(): Response<UsuarioRespuesta>
 
+    /** Público: versión vigente de la app y enlaces de descarga y ayuda. */
+    @GET("app/version")
+    suspend fun versionApp(): Response<com.example.tutoriamovil2.red.dto.VersionAppDto>
+
     @POST("auth/logout")
     suspend fun logout(): Response<MensajeRespuesta>
 }

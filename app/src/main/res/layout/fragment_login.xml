@@ -125,6 +125,7 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/campos_obligatorios" android:textColor="@color/grey" android:paddingVertical="8dp" />
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.TutorU.Input"
                 android:layout_width="match_parent"
@@ -136,7 +137,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:autofillHints="emailAddress"
-                    android:hint="@string/auth_login_hint_1"
+                    android:hint="@string/obligatorio_auth_login_hint_1"
                     android:imeOptions="actionNext"
                     android:inputType="textEmailAddress"
                     android:minHeight="52dp"
@@ -167,7 +168,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:autofillHints="password"
-                    android:hint="@string/auth_login_hint_2"
+                    android:hint="@string/obligatorio_auth_login_hint_2"
                     android:imeOptions="actionDone"
                     android:inputType="textPassword"
                     android:minHeight="52dp"

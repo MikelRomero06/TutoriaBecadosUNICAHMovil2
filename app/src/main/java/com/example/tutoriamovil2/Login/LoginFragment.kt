@@ -3,6 +3,8 @@ package com.example.tutoriamovil2.Login
 import com.example.tutoriamovil2.base.prepararCampos
 import com.example.tutoriamovil2.base.mostrarErrorCampo
 import android.content.Intent
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import android.os.Bundle
 import android.os.Build
 import android.content.pm.PackageManager
@@ -25,6 +27,7 @@ import androidx.navigation.fragment.findNavController
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.databinding.FragmentLoginBinding
 import com.example.tutoriamovil2.red.dto.UsuarioDto
+import com.example.tutoriamovil2.red.dto.correoVencido
 import com.example.tutoriamovil2.red.dto.cuentaEnRevision
 
 class LoginFragment : Fragment() {
@@ -93,6 +96,7 @@ class LoginFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        avisarVersionNueva()
 
 
         // El encabezado azul empieza bajo la barra de estado y el pie respeta la barra de navegación.
@@ -167,6 +171,26 @@ class LoginFragment : Fragment() {
         }
     }
 
+    /** Si el servidor tiene una versión más nueva, un aviso discreto con el enlace de descarga. */
+    private fun avisarVersionNueva() {
+        if (avisoVersionMostrado) return
+        val contexto = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val res = com.example.tutoriamovil2.data.AuthRepositorio(com.example.tutoriamovil2.red.ApiCliente.auth(contexto)).versionApp()
+            val datos = (res as? com.example.tutoriamovil2.red.Resultado.Exito)?.dato ?: return@launch
+            val enlace = datos.url?.takeIf { it.isNotBlank() }
+            if (!com.example.tutoriamovil2.red.Enlaces.hayVersionNueva(com.example.tutoriamovil2.BuildConfig.VERSION_NAME, datos.version) || enlace == null) return@launch
+            val vista = _binding?.root ?: return@launch
+            avisoVersionMostrado = true
+            com.google.android.material.snackbar.Snackbar
+                .make(vista, getString(R.string.version_nueva, datos.version), com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
+                .setAction(R.string.version_descargar) {
+                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(enlace))) }
+                }
+                .show()
+        }
+    }
+
     private fun mostrarCargando(cargando: Boolean) {
         binding.progress.visibility = if (cargando) View.VISIBLE else View.GONE
         binding.btnIniciarSesion.isEnabled = !cargando
@@ -176,6 +200,12 @@ class LoginFragment : Fragment() {
         // Cuenta pendiente o rechazada: no puede usar la app, se la lleva a su estado.
         if (usuario.cuentaEnRevision) {
             findNavController().navigate(R.id.action_login_a_cuentaRevision)
+            return
+        }
+
+        // Pasó el año desde la última confirmación del correo: primero se confirma.
+        if (usuario.correoVencido) {
+            findNavController().navigate(R.id.action_login_a_correoVencido)
             return
         }
 
@@ -197,4 +227,9 @@ class LoginFragment : Fragment() {
         _binding = null
     }
 
+
+    private companion object {
+        /** Se avisa una sola vez por sesión de la aplicación. */
+        var avisoVersionMostrado = false
+    }
 }

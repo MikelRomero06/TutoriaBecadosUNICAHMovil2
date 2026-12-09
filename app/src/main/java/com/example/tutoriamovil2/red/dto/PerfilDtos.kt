@@ -20,11 +20,20 @@ data class SolicitudFotoRespuesta(
     val solicitud: SolicitudFotoDto?,
 )
 
-/** `PUT perfil`. `carreraId` solo lo manda el estudiante o tutor (igual a la actual); el admin la deja en null. */
+/**
+ * `PUT perfil`. `carreraId` solo lo manda el estudiante o tutor (igual a la actual); el admin la deja en null.
+ * `campusId` solo lo manda el admin; para otros roles el API lo prohíbe, así que va en null y no se serializa.
+ */
 data class ActualizarPerfilPeticion(
     val name: String,
     val telefono: String,
     @SerializedName("carrera_id") val carreraId: Long? = null,
+    @SerializedName("campus_id") val campusId: Long? = null,
+)
+
+/** `POST admin/administradores/{id}/principal`: solo el administrador principal puede mandarlo. */
+data class PrincipalPeticion(
+    @SerializedName("es_admin_principal") val esAdminPrincipal: Boolean,
 )
 
 data class ActualizarPerfilRespuesta(val message: String?, val usuario: UsuarioDto)

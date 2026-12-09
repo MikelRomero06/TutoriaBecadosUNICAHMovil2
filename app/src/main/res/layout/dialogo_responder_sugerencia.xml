@@ -10,6 +10,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="24dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/campos_obligatorios" android:textColor="@color/grey" android:paddingVertical="8dp" />
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilRespuesta"
             style="@style/Widget.TutorU.Input"
@@ -22,7 +23,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="top"
-                android:hint="@string/buzon_admin_respuesta_hint"
+                android:hint="@string/obligatorio_buzon_admin_respuesta_hint"
                 android:inputType="textMultiLine|textCapSentences"
                 android:maxLength="2000"
                 android:minLines="4" />

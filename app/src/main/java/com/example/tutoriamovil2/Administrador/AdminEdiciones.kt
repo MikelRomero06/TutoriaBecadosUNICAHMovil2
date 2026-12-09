@@ -9,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.base.BarraListado
 import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.base.BaseFragment
 import com.example.tutoriamovil2.base.entrarDesdeAbajo
@@ -29,6 +30,7 @@ class AdminEdiciones : BaseFragment<FragmentAdminListaBinding>(FragmentAdminList
             onRechazar = { solicitud, motivo -> modelo.rechazar(solicitud.id, motivo) },
             mostrarFoto = { imagen, url -> CargadorFotos.mostrar(viewLifecycleOwner.lifecycleScope, imagen, url) },
         )
+        BarraListado.insertarAntesDe(binding.progress).alCambiar { modelo.filtrar(it) }
         binding.rvLista.layoutManager = LinearLayoutManager(requireContext())
         binding.rvLista.adapter = adapter
         binding.estadoVacio.btnReintentar.setOnClickListener { modelo.cargar(forzarCarga = true) }

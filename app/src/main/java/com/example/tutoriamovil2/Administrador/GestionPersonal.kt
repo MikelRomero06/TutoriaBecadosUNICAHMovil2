@@ -11,6 +11,7 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.base.BaseFragment
+import com.example.tutoriamovil2.base.BarraListado
 import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.base.entrarDesdeAbajo
 import com.example.tutoriamovil2.base.mostrarErrorCampo
@@ -40,11 +41,14 @@ class GestionPersonal : BaseFragment<FragmentGestionPersonalBinding>(FragmentGes
         )
         binding.btnNuevo.setText(if (admins) R.string.personal_nuevo_administrador else R.string.personal_nuevo_validador)
         binding.btnNuevo.setOnClickListener { crear() }
+        BarraListado.insertarAntesDe(binding.btnNuevo).conOrden(false).alCambiar { modelo.filtrar(it) }
         adaptador = PersonalAdapter(
             ::confirmarCambioEstado,
             { restablecer(it.id) },
             conRestablecer = !admins,
             puedeCambiarEstado = !admins,
+            esListaAdmins = admins,
+            alCambiarPrincipal = ::confirmarPrincipal,
         )
         binding.lista.layoutManager = LinearLayoutManager(requireContext())
         binding.lista.adapter = adaptador
@@ -66,6 +70,7 @@ class GestionPersonal : BaseFragment<FragmentGestionPersonalBinding>(FragmentGes
         }
         modelo.principal.observe(viewLifecycleOwner) {
             adaptador.permitirCambioEstado(PersonalViewModel.puedeCambiarEstadoPersonal(admins, it == true))
+            adaptador.definirPrincipal(it == true)
         }
         modelo.hayMas.observe(viewLifecycleOwner) { binding.btnMas.isVisible = it }
         modelo.cargando.observe(viewLifecycleOwner) { binding.btnMas.isEnabled = !it }
@@ -117,6 +122,17 @@ class GestionPersonal : BaseFragment<FragmentGestionPersonalBinding>(FragmentGes
             .show()
     }
 
+    private fun confirmarPrincipal(u: UsuarioDto) {
+        dialogoEstado?.dismiss()
+        val quitar = u.esAdminPrincipal
+        dialogoEstado = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(if (quitar) R.string.personal_quitar_principal else R.string.personal_hacer_principal)
+            .setMessage(getString(if (quitar) R.string.personal_quitar_principal_mensaje else R.string.personal_hacer_principal_mensaje, u.name))
+            .setNegativeButton(R.string.gestion_cancelar, null)
+            .setPositiveButton(if (quitar) R.string.personal_quitar_principal else R.string.personal_hacer_principal) { _, _ -> modelo.cambiarPrincipal(u) }
+            .show()
+    }
+
     private fun restablecer(id: Long) {
         val vista = layoutInflater.inflate(R.layout.dialogo_restablecer_clave, null)
         val clave = vista.findViewById<EditText>(R.id.claveNueva)
@@ -126,6 +142,8 @@ class GestionPersonal : BaseFragment<FragmentGestionPersonalBinding>(FragmentGes
             .setNegativeButton(R.string.gestion_cancelar, null).setPositiveButton(R.string.gestion_continuar, null).create()
         dialogo.setOnShowListener {
             dialogo.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+                // Se borran los errores del intento anterior para no mostrar uno ya corregido.
+                listOf(clave, confirmacion).forEach { it.mostrarErrorCampo(null) }
                 when {
                     clave.text.length < 8 -> clave.mostrarErrorCampo(getString(R.string.gestion_clave_minima))
                     clave.text.toString() != confirmacion.text.toString() -> confirmacion.mostrarErrorCampo(getString(R.string.gestion_claves_distintas))
@@ -159,6 +177,7 @@ class GestionPersonal : BaseFragment<FragmentGestionPersonalBinding>(FragmentGes
             .setNegativeButton(R.string.gestion_cancelar, null).setPositiveButton(R.string.gestion_crear, null).create()
         dialogo.setOnShowListener {
             dialogo.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+                listOf(nombre, correo, clave, confirmacion).forEach { it.mostrarErrorCampo(null) }
                 when {
                     nombre.text.isBlank() -> nombre.mostrarErrorCampo(getString(R.string.gestion_requerido))
                     !android.util.Patterns.EMAIL_ADDRESS.matcher(correo.text.toString().trim()).matches() -> correo.mostrarErrorCampo(getString(R.string.gestion_correo_invalido))

@@ -36,6 +36,8 @@ class BuzonFragment : BaseFragment<FragmentBuzonBinding>(FragmentBuzonBinding::i
 
         configurarFormulario()
         prepararLista()
+        com.example.tutoriamovil2.base.BarraListado.insertarAntesDe(binding.rvEnvios)
+            .alCambiar(modelo::filtrar)
         observarEnvio()
     }
 

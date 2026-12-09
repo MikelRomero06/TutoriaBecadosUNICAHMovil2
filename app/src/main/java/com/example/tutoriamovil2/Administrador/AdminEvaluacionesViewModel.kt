@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.example.tutoriamovil2.base.FiltroListado
 import com.example.tutoriamovil2.data.AdminRepositorio
 import com.example.tutoriamovil2.data.mensajeError
 import com.example.tutoriamovil2.red.ApiCliente
@@ -35,6 +36,15 @@ class AdminEvaluacionesViewModel(app: Application) : AndroidViewModel(app) {
     private var resumen: List<ResumenTutorDto> = emptyList()
     private var pagina = 0
     private var trabajo: Job? = null
+    var filtro = FiltroListado()
+        private set
+
+    fun filtrar(nuevo: FiltroListado) {
+        if (nuevo == filtro) return
+        filtro = nuevo
+        cargar(forzarCarga = true)
+    }
+
     var errorMas = false
         private set
 
@@ -46,7 +56,7 @@ class AdminEvaluacionesViewModel(app: Application) : AndroidViewModel(app) {
         if (!mas && (forzarCarga || _estado.value !is EstadoLista.Exito)) _estado.value = EstadoLista.Cargando
         trabajo = viewModelScope.launch {
             val siguiente = if (mas) pagina + 1 else 1
-            when (val res = repo.evaluaciones(siguiente)) {
+            when (val res = repo.evaluaciones(siguiente, filtro)) {
                 is Resultado.Exito -> {
                     val (datos, resumenTutores) = res.dato
                     if (!mas) lista.clear()

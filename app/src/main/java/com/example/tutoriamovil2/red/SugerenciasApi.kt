@@ -13,7 +13,7 @@ import retrofit2.http.Query
 /** Buzón de sugerencias y quejas del estudiante y del tutor. */
 interface SugerenciasApi {
     @GET("sugerencias")
-    suspend fun sugerencias(@Query("page") pagina: Int = 1): Response<ListaSugerenciasRespuesta>
+    suspend fun sugerencias(@Query("page") pagina: Int = 1, @retrofit2.http.QueryMap filtros: Map<String, String> = emptyMap()): Response<ListaSugerenciasRespuesta>
 
     @POST("sugerencias")
     suspend fun enviar(@Body peticion: SugerenciaPeticion): Response<SugerenciaRespuesta>

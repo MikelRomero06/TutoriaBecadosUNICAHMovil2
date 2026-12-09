@@ -9,6 +9,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="24dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/campos_obligatorios" android:textColor="@color/grey" android:paddingVertical="8dp" />
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/campoNombre"
             android:layout_width="match_parent"
@@ -19,7 +20,7 @@
                 android:id="@+id/nombre"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/gestion_nombre"
+                android:hint="@string/obligatorio_gestion_nombre"
                 android:inputType="textPersonName"
                 android:imeOptions="actionNext"
                 android:saveEnabled="false"
@@ -36,7 +37,7 @@
                 android:id="@+id/correo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/gestion_correo"
+                android:hint="@string/obligatorio_gestion_correo"
                 android:inputType="textEmailAddress"
                 android:imeOptions="actionNext"
                 android:saveEnabled="false"
@@ -53,7 +54,7 @@
                 android:id="@+id/clave"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/gestion_clave"
+                android:hint="@string/obligatorio_gestion_clave"
                 android:inputType="textPassword"
                 android:imeOptions="actionNext"
                 android:saveEnabled="false"
@@ -70,7 +71,7 @@
                 android:id="@+id/confirmacion"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/gestion_confirmar_clave"
+                android:hint="@string/obligatorio_gestion_confirmar_clave"
                 android:inputType="textPassword"
                 android:imeOptions="actionDone"
                 android:saveEnabled="false"

@@ -45,6 +45,7 @@
                 android:textColor="@color/ink"
                 android:accessibilityLiveRegion="polite" />
 
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/campos_obligatorios" android:textColor="@color/grey" android:paddingVertical="8dp" />
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -54,7 +55,7 @@
                     android:id="@+id/etNombreEdicion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/admin_campo_name"
+                    android:hint="@string/obligatorio_admin_campo_name"
                     android:minHeight="52dp"
                     android:inputType="textPersonName"
                     android:maxLength="255" />
@@ -69,7 +70,7 @@
                     android:id="@+id/etCuentaEdicion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/fragment_solicitar_edicion_texto_3"
+                    android:hint="@string/obligatorio_fragment_solicitar_edicion_texto_3"
                     android:minHeight="52dp"
                     android:inputType="number"
                     android:maxLength="13" />
@@ -110,7 +111,7 @@
                     android:id="@+id/etMotivoEdicion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/fragment_solicitar_edicion_texto_6"
+                    android:hint="@string/obligatorio_fragment_solicitar_edicion_texto_6"
                     android:minHeight="52dp"
                     android:inputType="textMultiLine"
                     android:maxLength="500"

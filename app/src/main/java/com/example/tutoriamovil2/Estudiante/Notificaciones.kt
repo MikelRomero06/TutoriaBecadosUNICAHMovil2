@@ -45,6 +45,8 @@ class Notificaciones : Fragment() {
         )
         binding.rvAvisos.layoutManager = LinearLayoutManager(requireContext())
         binding.rvAvisos.adapter = adapter
+        com.example.tutoriamovil2.base.BarraListado.insertarAntesDe(binding.progress)
+            .alCambiar(viewModel::filtrar)
 
         viewModel.estado.observe(viewLifecycleOwner) { estado ->
             binding.progress.isVisible = estado is EstadoAvisos.Cargando

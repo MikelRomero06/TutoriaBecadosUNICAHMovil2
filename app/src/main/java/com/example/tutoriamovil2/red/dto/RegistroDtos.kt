@@ -8,6 +8,7 @@ data class EnviarCodigoPeticion(
 
 data class EnviarCodigoRespuesta(
     val message: String?,
+    val correo: String? = null,
     @SerializedName("expira_en_minutos") val expiraEnMinutos: Int?,
     @SerializedName("reenviar_en_segundos") val reenviarEnSegundos: Int?,
 )
@@ -54,6 +55,7 @@ data class CarreraDto(
     val id: Long,
     val nombre: String,
     val codigo: String? = null,
+    val facultad: String? = null,
 )
 
 /** `GET auth/registro/campus` responde `{ "data": [ {...} ] }`, igual que las carreras. */
@@ -64,6 +66,8 @@ data class CampusRespuesta(
 data class CampusDto(
     val id: Long,
     val nombre: String,
+    // Solo viene en admin/campus; en el registro ya llegan solo los activos.
+    val activo: Boolean? = null,
 )
 
 data class FotoRespuesta(

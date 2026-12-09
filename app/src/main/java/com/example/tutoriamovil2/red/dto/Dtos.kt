@@ -33,12 +33,23 @@ data class UsuarioDto(
     @SerializedName("estado_cuenta") val estadoCuenta: String? = null,
     @SerializedName("motivo_rechazo") val motivoRechazo: String? = null,
     @SerializedName("categoria_motivo") val categoriaMotivo: String? = null,
+    @SerializedName("campus_id") val campusId: Long? = null,
     val campus: CampusDto? = null,
     @SerializedName("numero_cuenta") val numeroCuenta: String? = null,
     @SerializedName("es_validador") val esValidador: Boolean = false,
     @SerializedName("es_admin_principal") val esAdminPrincipal: Boolean = false,
     @SerializedName("revision_solicitada_at") val revisionSolicitadaEn: String? = null,
+    /** False cuando pasó la vigencia anual del correo; null si el servidor no lo manda. */
+    @SerializedName("correo_vigente") val correoVigente: Boolean? = null,
+    @SerializedName("correo_verificado_en") val correoVerificadoEn: String? = null,
 )
+
+/** True si hay que confirmar el correo antes de usar la app. */
+val UsuarioDto.correoVencido: Boolean get() = correoVigente == false
+
+data class VerificarCorreoPeticion(val codigo: String)
+
+data class VerificarCorreoRespuesta(val message: String? = null, val usuario: UsuarioDto? = null)
 
 /** Valores de `estado_cuenta`: mientras esté en uno de los dos primeros el usuario no puede usar la app. */
 object EstadoCuenta {
@@ -54,6 +65,7 @@ val UsuarioDto.cuentaEnRevision: Boolean get() = EstadoCuenta.enRevision(estadoC
 
 data class MensajeRespuesta(
     val message: String?,
+    val correo: String? = null,
 )
 
 /** Formato de error de validación de la API: `{ "message", "errors": { campo: [...] } }`. */
@@ -213,4 +225,11 @@ data class SolicitudPeticion(
 /** `POST tutorias` responde `{ "data": {...} }`. */
 data class TutoriaRespuesta(
     val data: TutoriaDto,
+)
+
+/** `GET app/version`. */
+data class VersionAppDto(
+    val version: String? = null,
+    val url: String? = null,
+    val ayuda: String? = null,
 )

@@ -55,6 +55,12 @@ class BuzonViewModel(app: Application) : AndroidViewModel(app) {
     private var opcionesCargadas = false
 
     private val lista = mutableListOf<SugerenciaDto>()
+    var filtro = com.example.tutoriamovil2.base.FiltroListado()
+        private set
+    fun filtrar(nuevo: com.example.tutoriamovil2.base.FiltroListado) {
+        filtro = nuevo
+        cargar(forzarCarga = true)
+    }
     private var pagina = 0
     private var trabajo: Job? = null
     var errorMas = false
@@ -107,7 +113,7 @@ class BuzonViewModel(app: Application) : AndroidViewModel(app) {
         if (!mas && (forzarCarga || _estado.value !is EstadoLista.Exito)) _estado.value = EstadoLista.Cargando
         trabajo = viewModelScope.launch {
             val siguiente = if (mas) pagina + 1 else 1
-            when (val res = repo.listar(siguiente)) {
+            when (val res = repo.listar(siguiente, filtro)) {
                 is Resultado.Exito -> {
                     if (!mas) lista.clear()
                     lista.addAll(res.dato.items.filter { nuevo -> lista.none { it.id == nuevo.id } })

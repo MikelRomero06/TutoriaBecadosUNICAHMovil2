@@ -30,10 +30,10 @@ import retrofit2.http.Query
  */
 interface AdminApi {
     @GET("admin/programa")
-    suspend fun programa(): Response<com.example.tutoriamovil2.red.dto.ProgramaContadoresRespuesta>
+    suspend fun programa(@Query("facultad") facultad: String? = null): Response<com.example.tutoriamovil2.red.dto.ProgramaContadoresRespuesta>
 
     @GET("admin/cuentas")
-    suspend fun cuentas(@Query("page") pagina: Int = 1): Response<com.example.tutoriamovil2.red.dto.ListaUsuariosRespuesta>
+    suspend fun cuentas(@Query("page") pagina: Int = 1, @Query("buscar") buscar: String? = null, @Query("orden") orden: String? = null, @retrofit2.http.QueryMap fechas: Map<String, String> = emptyMap()): Response<com.example.tutoriamovil2.red.dto.ListaUsuariosRespuesta>
 
     @POST("admin/cuentas/{id}/aprobar")
     suspend fun aprobarCuenta(@Path("id") id: Long): Response<com.example.tutoriamovil2.red.dto.UsuarioDataRespuesta>
@@ -42,10 +42,10 @@ interface AdminApi {
     suspend fun rechazarCuenta(@Path("id") id: Long, @Body datos: com.example.tutoriamovil2.red.dto.RechazoCuentaPeticion): Response<com.example.tutoriamovil2.red.dto.UsuarioDataRespuesta>
 
     @GET("admin/validadores")
-    suspend fun validadores(@Query("page") pagina: Int = 1): Response<com.example.tutoriamovil2.red.dto.ListaUsuariosRespuesta>
+    suspend fun validadores(@Query("page") pagina: Int = 1, @Query("buscar") buscar: String? = null, @Query("orden") orden: String? = null, @retrofit2.http.QueryMap fechas: Map<String, String> = emptyMap()): Response<com.example.tutoriamovil2.red.dto.ListaUsuariosRespuesta>
 
     @GET("admin/admins")
-    suspend fun administradores(@Query("page") pagina: Int = 1): Response<com.example.tutoriamovil2.red.dto.ListaUsuariosRespuesta>
+    suspend fun administradores(@Query("page") pagina: Int = 1, @Query("buscar") buscar: String? = null, @Query("orden") orden: String? = null, @retrofit2.http.QueryMap fechas: Map<String, String> = emptyMap()): Response<com.example.tutoriamovil2.red.dto.ListaUsuariosRespuesta>
 
     @POST("admin/validadores")
     suspend fun crearValidador(@Body datos: com.example.tutoriamovil2.red.dto.CrearPersonalPeticion): Response<com.example.tutoriamovil2.red.dto.UsuarioRespuesta>
@@ -62,6 +62,9 @@ interface AdminApi {
     @retrofit2.http.DELETE("admin/admins/{id}")
     suspend fun desactivarAdministrador(@Path("id") id: Long): Response<MensajeRespuesta>
 
+    @POST("admin/administradores/{id}/principal")
+    suspend fun cambiarPrincipal(@Path("id") id: Long, @Body datos: com.example.tutoriamovil2.red.dto.PrincipalPeticion): Response<MensajeRespuesta>
+
     @POST("admin/admins/{id}/activar")
     suspend fun activarAdministrador(@Path("id") id: Long): Response<MensajeRespuesta>
 
@@ -71,9 +74,24 @@ interface AdminApi {
     @GET("admin/campus")
     suspend fun campus(): Response<com.example.tutoriamovil2.red.dto.CampusRespuesta>
 
+    /** Campus con todos sus datos y los inactivos (solo admin principal). */
+    @GET("admin/campus")
+    suspend fun campusAdmin(@Query("buscar") buscar: String? = null): Response<com.example.tutoriamovil2.red.dto.ListaCampusAdminRespuesta>
+
+    @POST("admin/campus")
+    suspend fun crearCampus(@Body datos: com.example.tutoriamovil2.red.dto.CampusPeticion): Response<com.example.tutoriamovil2.red.dto.CampusAdminRespuesta>
+
+    @retrofit2.http.PUT("admin/campus/{id}")
+    suspend fun actualizarCampus(@Path("id") id: Long, @Body datos: com.example.tutoriamovil2.red.dto.CampusPeticion): Response<com.example.tutoriamovil2.red.dto.CampusAdminRespuesta>
+
+    /** Archivo de un reporte (`formato` csv o pdf) con los mismos filtros del listado. */
+    @retrofit2.http.Streaming
+    @GET("admin/reportes/{tipo}")
+    suspend fun reporte(@Path("tipo") tipo: String, @retrofit2.http.QueryMap filtros: Map<String, String>): Response<okhttp3.ResponseBody>
+
 
     @GET("admin/resumen")
-    suspend fun resumen(): Response<AdminResumenRespuesta>
+    suspend fun resumen(@Query("facultad") facultad: String? = null): Response<AdminResumenRespuesta>
 
     @GET("admin/usuarios")
     suspend fun usuarios(@Query("tipo") tipo: String, @Query("buscar") buscar: String? = null, @Query("page") pagina: Int = 1): Response<ListaUsuariosAdminRespuesta>
@@ -82,7 +100,7 @@ interface AdminApi {
     suspend fun tutoriasCompletadas(@Path("id") id: Long): Response<UsuarioCompletadasRespuesta>
 
     @GET("admin/postulaciones")
-    suspend fun postulaciones(@Query("page") pagina: Int = 1): Response<ListaPostulacionesRespuesta>
+    suspend fun postulaciones(@Query("page") pagina: Int = 1, @Query("buscar") buscar: String? = null, @Query("orden") orden: String? = null, @retrofit2.http.QueryMap fechas: Map<String, String> = emptyMap()): Response<ListaPostulacionesRespuesta>
 
     @POST("admin/postulaciones/{id}/aprobar")
     suspend fun aprobarPostulacion(@Path("id") id: Long): Response<MensajeRespuesta>
@@ -92,7 +110,7 @@ interface AdminApi {
     suspend fun rechazarPostulacion(@Path("id") id: Long, @Body peticion: RechazoPeticion): Response<MensajeRespuesta>
 
     @GET("admin/fotos")
-    suspend fun cambiosFoto(@Query("page") pagina: Int = 1): Response<ListaCambiosFotoRespuesta>
+    suspend fun cambiosFoto(@Query("page") pagina: Int = 1, @Query("buscar") buscar: String? = null, @Query("orden") orden: String? = null, @retrofit2.http.QueryMap fechas: Map<String, String> = emptyMap()): Response<ListaCambiosFotoRespuesta>
 
     @POST("admin/fotos/{id}/aprobar")
     suspend fun aprobarFoto(@Path("id") id: Long): Response<com.example.tutoriamovil2.red.dto.CambioFotoRespuesta>
@@ -106,6 +124,9 @@ interface AdminApi {
         @Query("tipo") tipo: String? = null,
         @Query("revisado") revisado: Int? = null,
         @Query("page") pagina: Int? = null,
+        @Query("buscar") buscar: String? = null,
+        @Query("orden") orden: String? = null,
+        @retrofit2.http.QueryMap fechas: Map<String, String> = emptyMap(),
     ): Response<ListaNoRealizadasRespuesta>
 
     /** Cierra el caso; si ya estaba revisado, responde igual con el caso. */
@@ -117,13 +138,16 @@ interface AdminApi {
         @Query("pendientes") pendientes: Int? = null,
         @Query("requiere_atencion") requiereAtencion: Int? = null,
         @Query("page") pagina: Int? = null,
+        @Query("buscar") buscar: String? = null,
+        @Query("orden") orden: String? = null,
+        @retrofit2.http.QueryMap fechas: Map<String, String> = emptyMap(),
     ): Response<ListaBitacoraRespuesta>
 
     @POST("admin/citaciones")
     suspend fun citar(@Body peticion: CitacionPeticion): Response<CitacionCreadaRespuesta>
 
     @GET("admin/ediciones-perfil")
-    suspend fun edicionesPerfil(@Query("page") pagina: Int = 1): Response<ListaEdicionesAdminRespuesta>
+    suspend fun edicionesPerfil(@Query("page") pagina: Int = 1, @Query("buscar") buscar: String? = null, @Query("orden") orden: String? = null, @retrofit2.http.QueryMap fechas: Map<String, String> = emptyMap()): Response<ListaEdicionesAdminRespuesta>
 
     @POST("admin/ediciones-perfil/{id}/aprobar")
     suspend fun aprobarEdicionPerfil(@Path("id") id: Long): Response<EdicionPerfilRespuesta>
@@ -132,7 +156,7 @@ interface AdminApi {
     suspend fun rechazarEdicionPerfil(@Path("id") id: Long, @Body peticion: RechazoPeticion): Response<EdicionPerfilRespuesta>
 
     @GET("admin/evaluaciones")
-    suspend fun evaluaciones(@Query("page") pagina: Int = 1): Response<ListaEvaluacionesRespuesta>
+    suspend fun evaluaciones(@Query("page") pagina: Int = 1, @Query("buscar") buscar: String? = null, @Query("orden") orden: String? = null, @retrofit2.http.QueryMap fechas: Map<String, String> = emptyMap()): Response<ListaEvaluacionesRespuesta>
 
     /** `estado`: ABIERTA, EN_REVISION o CERRADA; `tipo`: SUGERENCIA o QUEJA. */
     @GET("admin/sugerencias")
@@ -140,6 +164,9 @@ interface AdminApi {
         @Query("estado") estado: String? = null,
         @Query("tipo") tipo: String? = null,
         @Query("page") pagina: Int = 1,
+        @Query("buscar") buscar: String? = null,
+        @Query("orden") orden: String? = null,
+        @retrofit2.http.QueryMap fechas: Map<String, String> = emptyMap(),
     ): Response<ListaSugerenciasRespuesta>
 
     @POST("admin/sugerencias/{id}/tomar")

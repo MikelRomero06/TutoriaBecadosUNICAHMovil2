@@ -39,7 +39,12 @@ class RecuperarCorreoFragment : Fragment(R.layout.fragment_recuperar_correo) {
             if (res == null) return@observe
             modelo.resultado.value = null
             if (res is Resultado.Exito) findNavController().navigate(R.id.recuperarCodigoFragment)
-            else {
+            else if (res is Resultado.ErrorApi && res.correoNoEnviado) {
+                // El correo no salió: mensaje del servidor y el botón pasa a "Reintentar".
+                b.tvError.text = res.mensaje
+                b.tvError.isVisible = true
+                b.btnEnviarCodigo.setText(R.string.auth_reintentar_envio)
+            } else {
                 b.etUsuarioCorreo.mostrarErrorCampo(if (res is Resultado.ErrorValidacion) res.errores["correo"]?.firstOrNull() ?: res.errores["email"]?.firstOrNull() ?: res.mensaje else res.mensajeError())
             }
         }

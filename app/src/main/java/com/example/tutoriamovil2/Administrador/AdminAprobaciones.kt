@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.databinding.FragmentAdminAprobacionesBinding
 import com.example.tutoriamovil2.red.CargadorFotos
+import com.example.tutoriamovil2.base.BarraListado
 import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.base.entrarDesdeAbajo
 import com.example.tutoriamovil2.base.entrarConRebote
@@ -63,6 +64,10 @@ class AdminAprobaciones : Fragment() {
         binding.tarjetaTabs.isVisible = !soloFotos && !soloCuentas
         configurarEncabezado(binding.encabezado, if (soloFotos) R.string.admin_tab_fotos else if (soloCuentas) R.string.gestion_cuentas else R.string.admin_aprobaciones_titulo,
             if (soloFotos) R.string.admin_fotos_subtitulo else if (soloCuentas) R.string.admin_cuentas_subtitulo else R.string.aprobaciones_subtitulo)
+        BarraListado.insertarAntesDe(binding.tvResumen).alCambiar {
+            cuentas.filtrar(it)
+            viewModel.filtrar(it)
+        }
         binding.grupoTab.check(when (viewModel.tab.value) {
             TabAprobaciones.FOTOS -> R.id.chipFotos
             TabAprobaciones.POSTULACIONES -> R.id.chipPostulaciones

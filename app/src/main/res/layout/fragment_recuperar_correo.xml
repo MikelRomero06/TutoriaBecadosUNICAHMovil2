@@ -56,6 +56,7 @@
             android:textSize="14sp"
             android:textStyle="bold" />
 
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/campos_obligatorios" android:textColor="@color/grey" android:paddingVertical="8dp" />
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/campoCorreo" style="@style/Widget.TutorU.Input"
             android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -63,7 +64,7 @@
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etUsuarioCorreo" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:minHeight="52dp"
-                android:hint="@string/auth_ejemplo_usuario" android:inputType="textEmailAddress"
+                android:hint="@string/obligatorio_auth_ejemplo_usuario" android:inputType="textEmailAddress"
                 android:importantForAutofill="no" android:singleLine="true" android:imeOptions="actionDone" />
         </com.google.android.material.textfield.TextInputLayout>
 

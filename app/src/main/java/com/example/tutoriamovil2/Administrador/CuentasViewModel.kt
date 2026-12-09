@@ -1,5 +1,7 @@
 package com.example.tutoriamovil2.Administrador
 
+import com.example.tutoriamovil2.base.FiltroListado
+
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
@@ -25,6 +27,15 @@ class CuentasViewModel(app: Application) : AndroidViewModel(app) {
     private val lista = mutableListOf<UsuarioDto>()
     private var trabajo: Job? = null
 
+    var filtro = FiltroListado()
+        private set
+
+    fun filtrar(nuevo: FiltroListado) {
+        if (nuevo == filtro) return
+        filtro = nuevo
+        cargar()
+    }
+
     fun cargar(reiniciar: Boolean = true) {
         if (reiniciar) trabajo?.cancel()
         else if (trabajo?.isActive == true || hayMas.value != true) return
@@ -32,7 +43,7 @@ class CuentasViewModel(app: Application) : AndroidViewModel(app) {
         cargando.value = true
         trabajo = viewModelScope.launch {
             val siguiente = if (reiniciar) 1 else pagina + 1
-            when (val res = llamarApi({ api.cuentas(siguiente) }) { it }) {
+            when (val res = llamarApi({ api.cuentas(siguiente, filtro.buscarParam, filtro.ordenParam, filtro.fechas()) }) { it }) {
                 is Resultado.Exito -> {
                     if (reiniciar) lista.clear()
                     lista.addAll(res.dato.data)

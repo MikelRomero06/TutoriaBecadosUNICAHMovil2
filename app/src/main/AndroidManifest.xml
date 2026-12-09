@@ -45,6 +45,17 @@
 
         <activity android:name=".Validador.Validador" android:exported="false" android:windowSoftInputMode="adjustResize" />
 
+        <!-- Abre los reportes descargados con otras apps. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.archivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/rutas_archivos" />
+        </provider>
+
         <!-- Push (FCM): el servicio recibe el token y los mensajes. -->
         <service
             android:name=".push.NotificacionesPushService"

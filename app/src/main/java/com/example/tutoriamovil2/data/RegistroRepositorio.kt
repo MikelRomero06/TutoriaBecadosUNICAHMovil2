@@ -84,6 +84,7 @@ class RegistroRepositorio(private val api: RegistroApi) {
             else -> Resultado.ErrorApi(
                 codigo,
                 parsear(cuerpo)?.message ?: "Error del servidor ($codigo).",
+                codigoApi = parsear(cuerpo)?.codigo,
             )
         }
     }

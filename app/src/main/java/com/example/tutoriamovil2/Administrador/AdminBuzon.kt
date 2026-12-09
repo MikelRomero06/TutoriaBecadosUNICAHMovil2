@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.base.BaseFragment
+import com.example.tutoriamovil2.base.BarraListado
 import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.base.entrarDesdeAbajo
 import com.example.tutoriamovil2.data.mensajeError
@@ -43,6 +44,7 @@ class AdminBuzon : BaseFragment<FragmentAdminBuzonBinding>(FragmentAdminBuzonBin
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         configurarEncabezado(binding.encabezado, R.string.buzon_admin_titulo, R.string.buzon_admin_subtitulo, volver = true)
+        BarraListado.insertarAntesDe(binding.progress).alCambiar { modelo.filtrar(it) }
         adapter = SugerenciaAdminAdapter(
             onTomar = { modelo.tomar(it.id) },
             onResponder = ::responder,

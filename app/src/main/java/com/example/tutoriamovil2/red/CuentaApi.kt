@@ -10,6 +10,14 @@ import retrofit2.http.Part
 import retrofit2.http.PartMap
 
 interface CuentaApi {
+    /** Manda un código al correo de la cuenta para confirmarlo (validación anual). */
+    @POST("cuenta/correo/enviar-codigo")
+    suspend fun enviarCodigoCorreo(): Response<com.example.tutoriamovil2.red.dto.MensajeRespuesta>
+
+    /** Verifica el código; responde `{ message, usuario }`. */
+    @POST("cuenta/correo/verificar")
+    suspend fun verificarCorreo(@retrofit2.http.Body datos: com.example.tutoriamovil2.red.dto.VerificarCorreoPeticion): Response<com.example.tutoriamovil2.red.dto.VerificarCorreoRespuesta>
+
 
     /** Corrige los datos de una cuenta RECHAZADA y la manda otra vez a revisión. La foto es opcional. */
     @Multipart

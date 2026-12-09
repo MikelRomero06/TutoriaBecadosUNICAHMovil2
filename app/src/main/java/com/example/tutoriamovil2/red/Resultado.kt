@@ -19,7 +19,13 @@ sealed class Resultado<out T> {
         val mensaje: String,
         /** 403 de una cuenta que sigue en revisión (pendiente o rechazada), no un permiso denegado. */
         val cuentaEnRevision: Boolean = false,
+        /** `codigo` que manda el servidor junto al mensaje (p. ej. CORREO_NO_ENVIADO), si lo trae. */
+        val codigoApi: String? = null,
     ) : Resultado<Nothing>() {
+        /** 503: el servidor no pudo mandar el correo con el código; conviene ofrecer reintentar. */
+        val correoNoEnviado: Boolean get() = codigoApi == "CORREO_NO_ENVIADO"
+        /** 403: pasó el año y hay que confirmar el correo. */
+        val correoVencido: Boolean get() = codigoApi == "CORREO_VENCIDO"
         /** 409: el recurso cambió (p. ej. el bloque ya lo reservó otra persona). */
         val esConflicto: Boolean get() = codigo == 409
 

@@ -1,5 +1,6 @@
 package com.example.tutoriamovil2.Tutor
 
+import com.example.tutoriamovil2.base.abrirAyuda
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -40,6 +41,7 @@ class TutorPerfilFragment : BaseFragment<FragmentTutorPerfilBinding>(FragmentTut
         binding.btnCambiarPassword.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.cambiarPassword) }
         binding.btnSolicitarEdicion.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.solicitarEdicion) }
         binding.btnBuzon.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.buzon) }
+        binding.btnAyuda.setOnClickListener { abrirAyuda() }
         binding.btnMisMaterias.setOnClickListener { androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.misMaterias) }
         val sinDato = getString(R.string.perfil_tutor_sin_dato)
         binding.btnCambiarFoto.setOnClickListener { elegirFoto() }

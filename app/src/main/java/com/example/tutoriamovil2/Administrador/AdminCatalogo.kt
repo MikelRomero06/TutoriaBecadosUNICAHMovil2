@@ -12,6 +12,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.base.vistaVacia
 import com.example.tutoriamovil2.base.BaseFragment
 import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.databinding.FragmentAdminCatalogoBinding
@@ -45,10 +46,32 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
         configurarEncabezado(binding.encabezado, R.string.admin_catalogo_titulo, R.string.admin_catalogo_subtitulo, volver = true)
         binding.contenidoCatalogo.isVisible = false
         binding.progressCatalogo.isVisible = true
-        binding.contenidoCatalogo.addView(tituloSeccion(getString(R.string.catalogo_clases)))
-        Accion.entries.forEach { binding.contenidoCatalogo.addView(tarjeta(true, it)) }
-        binding.contenidoCatalogo.addView(tituloSeccion(getString(R.string.catalogo_carreras)))
-        Accion.entries.forEach { binding.contenidoCatalogo.addView(tarjeta(false, it)) }
+        val pestanas = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
+        val campus = androidx.fragment.app.FragmentContainerView(requireContext()).apply {
+            id = R.id.catalogoCampusContenedor
+            layoutParams = LinearLayout.LayoutParams(-1, dp(560))
+        }
+        val carreras = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
+        val clases = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
+        listOf("Campus" to campus, "Carreras" to carreras, "Clases" to clases).forEach { (nombre, panel) ->
+            pestanas.addView(com.google.android.material.button.MaterialButton(requireContext()).apply {
+                text = nombre
+                setOnClickListener {
+                    listOf(campus, carreras, clases).forEach { it.isVisible = it === panel }
+                    if (panel === campus && childFragmentManager.findFragmentById(campus.id) == null) {
+                        childFragmentManager.beginTransaction().replace(campus.id, AdminCampus()).commit()
+                    }
+                }
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        binding.contenidoCatalogo.addView(pestanas)
+        binding.contenidoCatalogo.addView(campus)
+        binding.contenidoCatalogo.addView(carreras)
+        binding.contenidoCatalogo.addView(clases)
+        Accion.entries.forEach { carreras.addView(tarjeta(false, it)) }
+        Accion.entries.forEach { clases.addView(tarjeta(true, it)) }
+        campus.isVisible = false
+        carreras.isVisible = false
 
         modelo.autorizado.observe(viewLifecycleOwner) { autorizado ->
             binding.progressCatalogo.isVisible = false
@@ -81,7 +104,7 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
         modelo.carreras.observe(viewLifecycleOwner) { opciones ->
             abierta?.findViewWithTag<Spinner>("carreras")?.let { selector ->
                 val anterior = selector.selectedItem?.toString()
-                val nombres = opciones.map { it.nombre }
+                val nombres = listOf("General (todas las carreras)") + opciones.map { it.nombre }
                 selector.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, nombres)
                 nombres.indexOf(anterior).takeIf { it >= 0 }?.let(selector::setSelection)
             }
@@ -146,7 +169,7 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
         val campos = linkedMapOf<String, Campo>()
         fun campo(clave: String, pista: Int, numero: Boolean = false): EditText {
             val caja = (layoutInflater.inflate(R.layout.campo_catalogo, null) as TextInputLayout).apply {
-                hint = getString(pista)
+                hint = getString(pista) + " *"
                 boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE; isHintEnabled = true
                 layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) }
             }
@@ -168,11 +191,13 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
         if (accion == Accion.CREAR || accion == Accion.EDITAR) {
             val codigo = campo("codigo", R.string.catalogo_codigo)
             codigo.filters = arrayOf(android.text.InputFilter.LengthFilter(20))
+            panel.addView(textoDinamico("Los campos con * son obligatorios."))
             val nombre = campo("nombre", R.string.catalogo_nombre)
             nombre.filters = arrayOf(android.text.InputFilter.LengthFilter(120))
+            val facultad = if (!clases) campoTexto(panel, R.string.catalogo_facultad).apply { filters = arrayOf(android.text.InputFilter.LengthFilter(120)) } else null
             var carrera: Spinner? = null
             if (clases) {
-                carrera = spinner(panel, modelo.carreras.value.orEmpty().map { it.nombre }, R.string.catalogo_carrera)
+                carrera = spinner(panel, listOf("General (todas las carreras)") + modelo.carreras.value.orEmpty().map { it.nombre }, R.string.catalogo_carrera)
             }
             alElegir = { id, codigoActual, nombreActual, carreraId ->
                 idElegido = id
@@ -180,7 +205,8 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
                 codigo.setText(codigoActual.orEmpty())
                 nombre.setText(nombreActual)
                 val posicion = modelo.carreras.value.orEmpty().indexOfFirst { it.id == carreraId }
-                if (posicion >= 0) carrera?.setSelection(posicion)
+                carrera?.setSelection(posicion + 1)
+                if (!clases) facultad?.setText(modelo.carrerasAdmin.value.orEmpty().firstOrNull { it.id == id }?.facultad.orEmpty())
             }
             camposActuales = campos.mapValues { it.value.caja }
             panel.addView(boton(R.string.catalogo_guardar) {
@@ -197,13 +223,12 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
                 }
                 if (clases) {
                     val carreras = modelo.carreras.value.orEmpty()
-                    if (carreras.isEmpty()) { Toast.makeText(requireContext(), R.string.catalogo_datos_faltantes, Toast.LENGTH_LONG).show(); return@boton }
-                    val carreraId = carreras[carrera!!.selectedItemPosition].id
+                    val carreraId = carreras.getOrNull(carrera!!.selectedItemPosition - 1)?.id
                     if (accion == Accion.CREAR) modelo.crearClase(codigoTexto, nombreTexto, carreraId)
                     else idElegido?.let { modelo.editarClase(it, codigoTexto, nombreTexto, carreraId) } ?: run { Toast.makeText(requireContext(), R.string.catalogo_elija_registro, Toast.LENGTH_LONG).show() }
                 } else {
-                    if (accion == Accion.CREAR) modelo.crearCarrera(codigoTexto, nombreTexto)
-                    else idElegido?.let { modelo.editarCarrera(it, codigoTexto, nombreTexto) } ?: run { Toast.makeText(requireContext(), R.string.catalogo_elija_registro, Toast.LENGTH_LONG).show() }
+                    if (accion == Accion.CREAR) modelo.crearCarrera(codigoTexto, nombreTexto, facultad?.text?.toString())
+                    else idElegido?.let { modelo.editarCarrera(it, codigoTexto, nombreTexto, facultad?.text?.toString()) } ?: run { Toast.makeText(requireContext(), R.string.catalogo_elija_registro, Toast.LENGTH_LONG).show() }
                 }
             })
         } else if (accion == Accion.ELIMINAR) {
@@ -221,9 +246,26 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
 
     private fun panelConsulta(panel: LinearLayout, clases: Boolean) {
         tipoConsultaClases = clases
+        modelo.carreraFiltro = null
         textoConsulta = ""
         paginaConsulta = 1
         val buscar = campoTexto(panel, R.string.catalogo_buscar)
+        if (clases) {
+            val filtro = Spinner(requireContext()).apply {
+                contentDescription = "Carrera"
+                adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item,
+                    listOf("Todas las clases", "Generales") + modelo.carreras.value.orEmpty().map { it.nombre })
+                setSelection(0)
+            }
+            panel.addView(filtro)
+            filtro.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    modelo.carreraFiltro = when (position) { 0 -> null; 1 -> "generales"; else -> modelo.carreras.value.orEmpty().getOrNull(position - 2)?.id?.toString() }
+                    consultar(true, buscar.text.toString(), 1)
+                }
+            }
+        }
         val resultados = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
         resultadosConsulta = resultados
         val paginacion = TextView(requireContext()).apply { textSize = 13f; setTextColor(requireContext().getColor(R.color.grey)); setPadding(0, dp(8), 0, dp(8)) }
@@ -231,11 +273,13 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
         val controles = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
         val anterior = boton(R.string.catalogo_anterior) { if (paginaConsulta > 1) consultar(clases, buscar.text.toString(), paginaConsulta - 1) }
         botonAnterior = anterior
-        controles.addView(anterior, LinearLayout.LayoutParams(0, -2, 1f))
-        controles.addView(paginacion, LinearLayout.LayoutParams(0, -2, 2f))
+        // Los botones van a su ancho natural y en una línea; el texto de página ocupa el resto.
+        controles.addView(anterior, LinearLayout.LayoutParams(-2, -2))
+        paginacion.gravity = android.view.Gravity.CENTER
+        controles.addView(paginacion, LinearLayout.LayoutParams(0, -2, 1f))
         val siguiente = boton(R.string.catalogo_siguiente) { consultar(clases, buscar.text.toString(), paginaConsulta + 1) }
         botonSiguiente = siguiente
-        controles.addView(siguiente, LinearLayout.LayoutParams(0, -2, 1f))
+        controles.addView(siguiente, LinearLayout.LayoutParams(-2, -2))
         panel.addView(resultados)
         panel.addView(controles)
         val watcher = object : TextWatcher {
@@ -258,15 +302,12 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
 
     private fun renderClases(destino: LinearLayout, lista: List<ClaseCatalogoDto>) {
         destino.removeAllViews()
-        if (lista.isEmpty()) destino.addView(texto(R.string.catalogo_sin_resultados))
+        if (lista.isEmpty()) destino.addView(vistaVacia(R.string.catalogo_sin_resultados))
         lista.forEach { clase ->
             val fila = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), dp(8), dp(8), dp(8)) }
             fila.addView(TextView(requireContext()).apply { text = clase.codigo ?: getString(R.string.admin_guion); textSize = 12f; setTextColor(requireContext().getColor(R.color.grey)) })
             fila.addView(TextView(requireContext()).apply { text = clase.nombre.uppercase(); textSize = 15f; setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(requireContext().getColor(R.color.ink)) })
-            clase.carrera?.let { carrera -> fila.addView(TextView(requireContext()).apply {
-                text = carrera.nombre
-                setTextColor(requireContext().getColor(R.color.grey))
-            }) }
+            fila.addView(textoDinamico(clase.nombreCarrera))
             if (alElegir != null) fila.addView(boton(R.string.catalogo_elegir) {
                 alElegir?.invoke(clase.id, clase.codigo, clase.nombre, clase.carrera?.id)
             })
@@ -276,9 +317,9 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
 
     private fun renderCarreras(destino: LinearLayout, lista: List<CarreraDto>) {
         destino.removeAllViews()
-        if (lista.isEmpty()) destino.addView(texto(R.string.catalogo_sin_resultados))
+        if (lista.isEmpty()) destino.addView(vistaVacia(R.string.catalogo_sin_resultados))
         lista.forEach { carrera ->
-            destino.addView(TextView(requireContext()).apply { text = "${carrera.codigo ?: getString(R.string.admin_guion)} · ${carrera.nombre}"; textSize = 15f; setTextColor(requireContext().getColor(R.color.ink)); setPadding(dp(8), dp(10), dp(8), dp(10)) })
+            destino.addView(TextView(requireContext()).apply { text = listOfNotNull(carrera.codigo, carrera.nombre, carrera.facultad).joinToString(" · "); textSize = 15f; setTextColor(requireContext().getColor(R.color.ink)); setPadding(dp(8), dp(10), dp(8), dp(10)) })
             if (alElegir != null) destino.addView(boton(R.string.catalogo_elegir) {
                 alElegir?.invoke(carrera.id, carrera.codigo, carrera.nombre, null)
             })
@@ -302,7 +343,8 @@ class AdminCatalogo : BaseFragment<FragmentAdminCatalogoBinding>(FragmentAdminCa
         return entrada
     }
 
+    private fun textoDinamico(valor: String) = TextView(requireContext()).apply { text = valor; setTextColor(requireContext().getColor(R.color.grey)); setPadding(dp(8), dp(8), dp(8), dp(8)) }
     private fun texto(id: Int) = TextView(requireContext()).apply { setText(id); setTextColor(requireContext().getColor(R.color.grey)); setPadding(dp(8), dp(8), dp(8), dp(8)) }
-    private fun boton(id: Int, click: () -> Unit) = com.google.android.material.button.MaterialButton(requireContext()).apply { setText(id); setOnClickListener { click() } }
+    private fun boton(id: Int, click: () -> Unit) = com.google.android.material.button.MaterialButton(requireContext()).apply { setText(id); maxLines = 1; setOnClickListener { click() } }
     private fun dp(valor: Int) = (valor * resources.displayMetrics.density).toInt()
 }

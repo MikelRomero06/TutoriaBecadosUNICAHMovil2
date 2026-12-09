@@ -10,6 +10,14 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.base.configurarEncabezado
+import com.example.tutoriamovil2.base.descargarReporte
+import com.example.tutoriamovil2.graficas.GraficaBarrasView
+import com.example.tutoriamovil2.graficas.GraficaDonaView
+import com.example.tutoriamovil2.graficas.comoCategorias
+import com.example.tutoriamovil2.graficas.comoEstados
+import com.example.tutoriamovil2.graficas.comoSemanas
+import com.example.tutoriamovil2.red.Enlaces
+import com.example.tutoriamovil2.red.dto.AdminGraficasDto
 import com.example.tutoriamovil2.databinding.FragmentInicioBinding
 import com.example.tutoriamovil2.databinding.ItemKpiAdminBinding
 import com.example.tutoriamovil2.databinding.ItemProgramaCampusBinding
@@ -44,7 +52,17 @@ class Inicio : Fragment() {
 
         binding.rvTutoriasHoy.adapter = adapter
         binding.btnReintentarCarga.setOnClickListener { viewModel.cargar() }
+        binding.btnResumenCsv.setOnClickListener { exportar(Enlaces.Reporte.RESUMEN, "csv") }
+        binding.btnResumenPdf.setOnClickListener { exportar(Enlaces.Reporte.RESUMEN, "pdf") }
+        binding.btnProgramaCsv.setOnClickListener { exportar(Enlaces.Reporte.PROGRAMA, "csv") }
+        binding.btnProgramaPdf.setOnClickListener { exportar(Enlaces.Reporte.PROGRAMA, "pdf") }
 
+        viewModel.errorFiltro.observe(viewLifecycleOwner) {
+            if (!it.isNullOrBlank()) {
+                android.widget.Toast.makeText(requireContext(), it, android.widget.Toast.LENGTH_LONG).show()
+                viewModel.errorFiltro.value = null
+            }
+        }
         configurarTarjetas()
 
         // Cada contador lleva a la pestaña donde se resuelve.
@@ -77,6 +95,13 @@ class Inicio : Fragment() {
                     mostrarValor(binding.kpiNoRealizadas, c.noRealizadasSinRevisar, resaltar = true)
                     mostrarValor(binding.kpiEventos, c.eventosSinRevisar, resaltar = true)
                     mostrarValor(binding.kpiHoy, totalHoy, actividad = true)
+                    pintarGraficas(
+                        estado.resumen.graficas, binding.cardGraficasResumen,
+                        binding.graficaEstados, binding.graficaSemanas, binding.graficaMaterias, binding.graficaCarreras,
+                    )
+                    estado.resumen.graficas?.let {
+                        binding.graficaCarreras.filtrarFacultad(it.facultades.orEmpty(), viewModel.facultadResumen, viewModel::filtrarResumen)
+                    }
                     adapter.submitList(estado.tutorias)
                     binding.rvTutoriasHoy.isVisible = estado.tutorias.isNotEmpty()
                     binding.vacioHoy.root.isVisible = estado.tutorias.isEmpty()
@@ -144,6 +169,13 @@ class Inicio : Fragment() {
             binding.tvProgramaEstado.text = viewModel.errorPrograma.value ?: getString(R.string.usuarios_cargando)
             return
         }
+        pintarGraficas(
+            datos.graficas, binding.grupoGraficasPrograma,
+            binding.progEstados, binding.progSemanas, binding.progMaterias, binding.progCarreras,
+        )
+        datos.graficas?.let {
+            binding.progCarreras.filtrarFacultad(it.facultades.orEmpty(), viewModel.facultadPrograma, viewModel::filtrarPrograma)
+        }
         binding.tvProgEstudiantes.text = datos.totales.estudiantes.toString()
         binding.tvProgTutores.text = datos.totales.tutores.toString()
         val lista = binding.listaCampus
@@ -156,6 +188,25 @@ class Inicio : Fragment() {
             fila.divisor.isVisible = i < datos.porCampus.lastIndex
             lista.addView(fila.root)
         }
+    }
+
+    /** Las cuatro gráficas del servidor; si no llegaron `graficas`, el bloque se oculta. */
+    private fun pintarGraficas(
+        g: AdminGraficasDto?, contenedor: View,
+        estados: GraficaDonaView, semanas: GraficaBarrasView, materias: GraficaBarrasView, carreras: GraficaDonaView,
+    ) {
+        contenedor.isVisible = g != null
+        if (g == null) return
+        estados.mostrar(getString(R.string.graficas_estados), g.estados.comoEstados(), getString(R.string.graficas_sin_tutorias), getString(R.string.graficas_total))
+        semanas.mostrar(getString(R.string.graficas_semanas), g.semanales.comoSemanas(), getString(R.string.graficas_sin_tutorias))
+        materias.horizontal = true
+        materias.mostrar(getString(R.string.graficas_materias), g.materias.comoCategorias(getString(R.string.graficas_sin_dato)), getString(R.string.graficas_sin_tutorias))
+        carreras.mostrar(getString(R.string.graficas_carreras), g.carreras.comoCategorias(getString(R.string.graficas_sin_carrera)), getString(R.string.graficas_sin_tutorias), getString(R.string.graficas_total))
+    }
+
+    private fun exportar(tipo: String, formato: String) {
+        val facultad = if (tipo == Enlaces.Reporte.PROGRAMA) viewModel.facultadPrograma else viewModel.facultadResumen
+        descargarReporte(tipo, formato, facultad?.let { mapOf("facultad" to it) }.orEmpty())
     }
 
     /** Baja hasta la lista de tutorías de hoy. */

@@ -23,12 +23,16 @@ fun fechaHoraTutoria(tutoria: TutoriaDto?): String {
     return if (hora == null) dia else "$dia $hora"
 }
 
-/** "30/11 14:00" a partir de una fecha ISO del servidor (viene en UTC). */
+/**
+ * "30/11 14:00" a partir de una fecha ISO del servidor. Unas respuestas vienen en UTC
+ * ("…Z") y otras con la zona de Honduras ("…-06:00"), así que se respeta el desfase.
+ */
 fun fechaHoraIso(iso: String?): String {
     if (iso.isNullOrBlank() || iso.length < 19) return iso.orEmpty()
+    val desfase = Regex("[+-]\\d{2}:?\\d{2}$").find(iso)?.value.orEmpty()
     return try {
         val entrada = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply {
-            timeZone = TimeZone.getTimeZone("UTC")
+            timeZone = TimeZone.getTimeZone("GMT$desfase")
         }.parse(iso.substring(0, 19))
         SimpleDateFormat("dd/MM HH:mm", Locale.US).format(entrada!!)
     } catch (_: Exception) {

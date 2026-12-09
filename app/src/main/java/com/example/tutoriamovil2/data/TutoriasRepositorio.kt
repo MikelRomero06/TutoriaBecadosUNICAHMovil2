@@ -55,14 +55,14 @@ class TutoriasRepositorio(private val api: TutoriasApi) {
     suspend fun obtenerMaterias(carreraId: Long?): Resultado<List<MateriaDto>> =
         llamarApi({ api.materias(carreraId) }) { it.data }
 
-    suspend fun misTutorias(tipo: String, pagina: Int = 1): Resultado<ListaTutoriasRespuesta> =
-        llamarApi({ api.misTutorias(tipo, pagina) }) { it }
+    suspend fun misTutorias(tipo: String, pagina: Int = 1, filtro: com.example.tutoriamovil2.base.FiltroListado = com.example.tutoriamovil2.base.FiltroListado()): Resultado<ListaTutoriasRespuesta> =
+        llamarApi({ api.misTutorias(tipo, pagina, filtro.comoMapa()) }) { it }
 
     suspend fun bloques(tutorId: Long, fecha: String): Resultado<List<BloqueDto>> =
         llamarApi({ api.bloques(tutorId, fecha) }) { it.data }
 
-    suspend fun miAgenda(tipo: String, pagina: Int = 1): Resultado<ListaTutoriasRespuesta> =
-        llamarApi({ api.miAgenda(tipo, pagina) }) { it }
+    suspend fun miAgenda(tipo: String, pagina: Int = 1, filtro: com.example.tutoriamovil2.base.FiltroListado = com.example.tutoriamovil2.base.FiltroListado()): Resultado<ListaTutoriasRespuesta> =
+        llamarApi({ api.miAgenda(tipo, pagina, filtro.comoMapa()) }) { it }
 
     suspend fun solicitarTutoria(peticion: SolicitudPeticion): Resultado<TutoriaDto> =
         llamarApi({ api.solicitar(peticion) }) { it.data }

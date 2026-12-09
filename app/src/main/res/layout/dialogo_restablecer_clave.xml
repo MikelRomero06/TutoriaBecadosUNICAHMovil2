@@ -15,6 +15,7 @@
             android:text="@string/gestion_restablecer_aviso"
             android:textColor="@color/grey" />
 
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/campos_obligatorios" android:textColor="@color/grey" android:paddingVertical="8dp" />
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/campoClaveNueva"
             android:layout_width="match_parent"
@@ -25,7 +26,7 @@
                 android:id="@+id/claveNueva"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/gestion_clave_nueva"
+                android:hint="@string/obligatorio_gestion_clave_nueva"
                 android:inputType="textPassword"
                 android:imeOptions="actionNext"
                 android:saveEnabled="false"
@@ -42,7 +43,7 @@
                 android:id="@+id/claveConfirmacion"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/gestion_confirmar_clave"
+                android:hint="@string/obligatorio_gestion_confirmar_clave"
                 android:inputType="textPassword"
                 android:imeOptions="actionDone"
                 android:saveEnabled="false"

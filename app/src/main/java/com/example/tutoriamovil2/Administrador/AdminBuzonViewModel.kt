@@ -6,6 +6,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.base.FiltroListado
 import com.example.tutoriamovil2.data.AdminRepositorio
 import com.example.tutoriamovil2.data.mensajeError
 import com.example.tutoriamovil2.red.ApiCliente
@@ -45,6 +46,15 @@ class AdminBuzonViewModel(app: Application) : AndroidViewModel(app) {
     private val lista = mutableListOf<SugerenciaDto>()
     private var pagina = 0
     private var trabajo: Job? = null
+    var filtro = FiltroListado()
+        private set
+
+    fun filtrar(nuevo: FiltroListado) {
+        if (nuevo == filtro) return
+        filtro = nuevo
+        cargar(forzarCarga = true)
+    }
+
     var errorMas = false
         private set
 
@@ -70,7 +80,7 @@ class AdminBuzonViewModel(app: Application) : AndroidViewModel(app) {
         val tipoPedido = _tipo.value
         trabajo = viewModelScope.launch {
             val siguiente = if (mas) pagina + 1 else 1
-            when (val res = repo.sugerencias(estadoPedido, tipoPedido, siguiente)) {
+            when (val res = repo.sugerencias(estadoPedido, tipoPedido, siguiente, filtro)) {
                 is Resultado.Exito -> {
                     if (!mas) lista.clear()
                     lista.addAll(res.dato.items.filter { nuevo -> lista.none { it.id == nuevo.id } })

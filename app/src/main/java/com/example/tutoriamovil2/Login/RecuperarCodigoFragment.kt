@@ -36,7 +36,52 @@ class RecuperarCodigoFragment : Fragment(R.layout.fragment_recuperar_codigo) {
         b.tvEnviadoA.text = getString(R.string.auth_codigo_enviado_a, modelo.correo)
         configurarEncabezado(b.encabezado, R.string.auth_titulo_recuperar, volver = true)
         b.encabezado.tvPaso.apply { setText(R.string.auth_paso_dos_dos); visibility = View.VISIBLE }
-        b.tvReenviar.isVisible = false
+        var contador: android.os.CountDownTimer? = null
+        // Mismo reenvío que el registro, con espera de 60 segundos desde el último envío.
+        fun iniciarEspera() {
+            contador?.cancel()
+            val restante = com.example.tutoriamovil2.base.Enfriamiento.segundosRestantes(modelo.ultimoEnvioMs, System.currentTimeMillis())
+            if (restante <= 0) {
+                b.tvReenviar.isEnabled = true
+                b.tvReenviar.setText(R.string.auth_reenviar)
+                b.tvReenviar.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.primary))
+                return
+            }
+            b.tvReenviar.isEnabled = false
+            b.tvReenviar.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), android.R.color.darker_gray))
+            contador = object : android.os.CountDownTimer(restante * 1000L, 1000L) {
+                override fun onTick(ms: Long) { b.tvReenviar.text = getString(R.string.auth_reenviar_en, (ms / 1000).toInt()) }
+                override fun onFinish() { iniciarEspera() }
+            }.start()
+        }
+        b.tvReenviar.isVisible = true
+        iniciarEspera()
+        b.tvReenviar.setOnClickListener {
+            if (!b.tvReenviar.isEnabled) return@setOnClickListener
+            b.tvIntentos.isVisible = false
+            modelo.reenviar()
+        }
+        viewLifecycleOwner.lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
+            override fun onDestroy(owner: androidx.lifecycle.LifecycleOwner) { contador?.cancel() }
+        })
+        modelo.reenvio.observe(viewLifecycleOwner) { res ->
+            if (res == null) return@observe
+            modelo.reenvio.value = null
+            if (res is Resultado.Exito) {
+                Toast.makeText(requireContext(), getString(R.string.auth_codigo_reenviado), Toast.LENGTH_SHORT).show()
+                iniciarEspera()
+            } else {
+                b.tvIntentos.text = res.mensajeError()
+                b.tvIntentos.isVisible = true
+                if (res is Resultado.ErrorApi && res.correoNoEnviado) {
+                    // Sin espera: el correo nunca salió.
+                    contador?.cancel()
+                    b.tvReenviar.isEnabled = true
+                    b.tvReenviar.setText(R.string.auth_reintentar_envio)
+                    b.tvReenviar.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.primary))
+                }
+            }
+        }
         b.btnAbrirCorreo.isVisible = false
         b.btnVerificar.setOnClickListener {
             if (!b.btnVerificar.isEnabled) return@setOnClickListener

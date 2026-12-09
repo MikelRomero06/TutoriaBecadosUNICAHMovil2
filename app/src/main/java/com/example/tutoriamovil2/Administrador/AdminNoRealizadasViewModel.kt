@@ -6,6 +6,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.base.FiltroListado
+import com.example.tutoriamovil2.base.Orden
 import com.example.tutoriamovil2.data.AdminRepositorio
 import com.example.tutoriamovil2.data.mensajeError
 import com.example.tutoriamovil2.red.ApiCliente
@@ -23,9 +25,10 @@ enum class FiltroNoRealizada(val tipos: List<String?>) {
 }
 
 /** Tutorías no realizadas con filtro y paginación simple. */
-class AdminNoRealizadasViewModel(app: Application) : AndroidViewModel(app) {
-
-    private val repo = AdminRepositorio(ApiCliente.admin(app))
+class AdminNoRealizadasViewModel @JvmOverloads constructor(
+    app: Application,
+    private val repo: AdminRepositorio = AdminRepositorio(ApiCliente.admin(app)),
+) : AndroidViewModel(app) {
 
     private val _filtro = MutableLiveData(FiltroNoRealizada.TODAS)
     val filtro: LiveData<FiltroNoRealizada> = _filtro
@@ -54,7 +57,17 @@ class AdminNoRealizadasViewModel(app: Application) : AndroidViewModel(app) {
     private val items = mutableListOf<NoRealizadaDto>()
     private var trabajo: Job? = null
 
+    /** Búsqueda y orden vigentes (también viajan al exportar). */
+    var filtroListado = FiltroListado()
+        private set
+
     init {
+        cargar()
+    }
+
+    fun filtrar(nuevo: FiltroListado) {
+        if (nuevo == filtroListado) return
+        filtroListado = nuevo
         cargar()
     }
 
@@ -111,7 +124,7 @@ class AdminNoRealizadasViewModel(app: Application) : AndroidViewModel(app) {
         trabajo = viewModelScope.launch {
             val nuevos = mutableListOf<NoRealizadaDto>()
             for (cursor in cursores.filter { it.hayMas }) {
-                when (val res = repo.noRealizadas(cursor.tipo, cursor.pagina + 1)) {
+                when (val res = repo.noRealizadas(cursor.tipo, cursor.pagina + 1, filtroListado)) {
                     is Resultado.Exito -> {
                         cursor.pagina += 1
                         cursor.hayMas = res.dato.hayMas
@@ -138,7 +151,10 @@ class AdminNoRealizadasViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun publicar() {
-        val ordenadas = items.distinctBy { it.id }.sortedByDescending { it.creadaEn.orEmpty() }
+        val ordenadas = items.distinctBy { it.id }.let { lista ->
+            if (filtroListado.orden == Orden.ANTIGUOS) lista.sortedBy { it.creadaEn.orEmpty() }
+            else lista.sortedByDescending { it.creadaEn.orEmpty() }
+        }
         _total.value = cursores.sumOf { it.total }
         _estado.value = if (ordenadas.isEmpty()) EstadoLista.Vacio else EstadoLista.Exito(ordenadas)
     }

@@ -264,6 +264,14 @@
                     android:text="@string/buzon_abrir" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAyuda"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    style="@style/Widget.TutorU.ButtonOutlined"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/ayuda_manual" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCerrarSesion"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"

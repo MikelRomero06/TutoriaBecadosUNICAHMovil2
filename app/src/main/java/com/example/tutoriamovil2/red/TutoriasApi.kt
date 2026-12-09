@@ -54,10 +54,11 @@ interface TutoriasApi {
     suspend fun misTutorias(
         @Query("tipo") tipo: String,
         @Query("page") pagina: Int? = null,
+        @retrofit2.http.QueryMap filtros: Map<String, String> = emptyMap(),
     ): Response<ListaTutoriasRespuesta>
 
     @GET("mi-agenda")
-    suspend fun miAgenda(@Query("tipo") tipo: String, @Query("page") pagina: Int): Response<ListaTutoriasRespuesta>
+    suspend fun miAgenda(@Query("tipo") tipo: String, @Query("page") pagina: Int, @retrofit2.http.QueryMap filtros: Map<String, String> = emptyMap()): Response<ListaTutoriasRespuesta>
 
     @GET("tutores/{id}/bloques")
     suspend fun bloques(@Path("id") tutorId: Long, @Query("fecha") fecha: String): Response<ListaBloquesRespuesta>

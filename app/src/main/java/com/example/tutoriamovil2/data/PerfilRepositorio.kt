@@ -28,8 +28,8 @@ class PerfilRepositorio(private val api: PerfilApi, private val context: Context
         return llamarApi({ api.subirFoto(parte) }) { it }
     }
 
-    suspend fun actualizar(nombre: String, telefono: String, carreraId: Long?): Resultado<UsuarioDto> =
-        llamarApi({ api.actualizar(ActualizarPerfilPeticion(nombre, telefono, carreraId)) }) { it.usuario }
+    suspend fun actualizar(nombre: String, telefono: String, carreraId: Long?, campusId: Long? = null): Resultado<UsuarioDto> =
+        llamarApi({ api.actualizar(ActualizarPerfilPeticion(nombre, telefono, carreraId, campusId)) }) { it.usuario }
 
     suspend fun solicitudPendiente(): Resultado<SolicitudFotoDto?> =
         llamarApi({ api.solicitudFoto() }) { it.solicitud }

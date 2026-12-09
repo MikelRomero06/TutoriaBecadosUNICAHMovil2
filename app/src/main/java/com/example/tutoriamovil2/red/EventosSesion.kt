@@ -14,6 +14,10 @@ object EventosSesion {
     @Volatile
     var alCuentaEnRevision: (() -> Unit)? = null
 
+    /** Pasó la vigencia anual del correo (403 CORREO_VENCIDO): la Activity lleva a "Confirme su correo". */
+    @Volatile
+    var alCorreoVencido: (() -> Unit)? = null
+
     @Volatile
     var mensajeSalida: String? = null
         private set
@@ -27,6 +31,10 @@ object EventosSesion {
 
     fun caducar() {
         alCaducar?.invoke()
+    }
+
+    fun correoVencido() {
+        alCorreoVencido?.invoke()
     }
 
     fun cuentaEnRevision() {

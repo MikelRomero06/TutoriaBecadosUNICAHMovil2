@@ -62,15 +62,16 @@
                             android:text="@string/buzon_tipo_queja" />
                     </com.google.android.material.chip.ChipGroup>
 
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/campos_obligatorios" android:textColor="@color/grey" android:paddingVertical="8dp" />
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilCategoriaBuzon"
-                        android:hint="@string/buzon_categoria_hint"
                         style="@style/Widget.TutorU.Input.Dropdown"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp">
                         <AutoCompleteTextView
                             android:id="@+id/acCategoriaBuzon"
+                            android:hint="@string/obligatorio_buzon_categoria_hint"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="none"
@@ -83,13 +84,13 @@
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilTutoriaBuzon"
-                        android:hint="@string/buzon_tutoria_hint"
                         style="@style/Widget.TutorU.Input.Dropdown"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp">
                         <AutoCompleteTextView
                             android:id="@+id/acTutoriaBuzon"
+                            android:hint="@string/buzon_tutoria_hint"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="none"
@@ -112,7 +113,7 @@
                             android:id="@+id/etAsuntoBuzon"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="@string/buzon_asunto_hint"
+                            android:hint="@string/obligatorio_buzon_asunto_hint"
                             android:imeOptions="actionNext"
                             android:inputType="textCapSentences"
                             android:maxLength="120"
@@ -132,7 +133,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="top"
-                            android:hint="@string/buzon_descripcion_hint"
+                            android:hint="@string/obligatorio_buzon_descripcion_hint"
                             android:inputType="textMultiLine|textCapSentences"
                             android:maxLength="2000"
                             android:minLines="4" />

@@ -11,6 +11,14 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.base.vistaVacia
+import com.example.tutoriamovil2.base.descargarReporte
+import com.example.tutoriamovil2.graficas.GraficaBarrasView
+import com.example.tutoriamovil2.graficas.GraficaDonaView
+import com.example.tutoriamovil2.graficas.comoClases
+import com.example.tutoriamovil2.graficas.comoResultados
+import com.example.tutoriamovil2.graficas.comoMeses
+import com.example.tutoriamovil2.red.Enlaces
 import com.example.tutoriamovil2.base.BaseFragment
 import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.databinding.FragmentAdminUsuariosBinding
@@ -74,7 +82,7 @@ class AdminUsuarios : BaseFragment<FragmentAdminUsuariosBinding>(FragmentAdminUs
         lista.removeAllViews()
         when (estado) {
             EstadoLista.Cargando -> lista.addView(texto(R.string.usuarios_cargando))
-            EstadoLista.Vacio -> lista.addView(texto(if (tipo == AdminUsuariosViewModel.TUTORES) R.string.usuarios_sin_tutores else R.string.usuarios_sin_estudiantes))
+            EstadoLista.Vacio -> lista.addView(vistaVacia(if (tipo == AdminUsuariosViewModel.TUTORES) R.string.usuarios_sin_tutores else R.string.usuarios_sin_estudiantes))
             is EstadoLista.Error -> lista.addView(textoDinamico(estado.mensaje))
             is EstadoLista.Exito -> estado.items.forEach { usuario -> lista.addView(tarjeta(usuario, tipo == AdminUsuariosViewModel.TUTORES)) }
             null -> Unit
@@ -112,20 +120,34 @@ class AdminUsuarios : BaseFragment<FragmentAdminUsuariosBinding>(FragmentAdminUs
             if (error != null) {
                 panel.addView(textoDinamico(error))
                 panel.addView(boton(R.string.usuarios_reintentar) { modelo.cargarDetalle(id, reintentar = true) })
-            } else modelo.detalle.value?.get(id)?.let { datos -> pintarDetalle(panel, datos) } ?: panel.addView(texto(R.string.usuarios_cargando_detalle))
+            } else modelo.detalle.value?.get(id)?.let { datos -> pintarDetalle(panel, id, datos) } ?: panel.addView(texto(R.string.usuarios_cargando_detalle))
         }
         return panel
     }
 
-    private fun pintarDetalle(panel: LinearLayout, datos: TutorCompletadasDto) {
+    private fun pintarDetalle(panel: LinearLayout, id: Long, datos: TutorCompletadasDto) {
         panel.addView(textoDinamico(getString(R.string.usuarios_total_completadas, datos.completadas)))
         panel.addView(textoDinamico(getString(R.string.usuarios_total_horas, datos.horas)))
         panel.addView(textoDinamico(getString(R.string.usuarios_ultima, datos.ultimaCompletada?.let(::fecha) ?: getString(R.string.usuarios_sin_completadas))))
-        datos.porClase.forEach { fila ->
-            panel.addView(textoDinamico("${fila.materia.codigo.orEmpty()} · ${fila.materia.nombre}: ${fila.completadas}"))
+        val separacion = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) }
+        panel.addView(GraficaBarrasView(requireContext()).apply {
+            horizontal = true
+            mostrar(getString(R.string.usuarios_grafica_clases), datos.porClase.comoClases(), getString(R.string.usuarios_grafica_sin_clases))
+        }, separacion)
+        panel.addView(GraficaBarrasView(requireContext()).apply {
+            mostrar(getString(R.string.usuarios_grafica_meses), datos.porMes.comoMeses(), getString(R.string.usuarios_grafica_sin_meses))
+        }, separacion)
+        val resultados = datos.porResultado.comoResultados()
+        panel.addView(GraficaDonaView(requireContext()).apply {
+            mostrar(getString(R.string.usuarios_grafica_resultados), resultados, getString(R.string.usuarios_grafica_sin_estados), getString(R.string.graficas_total))
+        }, separacion)
+        panel.addView(textoDinamico(resultados.joinToString(" · ") { "${it.nombre}: ${it.valor.toInt()}" }))
+        val exportar = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(12), 0, 0) }
+        listOf("csv" to R.string.reporte_csv, "pdf" to R.string.reporte_pdf).forEach { (formato, texto) ->
+            exportar.addView(boton(texto, { descargarReporte(Enlaces.Reporte.TUTOR, formato, mapOf("usuario_id" to id.toString())) }), LinearLayout.LayoutParams(-2, dp(48)).apply { marginEnd = dp(8) })
         }
+        panel.addView(exportar)
     }
-
     private fun pintarPaginacion(contenedor: LinearLayout, tipo: String) {
         val fila = contenedor.findViewWithTag<LinearLayout>("paginacion") ?: return
         fila.removeAllViews()

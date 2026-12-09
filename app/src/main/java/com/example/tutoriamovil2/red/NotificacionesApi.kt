@@ -16,7 +16,7 @@ import retrofit2.http.Query
 interface NotificacionesApi {
 
     @GET("notificaciones")
-    suspend fun notificaciones(@Query("page") pagina: Int = 1): Response<ListaNotificacionesRespuesta>
+    suspend fun notificaciones(@Query("page") pagina: Int = 1, @retrofit2.http.QueryMap filtros: Map<String, String> = emptyMap()): Response<ListaNotificacionesRespuesta>
 
     @GET("notificaciones/no-leidas")
     suspend fun noLeidas(): Response<NoLeidasRespuesta>
@@ -25,7 +25,7 @@ interface NotificacionesApi {
     suspend fun leerTodas(): Response<MensajeRespuesta>
 
     @GET("citaciones")
-    suspend fun citaciones(@Query("page") pagina: Int = 1): Response<ListaCitacionesRespuesta>
+    suspend fun citaciones(@Query("page") pagina: Int = 1, @retrofit2.http.QueryMap filtros: Map<String, String> = emptyMap()): Response<ListaCitacionesRespuesta>
 
     @POST("dispositivos")
     suspend fun registrarDispositivo(@Body peticion: DispositivoPeticion): Response<Unit>

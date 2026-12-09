@@ -20,6 +20,22 @@ data class AdminResumenDto(
     val fecha: String? = null,
     val contadores: AdminContadoresDto = AdminContadoresDto(),
     @SerializedName("tutorias_hoy") val tutoriasHoy: List<TutoriaDto> = emptyList(),
+    val graficas: AdminGraficasDto? = null,
+)
+
+/** Cantidad por nombre (estado, materia, carrera) de las gráficas del resumen. */
+data class PuntoNombreDto(val nombre: String? = null, val total: Int = 0)
+
+/** Cantidad por semana (`semana` llega como "dd/MM"). */
+data class PuntoSemanaDto(val semana: String? = null, val total: Int = 0)
+
+/** `graficas` de `admin/resumen` y `admin/programa`. */
+data class AdminGraficasDto(
+    val estados: List<PuntoNombreDto> = emptyList(),
+    val semanales: List<PuntoSemanaDto> = emptyList(),
+    val materias: List<PuntoNombreDto> = emptyList(),
+    val carreras: List<PuntoNombreDto> = emptyList(),
+    val facultades: List<String> = emptyList(),
 )
 
 data class AdminResumenRespuesta(val data: AdminResumenDto)
@@ -43,7 +59,12 @@ data class TutorCompletadasDto(
     val horas: Int,
     @SerializedName("ultima_completada") val ultimaCompletada: String?,
     @SerializedName("por_clase") val porClase: List<TutorPorClaseDto> = emptyList(),
+    @SerializedName("por_mes") val porMes: List<TutorMesDto> = emptyList(),
+    @SerializedName("por_estado") val porEstado: List<PuntoNombreDto> = emptyList(),
+    @SerializedName("por_resultado") val porResultado: List<PuntoNombreDto> = emptyList(),
 )
+/** Completadas de un mes (`mes` llega como "2026-07"). */
+data class TutorMesDto(val mes: String? = null, val total: Int = 0)
 
 data class ListaUsuariosAdminRespuesta(val data: List<UsuarioAdminDto>, val meta: MetaPaginacion?)
 data class UsuarioCompletadasRespuesta(val data: TutorCompletadasDto)
@@ -164,5 +185,28 @@ data class ProgramaCampusDto(val id: Long, val nombre: String, val estudiantes: 
 data class ProgramaContadoresDto(
     val totales: ProgramaTotalesDto,
     @SerializedName("becados_por_campus") val porCampus: List<ProgramaCampusDto>,
+    val graficas: AdminGraficasDto? = null,
 )
 data class ProgramaContadoresRespuesta(val data: ProgramaContadoresDto)
+
+/** Campus completo de `admin/campus` (solo admin principal). */
+data class CampusAdminDto(
+    val id: Long,
+    val nombre: String,
+    val ciudad: String? = null,
+    val direccion: String? = null,
+    val telefono: String? = null,
+    val activo: Boolean = true,
+    @SerializedName("usuarios_activos") val usuariosActivos: Int? = null,
+)
+data class ListaCampusAdminRespuesta(val data: List<CampusAdminDto> = emptyList())
+data class CampusAdminRespuesta(val data: CampusAdminDto)
+
+/** Cuerpo de `POST admin/campus` y `PUT admin/campus/{id}`. */
+data class CampusPeticion(
+    val nombre: String,
+    val ciudad: String,
+    val direccion: String,
+    val telefono: String? = null,
+    val activo: Boolean = true,
+)

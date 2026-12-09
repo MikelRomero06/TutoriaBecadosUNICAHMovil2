@@ -37,6 +37,15 @@ class MisTutoriasViewModel(app: Application) : AndroidViewModel(app) {
     private var total = 0
     private var consulta: Job? = null
 
+    var filtro = com.example.tutoriamovil2.base.FiltroListado()
+        private set
+
+    fun filtrar(nuevo: com.example.tutoriamovil2.base.FiltroListado) {
+        filtro = nuevo
+        pagina = 1
+        cargar()
+    }
+
     private var agendaTutor = false
 
     fun usarAgendaTutor() {
@@ -44,7 +53,7 @@ class MisTutoriasViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun consultar(tipo: String, pagina: Int) =
-        if (agendaTutor) repo.miAgenda(tipo, pagina) else repo.misTutorias(tipo, pagina)
+        if (agendaTutor) repo.miAgenda(tipo, pagina, filtro) else repo.misTutorias(tipo, pagina, filtro)
 
     fun elegirTipo(nuevo: String) {
         if (nuevo == tipo && _estado.value !is EstadoMisTutorias.Error) return

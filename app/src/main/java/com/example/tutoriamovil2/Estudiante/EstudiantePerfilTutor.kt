@@ -64,7 +64,8 @@ class EstudiantePerfilTutor : Fragment() {
                 is EstadoPerfilTutor.Exito -> mostrar(estado.tutor)
                 is EstadoPerfilTutor.Error -> {
                     binding.tvNombre.setText(R.string.perfil_tutor_no_disponible)
-                    binding.tvCarreraTel.text = estado.mensaje
+                    binding.tvCarreraTel.text = getString(R.string.perfil_error_tocar, estado.mensaje)
+                    binding.tvCarreraTel.setOnClickListener { viewModel.cargar(tutorId) }
                 }
             }
             actualizarCarga()
@@ -181,6 +182,13 @@ class EstudiantePerfilTutor : Fragment() {
         }
 
         binding.chipsMaterias.removeAllViews()
+        if (tutor.materias.isNullOrEmpty()) {
+            binding.chipsMaterias.addView(android.widget.TextView(requireContext()).apply {
+                setText(R.string.perfil_sin_materias)
+                setTextColor(ContextCompat.getColor(context, R.color.grey))
+                textSize = 14f
+            })
+        }
         tutor.materias.orEmpty().forEach { materia ->
             val chip = Chip(requireContext()).apply {
                 text = materia.nombre
@@ -194,8 +202,9 @@ class EstudiantePerfilTutor : Fragment() {
             binding.chipsMaterias.addView(chip)
         }
 
-        binding.tvBio.text = tutor.bio.orEmpty()
-        binding.tvBio.isVisible = !tutor.bio.isNullOrBlank()
+        // Sin presentación se dice, en vez de dejar un hueco.
+        binding.tvBio.text = tutor.bio?.takeIf { it.isNotBlank() } ?: getString(R.string.perfil_sin_bio)
+        binding.tvBio.isVisible = true
         val cumplidas = tutor.totalCumplidas ?: 0
         binding.tvCumplidas.isVisible = cumplidas > 0
         binding.tvCumplidas.text = resources.getQuantityString(R.plurals.perfil_tutorias_dadas, cumplidas, cumplidas)

@@ -12,18 +12,18 @@ import com.example.tutoriamovil2.red.dto.ListaCitacionesRespuesta
 /** Citaciones y notificaciones del usuario. */
 class InicioRepositorio(private val api: NotificacionesApi) {
 
-    suspend fun notificaciones(pagina: Int = 1): Resultado<ListaNotificacionesRespuesta> =
-        llamarApi({ api.notificaciones(pagina) }) { it }
+    suspend fun notificaciones(pagina: Int = 1, filtro: com.example.tutoriamovil2.base.FiltroListado = com.example.tutoriamovil2.base.FiltroListado()): Resultado<ListaNotificacionesRespuesta> =
+        llamarApi({ api.notificaciones(pagina, filtro.comoMapa()) }) { it }
 
-    suspend fun citaciones(pagina: Int = 1): Resultado<ListaCitacionesRespuesta> =
-        llamarApi({ api.citaciones(pagina) }) { it }
+    suspend fun citaciones(pagina: Int = 1, filtro: com.example.tutoriamovil2.base.FiltroListado = com.example.tutoriamovil2.base.FiltroListado()): Resultado<ListaCitacionesRespuesta> =
+        llamarApi({ api.citaciones(pagina, filtro.comoMapa()) }) { it }
 
     /** La pantalla de avisos muestra todo junto; se recorren las páginas hasta un tope. */
-    suspend fun todasNotificaciones(): Resultado<List<NotificacionDto>> =
-        todasLasPaginas { notificaciones(it).mapear { r -> r.data to (r.meta?.ultimaPagina ?: 1) } }
+    suspend fun todasNotificaciones(filtro: com.example.tutoriamovil2.base.FiltroListado = com.example.tutoriamovil2.base.FiltroListado()): Resultado<List<NotificacionDto>> =
+        todasLasPaginas { notificaciones(it, filtro).mapear { r -> r.data to (r.meta?.ultimaPagina ?: 1) } }
 
-    suspend fun todasCitaciones(): Resultado<List<CitacionDto>> =
-        todasLasPaginas { citaciones(it).mapear { r -> r.data to (r.meta?.ultimaPagina ?: 1) } }
+    suspend fun todasCitaciones(filtro: com.example.tutoriamovil2.base.FiltroListado = com.example.tutoriamovil2.base.FiltroListado()): Resultado<List<CitacionDto>> =
+        todasLasPaginas { citaciones(it, filtro).mapear { r -> r.data to (r.meta?.ultimaPagina ?: 1) } }
 
     @Suppress("UNCHECKED_CAST")
     private suspend fun <T> todasLasPaginas(

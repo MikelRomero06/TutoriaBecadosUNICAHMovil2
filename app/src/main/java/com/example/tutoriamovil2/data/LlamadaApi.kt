@@ -1,5 +1,6 @@
 package com.example.tutoriamovil2.data
 
+import android.util.Log
 import com.example.tutoriamovil2.red.EventosSesion
 import com.example.tutoriamovil2.red.Resultado
 import com.example.tutoriamovil2.red.dto.ErrorValidacionDto
@@ -63,26 +64,8 @@ suspend fun <T, R> llamarApi(
         when {
             respuesta.isSuccessful && cuerpo != null -> Resultado.Exito(extraer(cuerpo))
             respuesta.isSuccessful -> Resultado.ErrorApi(respuesta.code(), MensajesApi.SIN_CONTENIDO)
-            respuesta.code() == 401 -> Resultado.NoAutorizado
-            else -> {
-                val codigo = respuesta.code()
-                val error = leerError(respuesta.errorBody()?.string())
-                val mensaje = error?.message?.takeIf { it.isNotBlank() } ?: MensajesApi.porCodigo(codigo)
-                when {
-                    codigo == 422 -> Resultado.ErrorValidacion(mensaje, error?.errors ?: emptyMap())
-                    codigo == 403 && error?.codigo in setOf("CUENTA_PENDIENTE", "CUENTA_RECHAZADA") -> {
-                        if (emitirEventosSesion) EventosSesion.cuentaEnRevision()
-                        Resultado.ErrorApi(codigo, mensaje, cuentaEnRevision = true)
-                    }
-                    codigo == 403 && error?.codigo == "CUENTA_SUSPENDIDA" -> {
-                        if (emitirEventosSesion) {
-                            com.example.tutoriamovil2.red.SesionStore.borrar()
-                            EventosSesion.suspender(mensaje)
-                        }
-                        Resultado.ErrorApi(codigo, mensaje)
-                    }
-                    else -> Resultado.ErrorApi(codigo, mensaje)
-                }
+            else -> traducirError(respuesta.code(), respuesta.errorBody()?.string()).also {
+                if (emitirEventosSesion) avisarEventos(it)
             }
         }
     } catch (e: CancellationException) {
@@ -93,7 +76,8 @@ suspend fun <T, R> llamarApi(
         Resultado.ErrorRed(MensajesApi.SIN_INTERNET)
     } catch (_: IOException) {
         Resultado.ErrorRed(MensajesApi.SIN_CONEXION)
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        Log.e("LlamadaApi", "Fallo inesperado al consultar la API", e)
         Resultado.ErrorApi(0, MensajesApi.INESPERADO)
     }
 }
@@ -103,23 +87,7 @@ suspend fun llamarApiVacio(bloque: suspend () -> Response<Unit>): Resultado<Unit
     return try {
         val respuesta = bloque()
         if (respuesta.isSuccessful) return Resultado.Exito(Unit)
-        if (respuesta.code() == 401) return Resultado.NoAutorizado
-        val codigo = respuesta.code()
-        val error = leerError(respuesta.errorBody()?.string())
-        val mensaje = error?.message?.takeIf { it.isNotBlank() } ?: MensajesApi.porCodigo(codigo)
-        when {
-            codigo == 422 -> Resultado.ErrorValidacion(mensaje, error?.errors ?: emptyMap())
-            codigo == 403 && error?.codigo in setOf("CUENTA_PENDIENTE", "CUENTA_RECHAZADA") -> {
-                EventosSesion.cuentaEnRevision()
-                Resultado.ErrorApi(codigo, mensaje, cuentaEnRevision = true)
-            }
-            codigo == 403 && error?.codigo == "CUENTA_SUSPENDIDA" -> {
-                com.example.tutoriamovil2.red.SesionStore.borrar()
-                EventosSesion.suspender(mensaje)
-                Resultado.ErrorApi(codigo, mensaje)
-            }
-            else -> Resultado.ErrorApi(codigo, mensaje)
-        }
+        traducirError(respuesta.code(), respuesta.errorBody()?.string()).also { avisarEventos(it) }
     } catch (e: CancellationException) {
         throw e
     } catch (_: SocketTimeoutException) {
@@ -128,8 +96,44 @@ suspend fun llamarApiVacio(bloque: suspend () -> Response<Unit>): Resultado<Unit
         Resultado.ErrorRed(MensajesApi.SIN_INTERNET)
     } catch (_: IOException) {
         Resultado.ErrorRed(MensajesApi.SIN_CONEXION)
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        Log.e("LlamadaApi", "Fallo inesperado al consultar la API", e)
         Resultado.ErrorApi(0, MensajesApi.INESPERADO)
+    }
+}
+
+/** Códigos de error (`codigo`) que manda la API junto al mensaje. */
+object CodigosApi {
+    const val CUENTA_PENDIENTE = "CUENTA_PENDIENTE"
+    const val CUENTA_RECHAZADA = "CUENTA_RECHAZADA"
+    const val CUENTA_SUSPENDIDA = "CUENTA_SUSPENDIDA"
+    const val CORREO_NO_ENVIADO = "CORREO_NO_ENVIADO"
+    const val CORREO_VENCIDO = "CORREO_VENCIDO"
+}
+
+/** Convierte una respuesta de error (código HTTP y cuerpo) en el [Resultado] que corresponde. Sin efectos. */
+fun traducirError(codigoHttp: Int, cuerpo: String?): Resultado<Nothing> {
+    if (codigoHttp == 401) return Resultado.NoAutorizado
+    val error = leerError(cuerpo)
+    val mensaje = error?.message?.takeIf { it.isNotBlank() } ?: MensajesApi.porCodigo(codigoHttp)
+    return when {
+        codigoHttp == 422 -> Resultado.ErrorValidacion(mensaje, error?.errors ?: emptyMap())
+        codigoHttp == 403 && error?.codigo in setOf(CodigosApi.CUENTA_PENDIENTE, CodigosApi.CUENTA_RECHAZADA) ->
+            Resultado.ErrorApi(codigoHttp, mensaje, cuentaEnRevision = true, codigoApi = error?.codigo)
+        else -> Resultado.ErrorApi(codigoHttp, mensaje, codigoApi = error?.codigo)
+    }
+}
+
+/** Avisa a la pantalla activa de los errores que sacan al usuario de lo que hacía. */
+private fun avisarEventos(resultado: Resultado<*>) {
+    val error = resultado as? Resultado.ErrorApi ?: return
+    when {
+        error.cuentaEnRevision -> EventosSesion.cuentaEnRevision()
+        error.codigo == 403 && error.codigoApi == CodigosApi.CUENTA_SUSPENDIDA -> {
+            com.example.tutoriamovil2.red.SesionStore.borrar()
+            EventosSesion.suspender(error.mensaje)
+        }
+        error.codigo == 403 && error.codigoApi == CodigosApi.CORREO_VENCIDO -> EventosSesion.correoVencido()
     }
 }
 
@@ -142,7 +146,7 @@ fun Resultado<*>.mensajeError(): String = when (this) {
     is Resultado.Exito -> ""
 }
 
-private fun leerError(cuerpo: String?): ErrorValidacionDto? {
+fun leerError(cuerpo: String?): ErrorValidacionDto? {
     if (cuerpo.isNullOrBlank()) return null
     return try {
         gson.fromJson(cuerpo, ErrorValidacionDto::class.java)

@@ -46,6 +46,10 @@ class TutorAgendaFragment : BaseFragment<FragmentTutorAgendaBinding>(FragmentTut
             }
         })
 
+        com.example.tutoriamovil2.base.BarraListado.insertarAntesDe(binding.progress)
+            .conBusqueda(false)
+            .alCambiar(viewModel::filtrar)
+
         binding.chipHistorial.isChecked = viewModel.tipo == MisTutoriasViewModel.HISTORIAL
         binding.grupoTipo.setOnCheckedStateChangeListener { _, ids ->
             val tipo = if (ids.firstOrNull() == R.id.chipHistorial) {

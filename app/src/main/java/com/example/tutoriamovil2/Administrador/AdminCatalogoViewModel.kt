@@ -18,6 +18,7 @@ class AdminCatalogoViewModel(app: Application) : AndroidViewModel(app) {
     private var ultimaConsultaClases = true
     private var ultimoTexto = ""
     private var ultimaPagina = 1
+    var carreraFiltro: String? = null
     val autorizado = MutableLiveData<Boolean>()
     val mensaje = MutableLiveData<String?>()
     val errores = MutableLiveData<Map<String, List<String>>?>()
@@ -50,7 +51,7 @@ class AdminCatalogoViewModel(app: Application) : AndroidViewModel(app) {
         consulta = viewModelScope.launch {
             trabajando.value = true
             try {
-                if (sonClases) when (val r = repo.clases(texto, pagina = pagina)) {
+                if (sonClases) when (val r = repo.clases(texto, carreraId = carreraFiltro, pagina = pagina)) {
                     is Resultado.Exito -> { clases.value = r.dato.data; meta.value = r.dato.meta }
                     else -> mensaje.value = r.mensajeError()
                 } else when (val r = repo.carrerasAdmin(texto, pagina)) {
@@ -63,11 +64,11 @@ class AdminCatalogoViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun crearCarrera(codigo: String, nombre: String) = ejecutar { guardar(repo.crearCarrera(codigo, nombre), R.string.catalogo_carrera_creada) }
-    fun editarCarrera(id: Long, codigo: String, nombre: String) = ejecutar { guardar(repo.editarCarrera(id, codigo, nombre), R.string.catalogo_carrera_guardada) }
+    fun crearCarrera(codigo: String, nombre: String, facultad: String? = null) = ejecutar { guardar(repo.crearCarrera(codigo, nombre, facultad), R.string.catalogo_carrera_creada) }
+    fun editarCarrera(id: Long, codigo: String, nombre: String, facultad: String? = null) = ejecutar { guardar(repo.editarCarrera(id, codigo, nombre, facultad), R.string.catalogo_carrera_guardada) }
     fun eliminarCarrera(id: Long) = ejecutar { guardar(repo.eliminarCarrera(id), R.string.catalogo_carrera_eliminada) }
-    fun crearClase(codigo: String, nombre: String, carrera: Long) = ejecutar { guardar(repo.crearClase(codigo, nombre, carrera), R.string.catalogo_clase_creada) }
-    fun editarClase(id: Long, codigo: String, nombre: String, carrera: Long) = ejecutar { guardar(repo.editarClase(id, codigo, nombre, carrera), R.string.catalogo_clase_guardada) }
+    fun crearClase(codigo: String, nombre: String, carrera: Long?) = ejecutar { guardar(repo.crearClase(codigo, nombre, carrera), R.string.catalogo_clase_creada) }
+    fun editarClase(id: Long, codigo: String, nombre: String, carrera: Long?) = ejecutar { guardar(repo.editarClase(id, codigo, nombre, carrera), R.string.catalogo_clase_guardada) }
     fun eliminarClase(id: Long) = ejecutar { guardar(repo.eliminarClase(id), R.string.catalogo_clase_eliminada) }
 
     private suspend fun <T> guardar(resultado: Resultado<T>, mensajeExito: Int) {

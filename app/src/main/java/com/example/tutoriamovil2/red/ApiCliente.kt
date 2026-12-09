@@ -122,7 +122,7 @@ object ApiCliente {
         return Retrofit.Builder()
             .baseUrl(ApiConfig.BASE_URL)
             .client(http(context))
-            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(GsonConverterFactory.create(com.google.gson.GsonBuilder().serializeNulls().create()))
             .build()
     }
 

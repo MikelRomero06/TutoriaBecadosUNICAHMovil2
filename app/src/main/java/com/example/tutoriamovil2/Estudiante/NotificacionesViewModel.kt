@@ -29,11 +29,20 @@ class NotificacionesViewModel(app: Application) : AndroidViewModel(app) {
     private val _aviso = MutableLiveData<String?>()
     val aviso: LiveData<String?> = _aviso
 
+    var filtro = com.example.tutoriamovil2.base.FiltroListado()
+        private set
+    private var consulta: kotlinx.coroutines.Job? = null
+    fun filtrar(nuevo: com.example.tutoriamovil2.base.FiltroListado) {
+        filtro = nuevo
+        cargar()
+    }
+
     fun cargar() {
+        consulta?.cancel()
         if (_estado.value !is EstadoAvisos.Exito) _estado.value = EstadoAvisos.Cargando
-        viewModelScope.launch {
-            val citaciones = async { repo.todasCitaciones() }
-            val notificaciones = async { repo.todasNotificaciones() }
+        consulta = viewModelScope.launch {
+            val citaciones = async { repo.todasCitaciones(filtro) }
+            val notificaciones = async { repo.todasNotificaciones(filtro) }
             val resCitaciones = citaciones.await()
             val resNotificaciones = notificaciones.await()
 

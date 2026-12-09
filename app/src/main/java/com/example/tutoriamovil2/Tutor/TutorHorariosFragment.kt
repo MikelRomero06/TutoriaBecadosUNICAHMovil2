@@ -75,7 +75,10 @@ class TutorHorariosFragment : BaseFragment<FragmentTutorHorariosBinding>(Fragmen
                 } else {
                     resources.getQuantityString(R.plurals.horarios_publicados, delDia.size, delDia.size)
                 }
-                binding.tvResumen.text = getString(R.string.horarios_resumen, nombreDia(requireContext(), dia), publicados)
+                val resumen = getString(R.string.horarios_resumen, nombreDia(requireContext(), dia), publicados)
+                // Sin ningún horario publicado en toda la semana: se explica cómo empezar.
+                binding.tvResumen.text =
+                    if (estado.bloques.isEmpty()) resumen + "\n" + getString(R.string.horarios_vacio_semana) else resumen
             }
             is EstadoHorarios.Error -> binding.tvError.text = estado.mensaje
             EstadoHorarios.Cargando -> diaAdapter.actualizar(dia, emptyList())

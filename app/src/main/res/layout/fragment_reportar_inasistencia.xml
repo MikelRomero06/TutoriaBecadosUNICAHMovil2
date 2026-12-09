@@ -65,6 +65,7 @@
                         android:textSize="14sp" />
 
                     <!-- Motivo privado: solo lo ve administración. Máximo 500 caracteres, igual que el servidor. -->
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/campos_obligatorios" android:textColor="@color/grey" android:paddingVertical="8dp" />
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilMotivoInasistencia"
                         app:counterEnabled="true"
@@ -79,7 +80,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="top|start"
-                            android:hint="@string/reportar_hint"
+                            android:hint="@string/obligatorio_reportar_hint"
                             android:inputType="textMultiLine"
                             android:minLines="4"
                             android:maxLength="500"

@@ -13,9 +13,11 @@ import androidx.navigation.fragment.findNavController
 import com.example.tutoriamovil2.Login.Login
 import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.base.BaseFragment
+import com.example.tutoriamovil2.base.abrirAyuda
 import com.example.tutoriamovil2.base.avatarIniciales
 import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.base.confirmarCerrarSesion
+import com.example.tutoriamovil2.base.protegerContenido
 import com.example.tutoriamovil2.databinding.FragmentAdminMasBinding
 import com.example.tutoriamovil2.databinding.FragmentCuentaPerfilBinding
 import com.example.tutoriamovil2.perfil.EditarPerfilViewModel
@@ -64,6 +66,8 @@ class GestionPerfil : BaseFragment<FragmentCuentaPerfilBinding>(FragmentCuentaPe
                 .setPositiveButton(R.string.cuenta_desactivar, null)
                 .setOnDismissListener { cajaDesactivar = null }
                 .show()
+            // Lleva la contraseña: sin capturas, igual que el login.
+            dialogo.window?.protegerContenido()
             dialogo.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
                 caja.error = null
                 modelo.desactivar(clave.text.toString())
@@ -82,11 +86,17 @@ class GestionPerfil : BaseFragment<FragmentCuentaPerfilBinding>(FragmentCuentaPe
             }
         }
         binding.btnEditarDatos.setOnClickListener {
-            modelo.usuario.value?.let {
-                abrirDialogoDatosPerfil(edicion, it, conNombre = true) {
-                    Toast.makeText(requireContext(), R.string.perfil_datos_guardados, Toast.LENGTH_SHORT).show()
-                    modelo.cargar()
-                }
+            val usuario = modelo.usuario.value ?: return@setOnClickListener
+            val campus = modelo.campus.value
+            if (campus.isNullOrEmpty()) {
+                modelo.cargarCampus()
+                Toast.makeText(requireContext(), R.string.gestion_campus_faltante, Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+            abrirDialogoDatosPerfil(edicion, usuario, conNombre = true, campus = campus) {
+                Toast.makeText(requireContext(), R.string.perfil_datos_guardados, Toast.LENGTH_SHORT).show()
+                // La sesión no guarda el campus: cada pantalla lo lee del servidor, así que basta recargar.
+                modelo.cargar()
             }
         }
         edicion.estadoFoto.observe(viewLifecycleOwner) { estado ->
@@ -132,6 +142,7 @@ class GestionPerfil : BaseFragment<FragmentCuentaPerfilBinding>(FragmentCuentaPe
         }
         modelo.cerrada.observe(viewLifecycleOwner) { if (it) abrirLogin() }
         modelo.cargar()
+        if (esAdmin) modelo.cargarCampus()
     }
 
     private fun abrirLogin() {
@@ -155,6 +166,7 @@ class AdminMas : BaseFragment<FragmentAdminMasBinding>(FragmentAdminMasBinding::
         }
         binding.filaCatalogo.setOnClickListener { findNavController().navigate(R.id.adminCatalogo) }
         binding.filaUsuarios.setOnClickListener { findNavController().navigate(R.id.adminUsuarios) }
+        binding.filaAyuda.setOnClickListener { abrirAyuda() }
         binding.filaAdministradores.isVisible = false
         binding.filaEdiciones.setOnClickListener { findNavController().navigate(R.id.adminEdiciones) }
         binding.filaEvaluaciones.setOnClickListener { findNavController().navigate(R.id.adminEvaluaciones) }

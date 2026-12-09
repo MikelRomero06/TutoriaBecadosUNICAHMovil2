@@ -13,12 +13,16 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.tutoriamovil2.R
+import com.example.tutoriamovil2.base.BarraListado
+import com.example.tutoriamovil2.base.descargarReporte
+import com.example.tutoriamovil2.red.Enlaces
 import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.databinding.FragmentAdminNoRealizadasBinding
 import com.example.tutoriamovil2.red.dto.NoRealizadaDto
 
 /** Tutorías no realizadas (canceladas o sin asistencia), con filtro por tipo. */
 class AdminNoRealizadas : Fragment() {
+    private var barraListado: BarraListado? = null
 
     private var _binding: FragmentAdminNoRealizadasBinding? = null
     private val binding get() = _binding!!
@@ -45,6 +49,11 @@ class AdminNoRealizadas : Fragment() {
         })
 
         configurarEncabezado(binding.encabezado, R.string.admin_nr_titulo, R.string.admin_nr_subtitulo)
+        barraListado = BarraListado.insertarAntesDe(binding.tvPeriodTotal)
+            .alCambiar { viewModel.filtrar(it) }
+            .conExportar { formato ->
+                descargarReporte(Enlaces.Reporte.NO_REALIZADAS, formato, viewModel.filtroListado.comoMapa()) { enCurso -> barraListado?.exportando(enCurso) }
+            }
         binding.estadoVacio.btnReintentar.setOnClickListener { viewModel.recargar() }
         binding.btnTodas.setOnClickListener { viewModel.elegirFiltro(FiltroNoRealizada.TODAS) }
         binding.btnTutor.setOnClickListener { viewModel.elegirFiltro(FiltroNoRealizada.TUTOR) }
@@ -103,6 +112,7 @@ class AdminNoRealizadas : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        barraListado = null
         _binding = null
     }
 }
