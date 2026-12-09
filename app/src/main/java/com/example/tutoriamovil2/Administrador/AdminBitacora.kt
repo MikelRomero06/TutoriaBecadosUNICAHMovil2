@@ -17,7 +17,7 @@ import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.databinding.FragmentAdminBitacoraBinding
 import com.example.tutoriamovil2.red.dto.BitacoraDto
 
-/** Bitácora de eventos de las tutorías, con filtro de los que requieren atención. */
+/** BitÃ¡cora de eventos de las tutorÃ­as, con filtro de los que requieren atenciÃ³n. */
 class AdminBitacora : Fragment() {
 
     private var _binding: FragmentAdminBitacoraBinding? = null
@@ -46,10 +46,25 @@ class AdminBitacora : Fragment() {
 
         configurarEncabezado(binding.encabezado, R.string.admin_bitacora_titulo, R.string.admin_bitacora_subtitulo)
         binding.estadoVacio.btnReintentar.setOnClickListener { viewModel.recargar() }
-        // "Requiere Atención" es el único filtro que tiene la API; "Fecha" y "Usuario" no se pueden aplicar.
-        binding.chipAtencion.setOnClickListener { viewModel.alternarAtencion() }
-
-        viewModel.soloAtencion.observe(viewLifecycleOwner) { binding.chipAtencion.isChecked = it }
+        binding.chipAtencion.setOnClickListener {
+            binding.chipAtencion.isChecked = true
+            binding.chipTodos.isChecked = false
+            viewModel.seleccionarAtencion(true)
+        }
+        binding.chipTodos.setOnClickListener {
+            binding.chipTodos.isChecked = true
+            binding.chipAtencion.isChecked = false
+            viewModel.seleccionarAtencion(false)
+        }
+        binding.btnLimpiar.setOnClickListener { viewModel.seleccionarAtencion(false) }
+        viewModel.soloAtencion.observe(viewLifecycleOwner) {
+            binding.chipAtencion.isChecked = it
+            binding.chipTodos.isChecked = !it
+            binding.btnLimpiar.isVisible = it
+        }
+        viewModel.total.observe(viewLifecycleOwner) { total ->
+            binding.tvTotal.text = total?.toString()?.padStart(2, '0') ?: "—"
+        }
         viewModel.estado.observe(viewLifecycleOwner) { estado ->
             binding.progress.isVisible = estado is EstadoLista.Cargando
             binding.rvBitacora.isVisible = estado is EstadoLista.Exito
@@ -73,7 +88,7 @@ class AdminBitacora : Fragment() {
         }
     }
 
-    /** Cita a la persona que generó el evento. */
+    /** Cita a la persona que generÃ³ el evento. */
     private fun citar(item: BitacoraDto) {
         val actor = item.actor ?: return
         findNavController().navigate(
@@ -92,3 +107,5 @@ class AdminBitacora : Fragment() {
         _binding = null
     }
 }
+
+

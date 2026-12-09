@@ -1,105 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    style="@style/Widget.TutorU.Card"
-    android:layout_marginBottom="12dp">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-        <View
-            android:layout_width="6dp"
-            android:layout_height="match_parent"
-            android:background="@color/primary" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:padding="16dp">
-            <TextView
-                android:id="@+id/tvEvento"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="@color/ink" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1">
-                    <TextView
-                        android:id="@+id/tvFecha"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        style="@style/Tu.Badge"
-                        android:background="@drawable/bg_pill_blue"
-                        android:textColor="@color/primary"
-                        tools:text="29/10 16:20" />
+<com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" app:cardCornerRadius="16dp" app:cardElevation="0dp" app:cardBackgroundColor="#FFFFFF" app:strokeColor="#E5EAF3" app:strokeWidth="1dp" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <View android:id="@+id/lineaEvento" android:layout_width="match_parent" android:layout_height="4dp" android:background="#1240B5" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <ImageView android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_nr_grid" android:padding="8dp" android:contentDescription="@null" android:background="@drawable/nr_icon_blue" android:id="@+id/ivEvento" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginStart="10dp">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="11sp" android:textColor="#1240B5" android:textStyle="bold" android:id="@+id/tvCategoria" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="16sp" android:textColor="#17233B" android:textStyle="bold" android:id="@+id/tvEvento" />
                 </LinearLayout>
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/tvAtencion"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.TutorU.Chip"
-                    android:textColor="@color/error"
-                    android:text="@string/admin_requiere_atencion"
-                    app:chipBackgroundColor="@color/error_container"
-                    app:chipStrokeWidth="0dp" />
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/tvDetalle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="@color/ink"
-                android:textSize="15sp"
-                android:layout_marginTop="10dp"
-                android:lineSpacingExtra="2dp"
-                tools:text="Nueva postulación a tutor: María López" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginTop="12dp"
-                android:gravity="end">
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnRevisado"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.TutorU.ButtonSmall"
-                    android:minHeight="48dp"
-                    android:text="@string/admin_marcar_revisado"
-                    android:layout_marginEnd="8dp"
-                    android:paddingHorizontal="16dp"
-                    android:visibility="gone"
-                    tools:visibility="visible" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnCitar"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.TutorU.ButtonSmallOutlined"
-                    android:minHeight="48dp"
-                    android:text="@string/admin_citar_accion"
-                    android:paddingHorizontal="20dp"
-                    android:visibility="gone"
-                    tools:visibility="visible" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/nr_panel" android:layout_marginTop="8dp" android:padding="4dp">
+                <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_nr_calendar" android:padding="8dp" android:contentDescription="@null" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="13sp" android:textColor="#475569" android:id="@+id/tvFecha" />
             </LinearLayout>
+            <com.google.android.material.chip.Chip android:id="@+id/tvAtencion" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/admin_requiere_atencion" android:textColor="@color/error" app:chipBackgroundColor="@color/error_container" app:chipStrokeWidth="0dp" android:visibility="gone" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="14sp" android:textColor="#17233B" android:layout_marginTop="8dp" android:id="@+id/tvDetalle" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp">
+                <ImageView android:layout_width="36dp" android:layout_height="36dp" android:src="@drawable/ic_nr_person" android:padding="8dp" android:contentDescription="@null" android:background="@drawable/nr_icon_blue" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginStart="8dp">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Usuario del evento" android:textSize="11sp" android:textColor="#64748B" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="14sp" android:textColor="#17233B" android:textStyle="bold" android:id="@+id/tvActor" />
+                </LinearLayout>
+            </LinearLayout>
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnRevisado" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:text="@string/admin_marcar_revisado" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnCitar" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="8dp" android:text="Citar usuario" android:textAllCaps="false" android:textColor="#FFFFFF" app:backgroundTint="#1240B5" app:cornerRadius="12dp" app:icon="@drawable/ic_nr_calendar" app:iconTint="#FFFFFF" app:iconGravity="textStart" android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

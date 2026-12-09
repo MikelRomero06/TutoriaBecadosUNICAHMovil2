@@ -33,12 +33,16 @@ class AdminBitacoraViewModel(app: Application) : AndroidViewModel(app) {
     private var hayMas = true
     private var trabajo: Job? = null
 
+    private val _total = MutableLiveData<Int?>(null)
+    val total: LiveData<Int?> = _total
+
     init {
         cargar()
     }
 
-    fun alternarAtencion() {
-        _soloAtencion.value = _soloAtencion.value != true
+    fun seleccionarAtencion(activo: Boolean) {
+        if (_soloAtencion.value == activo) return
+        _soloAtencion.value = activo
         cargar()
     }
 
@@ -56,6 +60,7 @@ class AdminBitacoraViewModel(app: Application) : AndroidViewModel(app) {
     private fun cargar() {
         trabajo?.cancel()
         items.clear()
+        _total.value = null
         pagina = 0
         hayMas = true
         _estado.value = EstadoLista.Cargando
@@ -75,6 +80,7 @@ class AdminBitacoraViewModel(app: Application) : AndroidViewModel(app) {
                     hayMas = res.dato.hayMas
                     items.addAll(res.dato.items)
                     val lista = items.distinctBy { it.id }
+                    _total.value = res.dato.meta?.total ?: if (!hayMas) lista.size else null
                     _estado.value = if (lista.isEmpty()) EstadoLista.Vacio else EstadoLista.Exito(lista)
                 }
                 else ->
@@ -84,3 +90,5 @@ class AdminBitacoraViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 }
+
+
