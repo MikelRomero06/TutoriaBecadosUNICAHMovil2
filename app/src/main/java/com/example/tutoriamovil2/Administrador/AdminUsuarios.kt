@@ -59,16 +59,28 @@ class AdminUsuarios : BaseFragment<FragmentAdminUsuariosBinding>(FragmentAdminUs
         val busqueda = (layoutInflater.inflate(R.layout.campo_catalogo, null) as TextInputLayout).apply { hint = getString(R.string.usuarios_buscar); boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE; isHintEnabled = true }
         val entrada = com.google.android.material.textfield.TextInputEditText(busqueda.context).apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_FILTER; setSingleLine(true); filters = arrayOf(android.text.InputFilter.LengthFilter(120)) }
         busqueda.addView(entrada)
+        busqueda.endIconMode = TextInputLayout.END_ICON_CLEAR_TEXT
+        busqueda.setEndIconContentDescription("Limpiar búsqueda")
+        entrada.setText(modelo.filtroActual(tipo))
         contenedor.addView(busqueda, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(4), dp(4), dp(4), dp(8)) })
         entrada.doAfterTextChanged { editable ->
+            val consulta = editable?.toString().orEmpty()
             val job = viewLifecycleOwner.lifecycleScope.launch {
-                delay(350)
-                modelo.buscar(tipo, editable?.toString().orEmpty())
+                if (consulta.isNotBlank()) delay(350)
+                modelo.buscar(tipo, consulta)
             }
             if (tipo == AdminUsuariosViewModel.TUTORES) { trabajoBusquedaTutores?.cancel(); trabajoBusquedaTutores = job }
             else { trabajoBusquedaEstudiantes?.cancel(); trabajoBusquedaEstudiantes = job }
         }
         contenedor.tag = entrada
+        contenedor.addView(TextView(requireContext()).apply {
+            tag = "contador"
+            textSize = 13f
+            setTextColor(Color.parseColor("#1240B5"))
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(8), dp(4), dp(8), dp(8))
+            isVisible = false
+        })
         contenedor.addView(LinearLayout(requireContext()).apply { tag = "lista"; orientation = LinearLayout.VERTICAL })
         val paginacion = LinearLayout(requireContext()).apply { tag = "paginacion"; orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(6), 0, dp(8)) }
         contenedor.addView(paginacion)
@@ -78,10 +90,24 @@ class AdminUsuarios : BaseFragment<FragmentAdminUsuariosBinding>(FragmentAdminUs
         val contenedor = if (tipo == AdminUsuariosViewModel.TUTORES) binding.bloqueTutores else binding.bloqueEstudiantes
         val lista = contenedor.findViewWithTag<LinearLayout>("lista") ?: return
         val estado = if (tipo == AdminUsuariosViewModel.TUTORES) modelo.tutores.value else modelo.estudiantes.value
+        val esTutor = tipo == AdminUsuariosViewModel.TUTORES
+        val total = if (esTutor) modelo.totalTutores.value else modelo.totalEstudiantes.value
+        val buscando = modelo.filtroActual(tipo).isNotBlank()
+        contenedor.findViewWithTag<TextView>("contador")?.apply {
+            isVisible = total != null && (estado is EstadoLista.Exito || estado == EstadoLista.Vacio)
+            val cantidad = total ?: 0
+            val nombre = if (esTutor) {
+                if (cantidad == 1) "tutor" else "tutores"
+            } else {
+                if (cantidad == 1) "estudiante" else "estudiantes"
+            }
+            text = if (buscando) "$cantidad $nombre ${if (cantidad == 1) "encontrado" else "encontrados"}"
+            else "$cantidad $nombre ${if (cantidad == 1) "registrado" else "registrados"}"
+        }
         lista.removeAllViews()
         when (estado) {
             EstadoLista.Cargando -> lista.addView(texto(R.string.usuarios_cargando))
-            EstadoLista.Vacio -> lista.addView(texto(if (tipo == AdminUsuariosViewModel.TUTORES) R.string.usuarios_sin_tutores else R.string.usuarios_sin_estudiantes))
+            EstadoLista.Vacio -> lista.addView(if (buscando) textoDinamico("No se encontraron coincidencias. Probá con otro nombre o correo.") else texto(if (esTutor) R.string.usuarios_sin_tutores else R.string.usuarios_sin_estudiantes))
             is EstadoLista.Error -> lista.addView(textoDinamico(estado.mensaje))
             is EstadoLista.Exito -> estado.items.forEach { usuario -> lista.addView(tarjeta(usuario, tipo == AdminUsuariosViewModel.TUTORES)) }
             null -> Unit
@@ -286,9 +312,12 @@ class AdminUsuarios : BaseFragment<FragmentAdminUsuariosBinding>(FragmentAdminUs
         val esTutor = tipo == AdminUsuariosViewModel.TUTORES
         val pagina = if (esTutor) modelo.paginaTutores.value ?: 1 else modelo.paginaEstudiantes.value ?: 1
         val ultima = if (esTutor) modelo.totalPaginasTutores.value ?: 1 else modelo.totalPaginasEstudiantes.value ?: 1
-        fila.addView(boton(R.string.usuarios_anterior) { if (pagina > 1) modelo.cambiarPagina(tipo, pagina - 1) }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(4) })
+        val estado = if (esTutor) modelo.tutores.value else modelo.estudiantes.value
+        fila.isVisible = estado is EstadoLista.Exito && ultima > 1
+        if (!fila.isVisible) return
+        fila.addView(boton(R.string.usuarios_anterior) { if (pagina > 1) modelo.cambiarPagina(tipo, pagina - 1) }.apply { isEnabled = pagina > 1 }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(4) })
         fila.addView(TextView(requireContext()).apply { text = getString(R.string.usuarios_pagina, pagina, ultima); textSize = 13f; setTextColor(requireContext().getColor(R.color.grey)); gravity = android.view.Gravity.CENTER }, LinearLayout.LayoutParams(0, -2, 1f))
-        fila.addView(boton(R.string.usuarios_siguiente) { if (pagina < ultima) modelo.cambiarPagina(tipo, pagina + 1) }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(4) })
+        fila.addView(boton(R.string.usuarios_siguiente) { if (pagina < ultima) modelo.cambiarPagina(tipo, pagina + 1) }.apply { isEnabled = pagina < ultima }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(4) })
     }
 
     private fun fecha(valor: String): String = runCatching { SimpleDateFormat("dd/MM/yyyy", Locale("es", "HN")).format(SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(valor)!!) }.getOrDefault(valor)
@@ -298,6 +327,7 @@ class AdminUsuarios : BaseFragment<FragmentAdminUsuariosBinding>(FragmentAdminUs
     private fun boton(id: Int, click: () -> Unit, params: LinearLayout.LayoutParams) = boton(id, click).also { it.layoutParams = params }
     private fun dp(valor: Int) = (valor * resources.displayMetrics.density).toInt()
 }
+
 
 
 
