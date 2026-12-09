@@ -10,7 +10,7 @@ import com.example.tutoriamovil2.R
 import com.example.tutoriamovil2.databinding.ItemBitacoraBinding
 import com.example.tutoriamovil2.red.dto.BitacoraDto
 
-/** Eventos de la bitacora: fecha, aviso de atenciÃ³n, detalle con el actor y boton para citar. */
+/** Eventos de la bitacora: fecha, aviso de atención, detalle con el actor y boton para citar. */
 class BitacoraAdapter(
     private val onCitar: (BitacoraDto) -> Unit,
 ) : ListAdapter<BitacoraDto, BitacoraAdapter.VH>(Diferencia) {
@@ -30,7 +30,7 @@ class BitacoraAdapter(
         b.tvAtencion.isVisible = item.requiereAtencion && !item.revisado
 
         val actor = item.actor?.name?.ifBlank { null }
-        // Algunos eventos guardan el mismo cÃ³digo como detalle; no se repite bajo el tÃ­tulo.
+        // Algunos eventos guardan el mismo código como detalle; no se repite bajo el título.
         val detalle = item.detalle?.ifBlank { null }
             ?.takeUnless { it.equals(item.tipoEvento, ignoreCase = true) }
             .orEmpty()

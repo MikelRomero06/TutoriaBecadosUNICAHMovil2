@@ -17,7 +17,7 @@ import com.example.tutoriamovil2.base.configurarEncabezado
 import com.example.tutoriamovil2.databinding.FragmentAdminBitacoraBinding
 import com.example.tutoriamovil2.red.dto.BitacoraDto
 
-/** BitÃ¡cora de eventos de las tutorÃ­as, con filtro de los que requieren atenciÃ³n. */
+/** Bitácora de eventos de las tutorias, con filtro de los que requieren atención. */
 class AdminBitacora : Fragment() {
 
     private var _binding: FragmentAdminBitacoraBinding? = null
@@ -88,7 +88,7 @@ class AdminBitacora : Fragment() {
         }
     }
 
-    /** Cita a la persona que generÃ³ el evento. */
+    /** Cita a la persona que generó el evento. */
     private fun citar(item: BitacoraDto) {
         val actor = item.actor ?: return
         findNavController().navigate(

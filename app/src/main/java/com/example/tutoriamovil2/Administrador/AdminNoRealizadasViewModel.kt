@@ -24,7 +24,7 @@ enum class FiltroNoRealizada(val tipos: List<String?>) {
 
 enum class FiltroRevision(val valor: Int?) { TODAS(null), PENDIENTES(0), REVISADAS(1) }
 
-/** TutorÃ­as no realizadas con filtro y paginaciÃ³n simple. */
+/** Tutorías no realizadas con filtro y paginación simple. */
 class AdminNoRealizadasViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repo = AdminRepositorio(ApiCliente.admin(app))
@@ -44,11 +44,11 @@ class AdminNoRealizadasViewModel(app: Application) : AndroidViewModel(app) {
     private val _cargandoMas = MutableLiveData(false)
     val cargandoMas: LiveData<Boolean> = _cargandoMas
 
-    /** Aviso de un solo uso (error al cargar mÃ¡s pÃ¡ginas). */
+    /** Aviso de un solo uso (error al cargar más páginas). */
     private val _mensaje = MutableLiveData<String?>(null)
     val mensaje: LiveData<String?> = _mensaje
 
-    /** Avance de cada `tipo` consultado: Ãºltima pÃ¡gina leÃ­da y si quedan mÃ¡s. */
+    /** Avance de cada `tipo` consultado: última página leída y si quedan más. */
     private class Cursor(val tipo: String?) {
         var pagina = 0
         var hayMas = true
