@@ -1,9 +1,16 @@
 package com.example.tutoriamovil2.Administrador
 
 import android.os.Bundle
+import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.content.Context
+import android.view.Gravity
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.text.InputType
 import android.view.View
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
@@ -118,13 +125,160 @@ class AdminUsuarios : BaseFragment<FragmentAdminUsuariosBinding>(FragmentAdminUs
     }
 
     private fun pintarDetalle(panel: LinearLayout, datos: TutorCompletadasDto) {
-        panel.addView(textoDinamico(getString(R.string.usuarios_total_completadas, datos.completadas)))
-        panel.addView(textoDinamico(getString(R.string.usuarios_total_horas, datos.horas)))
+        val resumen = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setBaselineAligned(false)
+        }
+        resumen.addView(indicador("Tutorías completadas", datos.completadas.toString(), "#EEF3FF", "#1240B5"),
+            LinearLayout.LayoutParams(0, -1, 1f).apply { marginEnd = dp(4) })
+        resumen.addView(indicador("Horas acumuladas", "${datos.horas} h", "#FFF7DF", "#946400"),
+            LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(4) })
+        panel.addView(resumen, LinearLayout.LayoutParams(-1, -2))
+        panel.addView(textoDinamico("Distribución de tutorías por materia").apply {
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(0, dp(16), 0, dp(8))
+        })
+        val materias = datos.porClase.filter { it.completadas > 0 }.sortedByDescending { it.completadas }
+        val colores = listOf("#1240B5", "#FFC21F", "#159D89", "#8965CB", "#D66B42", "#287C9E")
+        if (datos.completadas <= 0 || materias.isEmpty()) {
+            panel.addView(textoDinamico(if (datos.completadas <= 0) "Este tutor aún no tiene tutorías completadas." else "No hay información disponible por materia."))
+        } else {
+            val segmentos = materias.mapIndexed { indice, fila ->
+                SegmentoDona(fila.materia.nombre, fila.completadas, Color.parseColor(colores[indice % colores.size]))
+            }.toMutableList()
+            val suma = segmentos.sumOf { it.cantidad.toLong() }
+            if (suma < datos.completadas.toLong()) {
+                segmentos.add(SegmentoDona("Sin desglose por materia", (datos.completadas.toLong() - suma).toInt(), Color.parseColor("#737887")))
+            }
+            val totalGrafica = segmentos.sumOf { it.cantidad.toLong() }
+            val dona = GraficaDona(requireContext(), segmentos, datos.completadas)
+            panel.addView(dona, LinearLayout.LayoutParams(-1, dp(210)).apply {
+                topMargin = dp(4); bottomMargin = dp(12)
+            })
+            if (suma > datos.completadas.toLong()) {
+                panel.addView(textoDinamico("Los porcentajes se calculan sobre el desglose disponible."))
+            }
+            segmentos.forEach { segmento ->
+                val porcentaje = segmento.cantidad.toDouble() / totalGrafica * 100.0
+                val fila = LinearLayout(requireContext()).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, dp(9), 0, dp(9))
+                }
+                fila.addView(View(requireContext()).apply {
+                    background = GradientDrawable().apply {
+                        setColor(segmento.color)
+                        cornerRadius = dp(4).toFloat()
+                    }
+                }, LinearLayout.LayoutParams(dp(12), dp(12)).apply { marginEnd = dp(10) })
+                val etiquetas = LinearLayout(requireContext()).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(TextView(context).apply {
+                        text = segmento.nombre
+                        textSize = 14f
+                        setTypeface(typeface, Typeface.BOLD)
+                        setTextColor(context.getColor(R.color.ink))
+                    })
+                    addView(TextView(context).apply {
+                        text = if (segmento.cantidad == 1) "1 tutoría completada" else "${segmento.cantidad} tutorías completadas"
+                        textSize = 12f
+                        setTextColor(context.getColor(R.color.grey))
+                    })
+                }
+                fila.addView(etiquetas, LinearLayout.LayoutParams(0, -2, 1f))
+                fila.addView(TextView(requireContext()).apply {
+                    text = String.format(Locale("es", "HN"), "%.1f%%", porcentaje).replace(".0%", "%").replace(",0%", "%")
+                    textSize = 16f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(requireContext().getColor(R.color.ink))
+                    setPadding(dp(8), 0, 0, 0)
+                })
+                panel.addView(fila, LinearLayout.LayoutParams(-1, -2))
+            }
+        }
         panel.addView(textoDinamico(getString(R.string.usuarios_ultima, datos.ultimaCompletada?.let(::fecha) ?: getString(R.string.usuarios_sin_completadas))))
-        datos.porClase.forEach { fila ->
-            panel.addView(textoDinamico("${fila.materia.codigo.orEmpty()} · ${fila.materia.nombre}: ${fila.completadas}"))
+    }
+
+    private data class SegmentoDona(val nombre: String, val cantidad: Int, val color: Int)
+
+    private class GraficaDona(
+        context: Context,
+        private val segmentos: List<SegmentoDona>,
+        private val total: Int
+    ) : View(context) {
+        private val pincel = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val densidad = resources.displayMetrics.density
+        private val escalaTexto = resources.displayMetrics.scaledDensity
+
+        init {
+            contentDescription = "Gráfica de tutorías por materia. Total: $total. " +
+                    segmentos.joinToString(". ") { "${it.nombre}: ${it.cantidad} tutorías" }
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val lado = minOf(width, height).toFloat()
+            if (lado <= 0f) return
+            val cx = width / 2f
+            val cy = height / 2f
+            val grosor = minOf(28f * densidad, lado * 0.16f)
+            val radio = (lado - grosor) / 2f - 8f * densidad
+            if (radio <= 0f) return
+            val rect = RectF(cx - radio, cy - radio, cx + radio, cy + radio)
+            pincel.style = Paint.Style.STROKE
+            pincel.strokeWidth = grosor
+            pincel.strokeCap = Paint.Cap.BUTT
+            pincel.color = Color.parseColor("#EDF0F5")
+            canvas.drawCircle(cx, cy, radio, pincel)
+            val suma = segmentos.sumOf { it.cantidad.toLong() }
+            var inicio = -90f
+            if (suma > 0) {
+                segmentos.forEachIndexed { indice, segmento ->
+                    val angulo = if (indice == segmentos.lastIndex) 270f - inicio
+                    else (segmento.cantidad.toDouble() / suma * 360.0).toFloat()
+                    pincel.color = segmento.color
+                    canvas.drawArc(rect, inicio, angulo, false, pincel)
+                    inicio += angulo
+                }
+            }
+            pincel.style = Paint.Style.FILL
+            pincel.textAlign = Paint.Align.CENTER
+            pincel.typeface = Typeface.DEFAULT_BOLD
+            pincel.textSize = minOf(34f * escalaTexto, radio * 0.55f)
+            pincel.color = Color.parseColor("#1240B5")
+            val valor = total.toString()
+            val anchoMaximo = (radio - grosor / 2f) * 1.7f
+            if (pincel.measureText(valor) > anchoMaximo && anchoMaximo > 0f) {
+                pincel.textSize *= anchoMaximo / pincel.measureText(valor)
+            }
+            canvas.drawText(valor, cx, cy - (pincel.ascent() + pincel.descent()) / 2f - 8f * densidad, pincel)
+            pincel.typeface = Typeface.DEFAULT
+            pincel.textSize = minOf(12f * escalaTexto, radio * 0.22f)
+            pincel.color = context.getColor(R.color.grey)
+            canvas.drawText("Tutorías", cx, cy + 20f * densidad, pincel)
         }
     }
+
+    private fun indicador(etiqueta: String, valor: String, fondo: String, color: String): LinearLayout =
+        LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor(fondo))
+                cornerRadius = dp(12).toFloat()
+            }
+            setPadding(dp(10), dp(12), dp(10), dp(12))
+            addView(TextView(context).apply {
+                text = etiqueta
+                textSize = 12f
+                setTextColor(context.getColor(R.color.ink))
+            })
+            addView(TextView(context).apply {
+                text = valor
+                textSize = 24f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(Color.parseColor(color))
+            })
+        }
 
     private fun pintarPaginacion(contenedor: LinearLayout, tipo: String) {
         val fila = contenedor.findViewWithTag<LinearLayout>("paginacion") ?: return
@@ -144,3 +298,6 @@ class AdminUsuarios : BaseFragment<FragmentAdminUsuariosBinding>(FragmentAdminUs
     private fun boton(id: Int, click: () -> Unit, params: LinearLayout.LayoutParams) = boton(id, click).also { it.layoutParams = params }
     private fun dp(valor: Int) = (valor * resources.displayMetrics.density).toInt()
 }
+
+
+
