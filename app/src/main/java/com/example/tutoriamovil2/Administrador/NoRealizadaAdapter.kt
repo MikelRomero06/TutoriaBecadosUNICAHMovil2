@@ -32,35 +32,31 @@ class NoRealizadaAdapter(
 
         val fecha = fechaHoraTutoria(tutoria).ifBlank { fechaHoraIso(item.creadaEn) }
         val materia = tutoria?.materia?.nombre?.ifBlank { null }
-        b.tvFechaMateria.text =
-            if (materia == null) fecha else ctx.getString(R.string.admin_nr_fecha_materia, fecha, materia)
-
-        val (textoTipo, esAmbar) = when (item.tipo) {
-            "CANCELADA_TUTOR" -> R.string.admin_nr_tipo_cancelada_tutor to false
-            "CANCELADA_ESTUDIANTE" -> R.string.admin_nr_tipo_cancelada_estudiante to false
-            "NO_ASISTIO_ESTUDIANTE" -> R.string.admin_nr_tipo_no_asistio_estudiante to false
-            "NO_ASISTIO_TUTOR" -> R.string.admin_nr_tipo_no_asistio_tutor to false
-            else -> R.string.admin_nr_tipo_sin_confirmar to true
+        b.tvFechaMateria.text = fecha
+        b.tvMateria.text = materia ?: "Materia no disponible"
+        b.tvTipo.text = when (item.tipo) {
+            "CANCELADA_TUTOR" -> "Cancelada por tutor"
+            "CANCELADA_ESTUDIANTE" -> "Cancelada por estudiante"
+            "NO_ASISTIO_ESTUDIANTE" -> "Inasistencia del estudiante"
+            "NO_ASISTIO_TUTOR" -> "Inasistencia del tutor"
+            else -> ctx.getString(R.string.admin_nr_tipo_sin_confirmar)
         }
-        b.tvTipo.setText(textoTipo)
-        b.tvTipo.setBackgroundResource(if (esAmbar) R.drawable.bg_badge_amber else R.drawable.bg_badge_red)
-        b.tvTipo.setTextColor(ContextCompat.getColor(ctx, if (esAmbar) R.color.warning_text else R.color.error))
 
+        b.tvTipo.isVisible = true
+        b.tvMateria.isVisible = true
+        b.tvRevision.isVisible = true
         if (item.revisado) {
-            b.tvRevision.setText(R.string.admin_nr_revisado)
-            b.tvRevision.setBackgroundResource(R.drawable.bg_pill_blue)
-            b.tvRevision.setTextColor(ContextCompat.getColor(ctx, R.color.primary))
+            b.tvRevision.text = "Revisada"
+            b.tvRevision.setBackgroundResource(R.drawable.nr_badge_green)
+            b.tvRevision.setTextColor(android.graphics.Color.parseColor("#16734A"))
         } else {
-            b.tvRevision.setText(R.string.admin_nr_sin_revisar)
+            b.tvRevision.text = "Pendiente"
             b.tvRevision.setBackgroundResource(R.drawable.bg_badge_amber)
             b.tvRevision.setTextColor(ContextCompat.getColor(ctx, R.color.warning_text))
         }
 
-        b.tvPartes.text = ctx.getString(
-            R.string.admin_nr_partes,
-            tutoria?.tutor?.name?.ifBlank { null } ?: sinNombre,
-            tutoria?.estudiante?.name?.ifBlank { null } ?: sinNombre,
-        )
+        b.tvTutor.text = tutoria?.tutor?.name?.ifBlank { null } ?: sinNombre
+        b.tvEstudiante.text = tutoria?.estudiante?.name?.ifBlank { null } ?: sinNombre
 
         val categoria = item.categoriaMotivo?.ifBlank { null }
         b.tvCategoria.isVisible = categoria != null
@@ -86,3 +82,4 @@ class NoRealizadaAdapter(
         override fun areContentsTheSame(a: NoRealizadaDto, b: NoRealizadaDto) = a == b
     }
 }
+

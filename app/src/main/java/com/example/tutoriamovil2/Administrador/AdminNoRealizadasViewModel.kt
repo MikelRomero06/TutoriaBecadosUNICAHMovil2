@@ -22,13 +22,18 @@ enum class FiltroNoRealizada(val tipos: List<String?>) {
     INASISTENCIAS(listOf("NO_ASISTIO_ESTUDIANTE", "NO_ASISTIO_TUTOR")),
 }
 
-/** Tutorías no realizadas con filtro y paginación simple. */
+enum class FiltroRevision(val valor: Int?) { TODAS(null), PENDIENTES(0), REVISADAS(1) }
+
+/** TutorÃ­as no realizadas con filtro y paginaciÃ³n simple. */
 class AdminNoRealizadasViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repo = AdminRepositorio(ApiCliente.admin(app))
 
     private val _filtro = MutableLiveData(FiltroNoRealizada.TODAS)
     val filtro: LiveData<FiltroNoRealizada> = _filtro
+
+    private val _revision = MutableLiveData(FiltroRevision.TODAS)
+    val revision: LiveData<FiltroRevision> = _revision
 
     private val _estado = MutableLiveData<EstadoLista<NoRealizadaDto>>(EstadoLista.Cargando)
     val estado: LiveData<EstadoLista<NoRealizadaDto>> = _estado
@@ -39,11 +44,11 @@ class AdminNoRealizadasViewModel(app: Application) : AndroidViewModel(app) {
     private val _cargandoMas = MutableLiveData(false)
     val cargandoMas: LiveData<Boolean> = _cargandoMas
 
-    /** Aviso de un solo uso (error al cargar más páginas). */
+    /** Aviso de un solo uso (error al cargar mÃ¡s pÃ¡ginas). */
     private val _mensaje = MutableLiveData<String?>(null)
     val mensaje: LiveData<String?> = _mensaje
 
-    /** Avance de cada `tipo` consultado: última página leída y si quedan más. */
+    /** Avance de cada `tipo` consultado: Ãºltima pÃ¡gina leÃ­da y si quedan mÃ¡s. */
     private class Cursor(val tipo: String?) {
         var pagina = 0
         var hayMas = true
@@ -64,6 +69,19 @@ class AdminNoRealizadasViewModel(app: Application) : AndroidViewModel(app) {
         cargar()
     }
 
+    fun elegirRevision(nueva: FiltroRevision) {
+        if (_revision.value == nueva) return
+        _revision.value = nueva
+        cargar()
+    }
+
+    fun limpiarFiltros() {
+        if (_filtro.value == FiltroNoRealizada.TODAS && _revision.value == FiltroRevision.TODAS) return
+        _filtro.value = FiltroNoRealizada.TODAS
+        _revision.value = FiltroRevision.TODAS
+        cargar()
+    }
+
     fun recargar() = cargar()
 
     fun consumirMensaje() {
@@ -78,9 +96,8 @@ class AdminNoRealizadasViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             when (val res = repo.revisarNoRealizada(id)) {
                 is Resultado.Exito -> {
-                    val i = items.indexOfFirst { it.id == id }
-                    if (i >= 0) items[i] = res.dato
-                    publicar()
+                    // Recargar desde el servidor para actualizar el total y la paginación.
+                    cargar()
                     _mensaje.value = getApplication<Application>().getString(R.string.admin_nr_revisado_ok)
                 }
                 else -> _mensaje.value = res.mensajeError()
@@ -111,7 +128,7 @@ class AdminNoRealizadasViewModel(app: Application) : AndroidViewModel(app) {
         trabajo = viewModelScope.launch {
             val nuevos = mutableListOf<NoRealizadaDto>()
             for (cursor in cursores.filter { it.hayMas }) {
-                when (val res = repo.noRealizadas(cursor.tipo, cursor.pagina + 1)) {
+                when (val res = repo.noRealizadas(cursor.tipo, cursor.pagina + 1, _revision.value?.valor)) {
                     is Resultado.Exito -> {
                         cursor.pagina += 1
                         cursor.hayMas = res.dato.hayMas
@@ -143,3 +160,4 @@ class AdminNoRealizadasViewModel(app: Application) : AndroidViewModel(app) {
         _estado.value = if (ordenadas.isEmpty()) EstadoLista.Vacio else EstadoLista.Exito(ordenadas)
     }
 }
+

@@ -46,8 +46,8 @@ class AdminRepositorio(private val api: AdminApi) {
     suspend fun rechazarFoto(id: Long, motivo: String?): Resultado<Unit> =
         llamarApi({ api.rechazarFoto(id, RechazoPeticion(motivo)) }) { }
 
-    suspend fun noRealizadas(tipo: String?, pagina: Int): Resultado<PaginaAdmin<NoRealizadaDto>> =
-        llamarApi({ api.noRealizadas(tipo = tipo, pagina = pagina) }) { PaginaAdmin(it.data, it.meta) }
+    suspend fun noRealizadas(tipo: String?, pagina: Int, revisado: Int? = null): Resultado<PaginaAdmin<NoRealizadaDto>> =
+        llamarApi({ api.noRealizadas(tipo = tipo, pagina = pagina, revisado = revisado) }) { PaginaAdmin(it.data, it.meta) }
 
     suspend fun revisarNoRealizada(id: Long): Resultado<NoRealizadaDto> =
         llamarApi({ api.revisarNoRealizada(id) }) { it.data }
