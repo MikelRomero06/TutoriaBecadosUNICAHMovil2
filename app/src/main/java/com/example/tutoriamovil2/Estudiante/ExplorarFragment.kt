@@ -31,6 +31,8 @@ class ExplorarFragment : Fragment() {
     private lateinit var tutorAdapter: TutorAdapter
     private var filtros: FiltrosVisibles? = null
 
+    private var sincronizandoFiltros = false
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?,
@@ -51,140 +53,357 @@ class ExplorarFragment : Fragment() {
         viewModel.iniciar()
     }
 
+    // CONFIGURAR LISTADO DE TUTORES
     private fun configurarLista() {
         tutorAdapter = TutorAdapter(
-            mostrarFoto = { vista, url -> CargadorFotos.mostrar(viewLifecycleOwner.lifecycleScope, vista, url) },
+            mostrarFoto = { vista, url ->
+                CargadorFotos.mostrar(
+                    viewLifecycleOwner.lifecycleScope,
+                    vista,
+                    url
+                )
+            },
             alTocar = { tutor ->
                 findNavController().navigate(
                     R.id.estudiantePerfilTutor,
-                    Bundle().apply { putLong(EstudiantePerfilTutor.ARG_TUTOR_ID, tutor.id) },
+                    Bundle().apply {
+                        putLong(EstudiantePerfilTutor.ARG_TUTOR_ID, tutor.id)
+                    },
                 )
             },
         )
 
         val lm = LinearLayoutManager(requireContext())
+
         binding.rvTutores.layoutManager = lm
         binding.rvTutores.adapter = tutorAdapter
-        binding.rvTutores.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
-                // Cerca del final pide la página siguiente.
-                if (dy > 0 && lm.findLastVisibleItemPosition() >= tutorAdapter.itemCount - 3) {
-                    viewModel.cargarMas()
+
+        binding.rvTutores.addOnScrollListener(
+            object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(
+                    rv: RecyclerView,
+                    dx: Int,
+                    dy: Int
+                ) {
+                    if (
+                        dy > 0 &&
+                        lm.findLastVisibleItemPosition() >=
+                        tutorAdapter.itemCount - 3
+                    ) {
+                        viewModel.cargarMas()
+                    }
                 }
             }
-        })
-        binding.btnReintentar.setOnClickListener { viewModel.reintentar() }
+        )
+
+        binding.btnReintentar.setOnClickListener {
+            viewModel.reintentar()
+        }
     }
 
     private fun configurarCabecera() {
-        binding.btnNotif.setOnClickListener { findNavController().navigate(R.id.notificaciones) }
+        binding.btnNotif.setOnClickListener {
+            findNavController().navigate(R.id.notificaciones)
+        }
     }
 
     private fun configurarBuscador() {
-        binding.etBuscar.doAfterTextChanged { viewModel.buscar(it?.toString().orEmpty()) }
+        binding.etBuscar.doAfterTextChanged {
+            if (!sincronizandoFiltros) {
+                viewModel.buscar(it?.toString().orEmpty())
+            }
+        }
+
+        binding.btnLimpiarFiltros.setOnClickListener {
+            sincronizandoFiltros = true
+
+            try {
+                binding.etBuscar.text.clear()
+            } finally {
+                sincronizandoFiltros = false
+            }
+
+            viewModel.limpiarFiltros()
+        }
     }
 
     private fun configurarChips() {
+
         binding.grupoCarrera.setOnCheckedStateChangeListener { _, ids ->
-            viewModel.usarMiCarrera(ids.contains(R.id.chipCarrera))
+            if (!sincronizandoFiltros) {
+                viewModel.usarMiCarrera(
+                    ids.contains(R.id.chipCarrera)
+                )
+            }
         }
 
         binding.grupoModalidad.setOnCheckedStateChangeListener { _, ids ->
-            viewModel.filtrarModalidad(
-                when {
-                    ids.contains(R.id.chipPresencial) -> "PRESENCIAL"
-                    ids.contains(R.id.chipVirtual) -> "VIRTUAL"
-                    else -> null
-                },
-            )
+
+            if (!sincronizandoFiltros) {
+                viewModel.filtrarModalidad(
+                    when {
+                        ids.contains(R.id.chipPresencial) ->
+                            "PRESENCIAL"
+
+                        ids.contains(R.id.chipVirtual) ->
+                            "VIRTUAL"
+
+                        else -> null
+                    },
+                )
+            }
         }
 
         binding.chipMateria.setOnClickListener {
-            // El chip solo se marca cuando hay una materia elegida.
-            binding.chipMateria.isChecked = filtros?.materia != null
+
+            binding.chipMateria.isChecked =
+                filtros?.materia != null
+
             elegirMateria()
         }
-        binding.chipMateria.setOnCloseIconClickListener { viewModel.elegirMateria(null) }
+
+        binding.chipMateria.setOnCloseIconClickListener {
+            viewModel.elegirMateria(null)
+        }
     }
 
+    // CONSULTAR MATERIAS
     private fun elegirMateria() {
+
         viewLifecycleOwner.lifecycleScope.launch {
+
             binding.chipMateria.isEnabled = false
+
             val res = viewModel.materiasParaFiltro()
+
             if (_binding == null) return@launch
+
             binding.chipMateria.isEnabled = true
+
             when {
-                res is Resultado.Exito && res.dato.isNotEmpty() -> mostrarDialogoMaterias(res.dato)
-                res is Resultado.Exito -> aviso(getString(R.string.explorar_sin_materias))
-                else -> aviso(res.mensajeError())
+                res is Resultado.Exito &&
+                        res.dato.isNotEmpty() ->
+                    mostrarDialogoMaterias(res.dato)
+
+                res is Resultado.Exito ->
+                    aviso(
+                        getString(R.string.explorar_sin_materias)
+                    )
+
+                else ->
+                    aviso(res.mensajeError())
             }
         }
     }
 
-    private fun mostrarDialogoMaterias(materias: List<MateriaDto>) {
-        val nombres = (listOf(getString(R.string.explorar_todas_materias)) + materias.map { it.nombre.orEmpty() }).toTypedArray()
-        val actual = materias.indexOfFirst { it.id == filtros?.materia?.id } + 1
+    // MOSTRAR FILTRO DE MATERIAS
+    private fun mostrarDialogoMaterias(
+        materias: List<MateriaDto>
+    ) {
+
+        val nombres = (
+                listOf(
+                    getString(R.string.explorar_todas_materias)
+                ) + materias.map {
+                    it.nombre.orEmpty()
+                }
+                ).toTypedArray()
+
+        val actual = materias.indexOfFirst {
+            it.id == filtros?.materia?.id
+        } + 1
+
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.explorar_filtrar_materia)
             .setSingleChoiceItems(nombres, actual) { dialogo, posicion ->
-                viewModel.elegirMateria(if (posicion == 0) null else materias[posicion - 1])
+
+                viewModel.elegirMateria(
+                    if (posicion == 0) null
+                    else materias[posicion - 1]
+                )
+
                 dialogo.dismiss()
             }
-            .setNegativeButton(R.string.cancelar_comun, null)
+            .setNegativeButton(
+                R.string.cancelar_comun,
+                null
+            )
             .show()
     }
 
+    // OBSERVAR FILTROS Y RESULTADOS
     private fun observar() {
-        viewModel.filtros.observe(viewLifecycleOwner) { f ->
-            filtros = f
-            binding.chipCarrera.isVisible = f.miCarrera != null
-            val idCarrera = if (f.soloMiCarrera) R.id.chipCarrera else R.id.chipTodas
-            if (binding.grupoCarrera.checkedChipId != idCarrera) binding.grupoCarrera.check(idCarrera)
 
-            binding.chipMateria.text = f.materia?.nombre ?: getString(R.string.label_materia)
-            binding.chipMateria.isChecked = f.materia != null
-            binding.chipMateria.isCloseIconVisible = f.materia != null
+        viewModel.filtros.observe(viewLifecycleOwner) { f ->
+
+            filtros = f
+            sincronizandoFiltros = true
+
+            try {
+
+                // Mostrar limpiar solo cuando sea necesario
+                binding.btnLimpiarFiltros.isVisible =
+                    f.tieneFiltrosActivos
+
+                // Sincronizar buscador sin alterar espacios al escribir
+                if (
+                    binding.etBuscar.text.toString().trim() !=
+                    f.busqueda
+                ) {
+                    binding.etBuscar.setText(f.busqueda)
+
+                    binding.etBuscar.setSelection(
+                        binding.etBuscar.text.length
+                    )
+                }
+
+                // Sincronizar carrera
+                binding.chipCarrera.isVisible =
+                    f.miCarrera != null
+
+                val idCarrera = if (f.soloMiCarrera) {
+                    R.id.chipCarrera
+                } else {
+                    R.id.chipTodas
+                }
+
+                if (
+                    binding.grupoCarrera.checkedChipId !=
+                    idCarrera
+                ) {
+                    binding.grupoCarrera.check(idCarrera)
+                }
+
+                // Sincronizar materia
+                binding.chipMateria.text =
+                    f.materia?.nombre
+                        ?: getString(R.string.label_materia)
+
+                binding.chipMateria.isChecked =
+                    f.materia != null
+
+                binding.chipMateria.isCloseIconVisible =
+                    f.materia != null
+
+                // Sincronizar modalidad
+                val idModalidad = when (f.modalidad) {
+
+                    "PRESENCIAL" -> R.id.chipPresencial
+
+                    "VIRTUAL" -> R.id.chipVirtual
+
+                    else -> View.NO_ID
+                }
+
+                if (
+                    binding.grupoModalidad.checkedChipId !=
+                    idModalidad
+                ) {
+                    if (idModalidad == View.NO_ID) {
+                        binding.grupoModalidad.clearCheck()
+                    } else {
+                        binding.grupoModalidad.check(idModalidad)
+                    }
+                }
+
+            } finally {
+                sincronizandoFiltros = false
+            }
         }
 
         viewModel.estado.observe(viewLifecycleOwner) { estado ->
-            binding.progress.isVisible = estado is EstadoExplorar.Cargando
-            binding.rvTutores.isVisible = estado is EstadoExplorar.Exito
-            binding.grupoVacio.isVisible = estado is EstadoExplorar.Vacio || estado is EstadoExplorar.Error
-            binding.progressMas.isVisible = estado is EstadoExplorar.Exito && estado.cargandoMas
+
+            binding.progress.isVisible =
+                estado is EstadoExplorar.Cargando
+
+            binding.rvTutores.isVisible =
+                estado is EstadoExplorar.Exito
+
+            binding.grupoVacio.isVisible =
+                estado is EstadoExplorar.Vacio ||
+                        estado is EstadoExplorar.Error
+
+            binding.progressMas.isVisible =
+                estado is EstadoExplorar.Exito &&
+                        estado.cargandoMas
 
             when (estado) {
-                is EstadoExplorar.Cargando -> binding.tvResumen.text = ""
+
+                is EstadoExplorar.Cargando -> {
+                    binding.tvResumen.text = ""
+                }
+
                 is EstadoExplorar.Exito -> {
+
                     tutorAdapter.submitList(estado.tutores)
-                    binding.tvResumen.text = resumen(estado.total)
+
+                    binding.tvResumen.text =
+                        resumen(estado.total)
                 }
 
                 is EstadoExplorar.Vacio -> {
+
                     tutorAdapter.submitList(emptyList())
+
                     binding.tvResumen.text = resumen(0)
-                    binding.ivVacio.setImageResource(R.drawable.magnuspensando1)
-                    binding.tvEstado.setText(R.string.explorar_vacio_mensaje)
+
+                    binding.ivVacio.setImageResource(
+                        R.drawable.magnuspensando1
+                    )
+
+                    binding.tvEstado.setText(
+                        R.string.explorar_vacio_mensaje
+                    )
+
                     binding.btnReintentar.isVisible = false
                 }
 
                 is EstadoExplorar.Error -> {
-                    binding.ivVacio.setImageResource(R.drawable.magnuspensando1)
+
+                    binding.tvResumen.text = ""
+
+                    binding.ivVacio.setImageResource(
+                        R.drawable.magnuspensando1
+                    )
+
                     binding.tvEstado.text = estado.mensaje
+
                     binding.btnReintentar.isVisible = true
                 }
-
             }
         }
     }
 
     private fun resumen(cantidad: Int): String {
-        val donde = filtros?.let { if (it.soloMiCarrera) it.miCarrera?.nombre else getString(R.string.explorar_todas_carreras) }
-        val cuantos = resources.getQuantityString(R.plurals.explorar_cantidad_tutores, cantidad, cantidad)
-        return listOfNotNull(donde, cuantos).joinToString(" · ")
+
+        val donde = filtros?.let {
+
+            if (it.soloMiCarrera) {
+                it.miCarrera?.nombre
+            } else {
+                getString(R.string.explorar_todas_carreras)
+            }
+        }
+
+        val cuantos = resources.getQuantityString(
+            R.plurals.explorar_cantidad_tutores,
+            cantidad,
+            cantidad
+        )
+
+        return listOfNotNull(
+            donde,
+            cuantos
+        ).joinToString(" · ")
     }
 
     private fun aviso(texto: String) {
-        Toast.makeText(requireContext(), texto, Toast.LENGTH_SHORT).show()
+
+        Toast.makeText(
+            requireContext(),
+            texto,
+            Toast.LENGTH_SHORT
+        ).show()
     }
 
     override fun onDestroyView() {

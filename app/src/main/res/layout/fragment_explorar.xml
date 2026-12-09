@@ -48,7 +48,9 @@
                     android:layout_marginEnd="6dp"
                     android:background="@drawable/bg_pill_sol"
                     android:visibility="gone" />
+
             </FrameLayout>
+
         </LinearLayout>
 
         <TextView
@@ -56,9 +58,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/explorar_subtitulo" />
+
     </LinearLayout>
 
-    <!-- Buscador montado sobre el encabezado -->
+    <!-- Buscador -->
     <com.google.android.material.card.MaterialCardView
         style="@style/Widget.TutorU.Card.Flotante"
         android:layout_width="match_parent"
@@ -71,7 +74,8 @@
             android:layout_height="match_parent"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="16dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="4dp">
 
             <ImageView
                 android:layout_width="20dp"
@@ -95,15 +99,33 @@
                 android:textColor="@color/ink"
                 android:textColorHint="@color/grey"
                 android:textSize="15sp" />
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/btnLimpiarFiltros"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:contentDescription="Limpiar todos los filtros"
+                android:tooltipText="Limpiar filtros"
+                android:visibility="gone"
+                app:srcCompat="@drawable/ic_limpiar_filtros"
+                app:tint="@color/primary"
+                tools:visibility="visible" />
+
         </LinearLayout>
+
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- Filtros de búsqueda -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:clipToPadding="false"
         android:paddingHorizontal="20dp"
+        android:clipToPadding="false"
         android:scrollbars="none">
 
         <LinearLayout
@@ -112,6 +134,7 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <!-- Filtro por carrera -->
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/grupoCarrera"
                 android:layout_width="wrap_content"
@@ -135,8 +158,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/admin_filtro_todas" />
+
             </com.google.android.material.chip.ChipGroup>
 
+            <!-- Filtro por materia -->
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipMateria"
                 style="@style/Widget.TutorU.Chip"
@@ -146,6 +171,7 @@
                 android:text="@string/label_materia"
                 app:closeIconVisible="false" />
 
+            <!-- Filtro por modalidad -->
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/grupoModalidad"
                 android:layout_width="wrap_content"
@@ -168,21 +194,25 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/modalidad_virtual" />
+
             </com.google.android.material.chip.ChipGroup>
+
         </LinearLayout>
+
     </HorizontalScrollView>
 
+    <!-- Resumen de resultados -->
     <TextView
         android:id="@+id/tvResumen"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:paddingHorizontal="20dp"
-        android:text=""
-        tools:text="Ing. en Ciencias de la Computación · 14 tutores"
+        android:layout_marginHorizontal="20dp"
         android:textColor="@color/grey"
-        android:textSize="13sp" />
+        android:textSize="13sp"
+        tools:text="Mi carrera · 14 tutores" />
 
+    <!-- Listado de tutores -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvTutores"
         android:layout_width="match_parent"
@@ -195,6 +225,7 @@
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         tools:listitem="@layout/item_tutor" />
 
+    <!-- Estado vacío o error -->
     <LinearLayout
         android:id="@+id/grupoVacio"
         android:layout_width="match_parent"
@@ -231,8 +262,10 @@
             android:layout_marginTop="12dp"
             android:text="@string/reintentar_comun"
             android:visibility="gone" />
+
     </LinearLayout>
 
+    <!-- Indicador de carga inicial -->
     <ProgressBar
         android:id="@+id/progress"
         android:layout_width="wrap_content"
@@ -241,6 +274,7 @@
         android:layout_weight="1"
         android:visibility="gone" />
 
+    <!-- Indicador de carga de más resultados -->
     <ProgressBar
         android:id="@+id/progressMas"
         style="?android:attr/progressBarStyleSmall"
@@ -249,4 +283,5 @@
         android:layout_gravity="center"
         android:layout_marginBottom="8dp"
         android:visibility="gone" />
+
 </LinearLayout>
