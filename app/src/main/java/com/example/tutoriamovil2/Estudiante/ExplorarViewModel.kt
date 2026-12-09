@@ -33,13 +33,14 @@ data class FiltrosVisibles(
     val materia: MateriaDto?,
     val modalidad: String?,
     val busqueda: String = "",
+    val carreraElegida: CarreraDto? = null,
 ){
 
-val tieneFiltrosActivos: Boolean
-    get() = busqueda.isNotBlank() ||
-            materia != null ||
-            modalidad != null ||
-            (miCarrera != null && !soloMiCarrera)
+    val tieneFiltrosActivos: Boolean
+        get() = carreraElegida != null || busqueda.isNotBlank() ||
+                materia != null ||
+                modalidad != null ||
+                (miCarrera != null && !soloMiCarrera)
 }
 class ExplorarViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -61,6 +62,10 @@ class ExplorarViewModel(app: Application) : AndroidViewModel(app) {
 
     private var miCarrera: CarreraDto? = null
     private var soloMiCarrera = true
+    private var carreraElegida: CarreraDto? = null
+
+    private fun carreraActivaId(): Long? =
+        carreraElegida?.id ?: if (soloMiCarrera) miCarrera?.id else null
     private var materia: MateriaDto? = null
     private var modalidad: String? = null
     private var busqueda = ""
@@ -106,6 +111,7 @@ class ExplorarViewModel(app: Application) : AndroidViewModel(app) {
     fun limpiarFiltros() {
         busqueda = ""
         soloMiCarrera = miCarrera != null
+        carreraElegida = null
         materia = null
         modalidad = null
 
@@ -129,11 +135,26 @@ class ExplorarViewModel(app: Application) : AndroidViewModel(app) {
     fun usarMiCarrera(soloLaMia: Boolean) {
         val valor = soloLaMia && miCarrera != null
 
-        if (valor == soloMiCarrera) return
+        if (valor == soloMiCarrera && carreraElegida == null) return
+
+        carreraElegida = null
 
         soloMiCarrera = valor
         materia = null
 
+        publicarFiltros()
+        consultar(espera = 0L)
+    }
+
+    fun elegirCarrera(carrera: CarreraDto) {
+        if (carrera.id == miCarrera?.id) {
+            usarMiCarrera(true)
+            return
+        }
+        if (carreraElegida?.id == carrera.id) return
+        carreraElegida = carrera
+        soloMiCarrera = false
+        materia = null
         publicarFiltros()
         consultar(espera = 0L)
     }
@@ -161,7 +182,7 @@ class ExplorarViewModel(app: Application) : AndroidViewModel(app) {
     // CONSULTAR MATERIAS DISPONIBLES
     suspend fun materiasParaFiltro(): Resultado<List<MateriaDto>> =
         repo.obtenerMaterias(
-            if (soloMiCarrera) miCarrera?.id else null
+            carreraActivaId()
         )
 
     // CARGAR MÁS TUTORES
@@ -302,12 +323,13 @@ class ExplorarViewModel(app: Application) : AndroidViewModel(app) {
             soloMiCarrera = soloMiCarrera,
             materia = materia,
             modalidad = modalidad,
-            busqueda = busqueda
+            busqueda = busqueda,
+            carreraElegida = carreraElegida
         )
     }
 
     private fun filtroActual() = FiltroTutores(
-        carreraId = if (soloMiCarrera) miCarrera?.id else null,
+        carreraId = carreraActivaId(),
         materiaId = materia?.id,
         modalidad = modalidad,
         buscar = busqueda,

@@ -19,6 +19,7 @@ import com.example.tutoriamovil2.databinding.FragmentExplorarBinding
 import com.example.tutoriamovil2.red.CargadorFotos
 import com.example.tutoriamovil2.red.Resultado
 import com.example.tutoriamovil2.red.dto.MateriaDto
+import com.example.tutoriamovil2.red.dto.CarreraDto
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import android.widget.BaseAdapter
@@ -138,9 +139,18 @@ class ExplorarFragment : Fragment() {
 
         binding.grupoCarrera.setOnCheckedStateChangeListener { _, ids ->
             if (!sincronizandoFiltros) {
-                viewModel.usarMiCarrera(
-                    ids.contains(R.id.chipCarrera)
-                )
+                if (ids.isNotEmpty()) {
+                    viewModel.usarMiCarrera(ids.contains(R.id.chipCarrera))
+                } else if (filtros?.carreraElegida == null) {
+                    sincronizandoFiltros = true
+                    try {
+                        binding.grupoCarrera.check(
+                            if (filtros?.soloMiCarrera == true) R.id.chipCarrera else R.id.chipTodas
+                        )
+                    } finally {
+                        sincronizandoFiltros = false
+                    }
+                }
             }
         }
 
@@ -161,6 +171,11 @@ class ExplorarFragment : Fragment() {
             }
         }
 
+        binding.chipOtraCarrera.setOnClickListener {
+            binding.chipOtraCarrera.isChecked = filtros?.carreraElegida != null
+            elegirCarrera()
+        }
+
         binding.chipMateria.setOnClickListener {
 
             binding.chipMateria.isChecked =
@@ -172,6 +187,79 @@ class ExplorarFragment : Fragment() {
         binding.chipMateria.setOnCloseIconClickListener {
             viewModel.elegirMateria(null)
         }
+    }
+
+    private fun elegirCarrera() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            binding.chipOtraCarrera.isEnabled = false
+            try {
+                val carreras = viewModel.carrerasParaFiltro()
+                if (_binding == null) return@launch
+                if (carreras.isEmpty()) {
+                    aviso("No se pudieron cargar las carreras. Intentá nuevamente.")
+                } else {
+                    mostrarDialogoCarreras(carreras)
+                }
+            } finally {
+                _binding?.chipOtraCarrera?.isEnabled = true
+            }
+        }
+    }
+
+    private fun mostrarDialogoCarreras(carreras: Map<Long, String>) {
+        val vista = layoutInflater.inflate(R.layout.dialog_filtrar_carrera, null)
+        val buscador = vista.findViewById<TextInputEditText>(R.id.etBuscarCarrera)
+        val lista = vista.findViewById<ListView>(R.id.listaCarreras)
+        val cantidad = vista.findViewById<TextView>(R.id.tvCantidadCarreras)
+        val vacio = vista.findViewById<TextView>(R.id.tvSinCarreras)
+        val seleccion = filtros?.carreraElegida?.id
+            ?: filtros?.takeIf { it.soloMiCarrera }?.miCarrera?.id
+
+        fun normalizar(texto: String) = Normalizer.normalize(texto, Normalizer.Form.NFD)
+            .replace("\\p{M}+".toRegex(), "")
+            .lowercase(Locale.ROOT).trim()
+
+        val catalogo = carreras.map { CarreraDto(it.key, it.value) }
+            .sortedBy { normalizar(it.nombre) }
+        val visibles = mutableListOf<CarreraDto>()
+        val adaptador = object : BaseAdapter() {
+            override fun getCount() = visibles.size
+            override fun getItem(position: Int) = visibles.getOrNull(position)
+            override fun getItemId(position: Int) = getItem(position)?.id ?: -1L
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val fila = convertView ?: layoutInflater.inflate(R.layout.item_materia_filtro, parent, false)
+                val carrera = getItem(position)
+                fila.findViewById<TextView>(R.id.tvNombreMateria).text = carrera?.nombre.orEmpty()
+                fila.findViewById<TextView>(R.id.tvCarreraMateria).isVisible = false
+                fila.findViewById<RadioButton>(R.id.rbMateria).isChecked = carrera != null && carrera.id == seleccion
+                return fila
+            }
+        }
+        lista.adapter = adaptador
+        fun actualizar(texto: String) {
+            val consulta = normalizar(texto)
+            visibles.clear()
+            visibles.addAll(catalogo.filter { normalizar(it.nombre).contains(consulta) })
+            cantidad.text = if (visibles.size == 1) "1 carrera encontrada" else "${visibles.size} carreras encontradas"
+            vacio.isVisible = visibles.isEmpty()
+            lista.isVisible = visibles.isNotEmpty()
+            adaptador.notifyDataSetChanged()
+            if (visibles.isNotEmpty()) lista.setSelection(0)
+        }
+        val dialogo = MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Seleccionar carrera")
+            .setView(vista)
+            .setNegativeButton(R.string.cancelar_comun, null)
+            .create()
+        lista.setOnItemClickListener { _, _, posicion, _ ->
+            visibles.getOrNull(posicion)?.let {
+                viewModel.elegirCarrera(it)
+                dialogo.dismiss()
+            }
+        }
+        buscador.doAfterTextChanged { actualizar(it?.toString().orEmpty()) }
+        actualizar("")
+        dialogo.show()
     }
 
     // CONSULTAR MATERIAS
@@ -432,7 +520,9 @@ class ExplorarFragment : Fragment() {
                 binding.chipCarrera.isVisible =
                     f.miCarrera != null
 
-                val idCarrera = if (f.soloMiCarrera) {
+                val idCarrera = if (f.carreraElegida != null) {
+                    View.NO_ID
+                } else if (f.soloMiCarrera) {
                     R.id.chipCarrera
                 } else {
                     R.id.chipTodas
@@ -442,8 +532,12 @@ class ExplorarFragment : Fragment() {
                     binding.grupoCarrera.checkedChipId !=
                     idCarrera
                 ) {
-                    binding.grupoCarrera.check(idCarrera)
+                    if (idCarrera == View.NO_ID) binding.grupoCarrera.clearCheck()
+                    else binding.grupoCarrera.check(idCarrera)
                 }
+
+                binding.chipOtraCarrera.text = f.carreraElegida?.nombre ?: "Carrera"
+                binding.chipOtraCarrera.isChecked = f.carreraElegida != null
 
                 // Sincronizar materia
                 binding.chipMateria.text =
@@ -549,7 +643,9 @@ class ExplorarFragment : Fragment() {
 
         val donde = filtros?.let {
 
-            if (it.soloMiCarrera) {
+            if (it.carreraElegida != null) {
+                it.carreraElegida.nombre
+            } else if (it.soloMiCarrera) {
                 it.miCarrera?.nombre
             } else {
                 getString(R.string.explorar_todas_carreras)
@@ -582,3 +678,4 @@ class ExplorarFragment : Fragment() {
         _binding = null
     }
 }
+

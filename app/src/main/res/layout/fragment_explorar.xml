@@ -140,7 +140,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:chipSpacingHorizontal="8dp"
-                app:selectionRequired="true"
+                app:selectionRequired="false"
                 app:singleLine="true"
                 app:singleSelection="true">
 
@@ -160,6 +160,17 @@
                     android:text="@string/admin_filtro_todas" />
 
             </com.google.android.material.chip.ChipGroup>
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipOtraCarrera"
+                style="@style/Widget.TutorU.Chip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:checkable="true"
+                android:maxWidth="180dp"
+                android:ellipsize="end"
+                android:text="Carrera" />
 
             <!-- Filtro por materia -->
             <com.google.android.material.chip.Chip
